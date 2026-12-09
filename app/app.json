@@ -9,6 +9,7 @@
     "backgroundColor": "#0F1722",
     "android": {
       "package": "com.veredicto.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#C6F24E",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -30,6 +31,12 @@
           "backgroundColor": "#0F1722"
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f929ec9a-90cf-43a4-90c8-d8fe30b08a2c"
+      }
+    },
+    "owner": "ivandreivich"
   }
 }

@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-08T23:40:00-05:00",
+  "premiumDesbloqueado": true,
+  "picks": [
+    {
+      "id": "2026-12-09-southampton-burnley",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "Championship",
+      "partido": "Southampton vs Burnley",
+      "lugar": "St. Mary's",
+      "pick": "Gana Southampton",
+      "tipo": "gratis",
+      "probabilidad": 70,
+      "probabilidadMercado": 57,
+      "cuotaVista": 1.66,
+      "cuotaMinima": 1.57,
+      "porQue": [
+        "En casa: 8 ganados, 1 empate, 0 derrotas. 24 goles a favor y 5 en contra.",
+        "Burnley de visitante: 2 ganados, 2 empates, 5 derrotas. 21 goles recibidos."
+      ],
+      "aTenerEnCuenta": [
+        "Southampton perdió su último partido, aunque en casa sigue invicto esta temporada."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-lietkabelis-roma",
+      "inicio": "2026-12-09T12:00",
+      "deporte": "basquet",
+      "competicion": "EuroCup",
+      "partido": "Lietkabelis vs BC Roma",
+      "pick": "Menos de 174.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 63,
+      "probabilidadMercado": 55,
+      "cuotaVista": 1.83,
+      "cuotaMinima": 1.75,
+      "porQue": [
+        "Los dos equipos juegan a ritmo lento y sus últimos 5 partidos promedian 168 puntos."
+      ],
+      "aTenerEnCuenta": [
+        "Un tiempo extra puede pasar la línea aunque el partido sea cerrado."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-granada-tenerife",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "LaLiga 2",
+      "partido": "Granada vs Tenerife",
+      "pick": "Gana Granada",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "probabilidadMercado": 51,
+      "cuotaVista": 1.95,
+      "cuotaMinima": 1.83,
+      "porQue": [
+        "Granada en casa: 13 goles a favor y 6 en contra en 7 partidos. Tenerife recibió 16 en 7 de visitante."
+      ],
+      "aTenerEnCuenta": [],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-arsenal-real-madrid",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "Champions",
+      "partido": "Arsenal vs Real Madrid",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 67,
+      "probabilidadMercado": 64,
+      "cuotaVista": 1.57,
+      "cuotaMinima": 1.64,
+      "porQue": [
+        "Los partidos del Real Madrid promedian 3.3 goles en liga y 5.2 en Champions."
+      ],
+      "aTenerEnCuenta": [
+        "La cuota vista está por debajo de la mínima: hoy no conviene tomarlo."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-andorra-mallorca",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "LaLiga 2",
+      "partido": "Andorra vs Mallorca",
+      "pick": "Menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "probabilidadMercado": 57,
+      "cuotaVista": 1.75,
+      "cuotaMinima": 1.77,
+      "porQue": [
+        "De visitante, el Mallorca suma 4 goles a favor y 4 en contra en 8 partidos."
+      ],
+      "aTenerEnCuenta": [],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-08-ejemplo-acertado",
+      "inicio": "2026-12-08T14:00",
+      "deporte": "futbol",
+      "competicion": "Ejemplo",
+      "partido": "Equipo A vs Equipo B",
+      "pick": "Gana Equipo A",
+      "tipo": "gratis",
+      "probabilidad": 65,
+      "probabilidadMercado": 58,
+      "cuotaVista": 1.72,
+      "cuotaMinima": 1.62,
+      "porQue": ["Pick de ejemplo para probar el historial."],
+      "aTenerEnCuenta": [],
+      "estado": "acertado",
+      "resultado": "2-0"
+    },
+    {
+      "id": "2026-12-08-ejemplo-fallado",
+      "inicio": "2026-12-08T19:00",
+      "deporte": "basquet",
+      "competicion": "Ejemplo",
+      "partido": "Equipo C vs Equipo D",
+      "pick": "Más de 160.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 61,
+      "probabilidadMercado": 54,
+      "cuotaVista": 1.85,
+      "cuotaMinima": 1.72,
+      "porQue": ["Pick de ejemplo para probar el historial."],
+      "aTenerEnCuenta": [],
+      "estado": "fallado",
+      "resultado": "74-79"
+    },
+    {
+      "id": "2026-12-07-ejemplo-anulado",
+      "inicio": "2026-12-07T13:00",
+      "deporte": "futbol",
+      "competicion": "Ejemplo",
+      "partido": "Equipo E vs Equipo F",
+      "pick": "Ambos marcan",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "probabilidadMercado": 55,
+      "cuotaVista": 1.80,
+      "cuotaMinima": 1.75,
+      "porQue": ["Pick de ejemplo para probar el historial."],
+      "aTenerEnCuenta": [],
+      "estado": "anulado",
+      "resultado": "Partido suspendido por lluvia"
+    }
+  ]
+}

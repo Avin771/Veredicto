@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "actualizado": "2026-12-08T23:30:00-05:00",
+  "premiumDesbloqueado": true,
+  "picks": [
+    {
+      "id": "2026-12-09-dortmund-inter-corners",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "Champions",
+      "partido": "Dortmund vs Inter",
+      "pick": "Más de 9.5 córners",
+      "tipo": "gratis",
+      "probabilidad": 59,
+      "esperado": { "valor": "10.5", "texto": "Córners esperados" },
+      "cuotaVista": 1.90,
+      "cuotaMinima": 1.86,
+      "porQue": [
+        "En Champions, los partidos del Dortmund promedian 12.4 córners.",
+        "Los del Inter promedian 11.6.",
+        "Con más partidos, la media baja a unos 10, y por eso esperamos 10.5."
+      ],
+      "aTenerEnCuenta": [
+        "El margen es ajustado: necesita 10 córners o más entre los dos equipos."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-lietkabelis-roma-puntos",
+      "inicio": "2026-12-09T12:00",
+      "deporte": "basquet",
+      "competicion": "EuroCup",
+      "partido": "Lietkabelis vs BC Roma",
+      "pick": "Menos de 174.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 63,
+      "esperado": { "valor": "166", "texto": "Puntos esperados" },
+      "cuotaVista": 1.83,
+      "cuotaMinima": 1.75,
+      "porQue": [
+        "Lietkabelis anota poco: 75 puntos por partido y recibe 83.",
+        "BC Roma anota 84 y recibe 90.",
+        "Al cruzar ambos salen unos 166 puntos, por debajo de la línea de 174.5."
+      ],
+      "aTenerEnCuenta": [
+        "El primer duelo, jugado en Roma, sumó 179 puntos. Esta vez se juega en Lituania."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-southampton-burnley-ganador",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "Championship",
+      "partido": "Southampton vs Burnley",
+      "pick": "Gana Southampton",
+      "tipo": "premium",
+      "probabilidad": 70,
+      "cuotaVista": 1.66,
+      "cuotaMinima": 1.57,
+      "porQue": [
+        "En casa: 8 ganados y 1 empate, sin derrotas. Burnley de visitante recibió 21 goles en 9 partidos."
+      ],
+      "aTenerEnCuenta": [],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-arsenal-real-madrid-remates",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "Champions",
+      "partido": "Arsenal vs Real Madrid",
+      "pick": "Real Madrid: más de 12.5 remates",
+      "tipo": "premium",
+      "probabilidad": 68,
+      "esperado": { "valor": "15", "texto": "Remates esperados" },
+      "cuotaVista": 1.63,
+      "cuotaMinima": 1.62,
+      "porQue": [
+        "El Real Madrid promedia cerca de 19 remates en sus últimos 10 partidos y el Arsenal permite unos 11. Esperamos unos 15."
+      ],
+      "aTenerEnCuenta": [],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-09-granada-tenerife-ganador",
+      "inicio": "2026-12-09T15:00",
+      "deporte": "futbol",
+      "competicion": "LaLiga 2",
+      "partido": "Granada vs Tenerife",
+      "pick": "Gana Granada",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.95,
+      "cuotaMinima": 1.83,
+      "porQue": [
+        "Granada en casa: 13 goles a favor y 6 en contra en 7 partidos. Tenerife recibió 16 en 7 de visitante."
+      ],
+      "aTenerEnCuenta": [],
+      "estado": "pendiente"
+    }
+  ]
+}

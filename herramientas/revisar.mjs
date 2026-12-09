@@ -1,0 +1,207 @@
+// Revisor del archivo de picks de Veredicto.
+//
+// Uso:
+//   node herramientas/revisar.mjs                      revisa datos/picks.json contra la última versión subida (git)
+//   node herramientas/revisar.mjs archivo.json         revisa otro archivo
+//   node herramientas/revisar.mjs nuevo.json --anterior viejo.json
+//
+// Si encuentra un ERROR, termina con código 1 y el archivo no debe subirse.
+// Los AVISOS no bloquean; solo llaman la atención.
+
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+
+const DEPORTES = ['futbol', 'basquet'];
+const TIPOS = ['gratis', 'premium'];
+const ESTADOS = ['pendiente', 'acertado', 'fallado', 'anulado'];
+const CERRADOS = ['acertado', 'fallado', 'anulado'];
+// Palabras que dan a entender que algo es seguro. La app nunca debe decir eso.
+const PALABRAS_PROHIBIDAS = [
+  'seguro', 'segura', 'asegurado', 'fijo', 'fija', 'garantizado', 'garantizada',
+  'garantía', 'sin riesgo', 'infalible', '100%', 'imposible fallar', 'regalado',
+];
+// Campos que no pueden cambiar una vez que el partido empezó.
+const CAMPOS_CONGELADOS = [
+  'inicio', 'deporte', 'partido', 'pick', 'tipo', 'probabilidad',
+  'probabilidadMercado', 'esperado', 'cuotaVista', 'cuotaMinima',
+];
+const MAX_GRATIS_POR_DEPORTE = 1;
+const MAX_PREMIUM_POR_DIA = 3;
+
+/** Hora actual de Ecuador (UTC-5, sin horario de verano) como "AAAA-MM-DDTHH:MM". */
+export function ahoraEcuador(fecha = new Date()) {
+  return new Date(fecha.getTime() - 5 * 3600 * 1000).toISOString().slice(0, 16);
+}
+
+/**
+ * Revisa un archivo de picks. `anterior` es la versión ya publicada (o null).
+ * Devuelve { errores: string[], avisos: string[] }.
+ */
+export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
+  const errores = [];
+  const avisos = [];
+  const err = (m) => errores.push(m);
+
+  if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) {
+    return { errores: ['El archivo no tiene la forma esperada (debe ser un objeto con "picks").'], avisos };
+  }
+  if (datos.version !== 1) err('"version" debe ser 1.');
+  if (typeof datos.actualizado !== 'string' || Number.isNaN(Date.parse(datos.actualizado))) {
+    err('"actualizado" debe ser una fecha y hora, por ejemplo "2026-12-08T23:40:00-05:00".');
+  }
+  if (typeof datos.premiumDesbloqueado !== 'boolean') err('"premiumDesbloqueado" debe ser true o false.');
+  if (!Array.isArray(datos.picks)) {
+    err('"picks" debe ser una lista.');
+    return { errores, avisos };
+  }
+
+  const ids = new Set();
+  const porDia = new Map();
+
+  datos.picks.forEach((p, i) => {
+    const q = `Pick ${i + 1}${p && p.id ? ` (${p.id})` : ''}`;
+    if (typeof p !== 'object' || p === null) return err(`${q}: no es un objeto.`);
+
+    const texto = (campo, opcional = false) => {
+      const v = p[campo];
+      if (v === undefined && opcional) return;
+      if (typeof v !== 'string' || v.trim() === '') err(`${q}: falta "${campo}" (texto).`);
+    };
+    texto('id'); texto('competicion'); texto('partido'); texto('pick');
+    texto('lugar', true); texto('resultado', true);
+
+    if (typeof p.id === 'string') {
+      if (ids.has(p.id)) err(`${q}: el id está repetido.`);
+      ids.add(p.id);
+    }
+    if (typeof p.inicio !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.inicio) || Number.isNaN(Date.parse(p.inicio + ':00Z'))) {
+      err(`${q}: "inicio" debe ser fecha y hora de Ecuador, por ejemplo "2026-12-09T15:00".`);
+    }
+    if (!DEPORTES.includes(p.deporte)) err(`${q}: "deporte" debe ser ${DEPORTES.join(' o ')}.`);
+    if (!TIPOS.includes(p.tipo)) err(`${q}: "tipo" debe ser ${TIPOS.join(' o ')}.`);
+    if (!ESTADOS.includes(p.estado)) err(`${q}: "estado" debe ser ${ESTADOS.join(', ')}.`);
+    if (p.tipo === 'premium' && p.deporte !== 'futbol') err(`${q}: los picks Premium son solo de fútbol.`);
+
+    for (const campo of ['probabilidad', 'probabilidadMercado']) {
+      const v = p[campo];
+      if (campo === 'probabilidadMercado' && v === undefined) continue; // opcional
+      if (typeof v !== 'number' || v <= 0 || v >= 100) err(`${q}: "${campo}" debe ser un número entre 1 y 99 (sin el signo %).`);
+    }
+    if (p.esperado !== undefined) {
+      const x = p.esperado;
+      if (typeof x !== 'object' || x === null || typeof x.valor !== 'string' || !x.valor.trim() || typeof x.texto !== 'string' || !x.texto.trim()) {
+        err(`${q}: "esperado" debe ser { "valor": "10.5", "texto": "Córners esperados" }.`);
+      }
+    }
+    for (const campo of ['cuotaVista', 'cuotaMinima']) {
+      const v = p[campo];
+      if (typeof v !== 'number' || v <= 1 || v > 100) err(`${q}: "${campo}" debe ser un número mayor que 1, por ejemplo 1.66.`);
+    }
+    for (const campo of ['porQue', 'aTenerEnCuenta']) {
+      const v = p[campo];
+      if (!Array.isArray(v) || v.some((x) => typeof x !== 'string' || x.trim() === '')) {
+        err(`${q}: "${campo}" debe ser una lista de frases (puede estar vacía en "aTenerEnCuenta").`);
+      }
+    }
+    if (Array.isArray(p.porQue) && p.porQue.length === 0) err(`${q}: "porQue" no puede estar vacío: cada pick lleva su porqué.`);
+
+    // Lenguaje honesto: nada que suene a seguro.
+    const todo = [p.pick, p.partido, ...(Array.isArray(p.porQue) ? p.porQue : []), ...(Array.isArray(p.aTenerEnCuenta) ? p.aTenerEnCuenta : [])]
+      .filter((x) => typeof x === 'string').join(' ').toLowerCase();
+    for (const palabra of PALABRAS_PROHIBIDAS) {
+      const re = new RegExp(`(^|[^a-záéíóúñ])${palabra.replace(/[%]/g, '\\%')}($|[^a-záéíóúñ])`, 'i');
+      if (re.test(todo)) err(`${q}: usa "${palabra}". La app nunca debe dar a entender que algo es seguro.`);
+    }
+
+    if (typeof p.cuotaVista === 'number' && typeof p.cuotaMinima === 'number' && p.cuotaVista < p.cuotaMinima) {
+      avisos.push(`${q}: la cuota vista (${p.cuotaVista}) está por debajo de la mínima (${p.cuotaMinima}). La app lo mostrará como "no conviene".`);
+    }
+    if (typeof p.inicio === 'string' && p.estado === 'pendiente' && p.inicio.slice(0, 10) < ahora.slice(0, 10)) {
+      avisos.push(`${q}: es de un día anterior y sigue "pendiente". ¿Falta marcar el resultado?`);
+    }
+    if (CERRADOS.includes(p.estado) && typeof p.inicio === 'string' && p.inicio > ahora) {
+      err(`${q}: está marcado "${p.estado}" pero el partido todavía no empieza.`);
+    }
+
+    if (typeof p.inicio === 'string' && DEPORTES.includes(p.deporte) && TIPOS.includes(p.tipo)) {
+      const dia = p.inicio.slice(0, 10);
+      if (!porDia.has(dia)) porDia.set(dia, { futbol: 0, basquet: 0, premium: 0 });
+      const c = porDia.get(dia);
+      if (p.tipo === 'gratis') c[p.deporte] += 1; else c.premium += 1;
+    }
+  });
+
+  for (const [dia, c] of porDia) {
+    if (c.futbol > MAX_GRATIS_POR_DEPORTE) err(`${dia}: hay ${c.futbol} picks gratis de fútbol (máximo ${MAX_GRATIS_POR_DEPORTE}).`);
+    if (c.basquet > MAX_GRATIS_POR_DEPORTE) err(`${dia}: hay ${c.basquet} picks gratis de básquet (máximo ${MAX_GRATIS_POR_DEPORTE}).`);
+    if (c.premium > MAX_PREMIUM_POR_DIA) err(`${dia}: hay ${c.premium} picks Premium (máximo ${MAX_PREMIUM_POR_DIA}).`);
+  }
+
+  // Historial honesto: comparar con la versión ya publicada.
+  if (anterior && Array.isArray(anterior.picks)) {
+    const nuevos = new Map(datos.picks.filter((p) => p && typeof p.id === 'string').map((p) => [p.id, p]));
+    for (const viejo of anterior.picks) {
+      if (!viejo || typeof viejo.id !== 'string') continue;
+      const nuevo = nuevos.get(viejo.id);
+      if (!nuevo) {
+        err(`El pick "${viejo.id}" (${viejo.pick}) desapareció. Ningún pick publicado se puede borrar.`);
+        continue;
+      }
+      if (CERRADOS.includes(viejo.estado) && nuevo.estado !== viejo.estado) {
+        err(`El pick "${viejo.id}" ya estaba "${viejo.estado}" y ahora dice "${nuevo.estado}". Un resultado cerrado no se cambia.`);
+      }
+      if (typeof viejo.inicio === 'string' && viejo.inicio <= ahora) {
+        for (const campo of CAMPOS_CONGELADOS) {
+          if (JSON.stringify(viejo[campo]) !== JSON.stringify(nuevo[campo])) {
+            err(`El pick "${viejo.id}" cambió "${campo}" después de empezar el partido. Eso no se permite.`);
+          }
+        }
+      }
+    }
+  }
+
+  return { errores, avisos };
+}
+
+function leerAnteriorDeGit(ruta) {
+  try {
+    const texto = execFileSync('git', ['show', `HEAD:${ruta.replace(/\\/g, '/')}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return JSON.parse(texto);
+  } catch {
+    return null;
+  }
+}
+
+function principal() {
+  const args = process.argv.slice(2);
+  const iAnt = args.indexOf('--anterior');
+  let rutaAnterior = null;
+  if (iAnt !== -1) {
+    rutaAnterior = args[iAnt + 1];
+    args.splice(iAnt, 2);
+  }
+  const ruta = args[0] ?? 'datos/picks.json';
+
+  let datos;
+  try {
+    datos = JSON.parse(readFileSync(ruta, 'utf8'));
+  } catch (e) {
+    console.error(`ERROR: no se pudo leer ${ruta}: ${e.message}`);
+    process.exit(1);
+  }
+  const anterior = rutaAnterior ? JSON.parse(readFileSync(rutaAnterior, 'utf8')) : leerAnteriorDeGit(ruta);
+
+  const { errores, avisos } = revisar(datos, anterior);
+  for (const a of avisos) console.log(`AVISO: ${a}`);
+  for (const e of errores) console.log(`ERROR: ${e}`);
+  const n = Array.isArray(datos.picks) ? datos.picks.length : 0;
+  if (errores.length) {
+    console.log(`\n✗ ${ruta}: ${errores.length} error(es). No se debe publicar.`);
+    process.exit(1);
+  }
+  console.log(`\n✓ ${ruta}: ${n} pick(s), todo en orden${anterior ? ' (comparado con la versión publicada)' : ''}.`);
+}
+
+if (process.argv[1]?.endsWith('revisar.mjs')) {
+  principal();
+}

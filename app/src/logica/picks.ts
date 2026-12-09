@@ -1,0 +1,170 @@
+// Forma del archivo de picks y cómo se lee de forma segura.
+// Si un pick viene mal escrito, se ignora ese pick y la app sigue funcionando.
+
+export type Deporte = 'futbol' | 'basquet';
+export type Tipo = 'gratis' | 'premium';
+export type Estado = 'pendiente' | 'acertado' | 'fallado' | 'anulado';
+
+export interface Pick {
+  id: string;
+  inicio: string; // "AAAA-MM-DDTHH:MM", hora de Ecuador
+  deporte: Deporte;
+  competicion: string;
+  partido: string;
+  lugar?: string;
+  pick: string;
+  tipo: Tipo;
+  probabilidad: number;
+  /** Opcional: lo que dice el mercado, en %. */
+  probabilidadMercado?: number;
+  /** Opcional: lo que esperamos que pase, por ejemplo { valor: "10.5", texto: "Córners esperados" }. */
+  esperado?: { valor: string; texto: string };
+  cuotaVista: number;
+  cuotaMinima: number;
+  porQue: string[];
+  aTenerEnCuenta: string[];
+  estado: Estado;
+  resultado?: string;
+}
+
+export interface ArchivoPicks {
+  actualizado: string;
+  premiumDesbloqueado: boolean;
+  picks: Pick[];
+}
+
+const esTexto = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
+const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const esListaTextos = (v: unknown): v is string[] => Array.isArray(v) && v.every(esTexto);
+
+function leerEsperado(v: unknown): Pick['esperado'] {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const o = v as Record<string, unknown>;
+  return esTexto(o.valor) && esTexto(o.texto) ? { valor: o.valor, texto: o.texto } : undefined;
+}
+
+function leerPick(p: unknown): Pick | null {
+  if (typeof p !== 'object' || p === null) return null;
+  const o = p as Record<string, unknown>;
+  if (
+    !esTexto(o.id) ||
+    !esTexto(o.inicio) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.inicio) ||
+    (o.deporte !== 'futbol' && o.deporte !== 'basquet') ||
+    !esTexto(o.competicion) || !esTexto(o.partido) || !esTexto(o.pick) ||
+    (o.tipo !== 'gratis' && o.tipo !== 'premium') ||
+    !esNumero(o.probabilidad) ||
+    !esNumero(o.cuotaVista) || !esNumero(o.cuotaMinima) ||
+    !esListaTextos(o.porQue) ||
+    (o.estado !== 'pendiente' && o.estado !== 'acertado' && o.estado !== 'fallado' && o.estado !== 'anulado')
+  ) {
+    return null;
+  }
+  return {
+    id: o.id,
+    inicio: o.inicio,
+    deporte: o.deporte,
+    competicion: o.competicion,
+    partido: o.partido,
+    lugar: esTexto(o.lugar) ? o.lugar : undefined,
+    pick: o.pick,
+    tipo: o.tipo,
+    probabilidad: o.probabilidad,
+    probabilidadMercado: esNumero(o.probabilidadMercado) ? o.probabilidadMercado : undefined,
+    esperado: leerEsperado(o.esperado),
+    cuotaVista: o.cuotaVista,
+    cuotaMinima: o.cuotaMinima,
+    porQue: o.porQue,
+    aTenerEnCuenta: esListaTextos(o.aTenerEnCuenta) ? o.aTenerEnCuenta : [],
+    estado: o.estado,
+    resultado: esTexto(o.resultado) ? o.resultado : undefined,
+  };
+}
+
+/** Convierte el texto del archivo en datos. Devuelve null si el archivo entero no sirve. */
+export function leerArchivo(texto: string): ArchivoPicks | null {
+  let crudo: unknown;
+  try {
+    crudo = JSON.parse(texto);
+  } catch {
+    return null;
+  }
+  if (typeof crudo !== 'object' || crudo === null) return null;
+  const o = crudo as Record<string, unknown>;
+  if (!Array.isArray(o.picks)) return null;
+  return {
+    actualizado: esTexto(o.actualizado) ? o.actualizado : '',
+    premiumDesbloqueado: o.premiumDesbloqueado === true,
+    picks: o.picks.map(leerPick).filter((p): p is Pick => p !== null),
+  };
+}
+
+/** Ordena por hora de inicio. */
+const porHora = (a: Pick, b: Pick) => a.inicio.localeCompare(b.inicio);
+
+/** Picks de un día (solo los ya visibles: nunca muestra días futuros). */
+export function picksDelDia(picks: Pick[], dia: string): Pick[] {
+  return picks.filter((p) => p.inicio.slice(0, 10) === dia).sort(porHora);
+}
+
+/** Los picks gratis de hoy, uno por deporte. */
+export function gratisDeHoy(picks: Pick[], hoy: string): { futbol?: Pick; basquet?: Pick } {
+  const delDia = picksDelDia(picks, hoy).filter((p) => p.tipo === 'gratis');
+  return {
+    futbol: delDia.find((p) => p.deporte === 'futbol'),
+    basquet: delDia.find((p) => p.deporte === 'basquet'),
+  };
+}
+
+/**
+ * Los Premium de hoy, del más probable al menos probable.
+ * El primero es "el más probable del día". Si dos empatan, va primero el que empieza antes.
+ */
+export function premiumDeHoy(picks: Pick[], hoy: string): Pick[] {
+  return picksDelDia(picks, hoy)
+    .filter((p) => p.tipo === 'premium')
+    .sort((a, b) => b.probabilidad - a.probabilidad)
+    .slice(0, 3);
+}
+
+/** ¿La cuota que se vio está por debajo de la mínima? Entonces no conviene. */
+export function cuotaBajoMinima(p: Pick): boolean {
+  return p.cuotaVista < p.cuotaMinima;
+}
+
+export interface Resumen {
+  acertados: number;
+  fallados: number;
+  pendientes: number;
+  anulados: number;
+  /** Porcentaje de acierto entre acertados y fallados (null si aún no hay ninguno). */
+  porcentaje: number | null;
+}
+
+/** Cuenta los picks hasta hoy inclusive. Los de mañana todavía no existen para la app. */
+export function resumen(picks: Pick[], hoy: string): Resumen {
+  const r: Resumen = { acertados: 0, fallados: 0, pendientes: 0, anulados: 0, porcentaje: null };
+  for (const p of picks) {
+    if (p.inicio.slice(0, 10) > hoy) continue;
+    if (p.estado === 'acertado') r.acertados++;
+    else if (p.estado === 'fallado') r.fallados++;
+    else if (p.estado === 'anulado') r.anulados++;
+    else r.pendientes++;
+  }
+  const cerrados = r.acertados + r.fallados;
+  r.porcentaje = cerrados > 0 ? Math.round((r.acertados / cerrados) * 100) : null;
+  return r;
+}
+
+/** Historial agrupado por día, del más reciente al más antiguo, sin días futuros. */
+export function historialPorDia(picks: Pick[], hoy: string): { dia: string; picks: Pick[] }[] {
+  const dias = new Map<string, Pick[]>();
+  for (const p of picks) {
+    const dia = p.inicio.slice(0, 10);
+    if (dia > hoy) continue;
+    if (!dias.has(dia)) dias.set(dia, []);
+    dias.get(dia)!.push(p);
+  }
+  return [...dias.entries()]
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    .map(([dia, lista]) => ({ dia, picks: lista.sort(porHora) }));
+}

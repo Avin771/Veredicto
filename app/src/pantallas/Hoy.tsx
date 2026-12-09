@@ -1,0 +1,71 @@
+import { Pressable, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+import { SinPick, TarjetaPick } from '../componentes';
+import { nombreDia } from '../logica/fechas';
+import { gratisDeHoy, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
+import { color, e, fuente } from '../tema';
+
+interface Props {
+  archivo: ArchivoPicks;
+  hoy: string;
+  alVerPick: (p: Pick) => void;
+  alIrPremium: () => void;
+}
+
+export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
+  const { futbol, basquet } = gratisDeHoy(archivo.picks, hoy);
+  const premium = premiumDeHoy(archivo.picks, hoy);
+  const ninguno = !futbol && !basquet && premium.length === 0;
+
+  return (
+    <>
+      <Text style={e.marca}>VEREDICTO</Text>
+      <Text style={e.h1} accessibilityRole="header">Picks de hoy</Text>
+      <Text style={e.sub}>{nombreDia(hoy)} · publicados a las 00:00</Text>
+
+      {ninguno ? (
+        <SinPick
+          texto="Hoy no hay picks"
+          detalle="Cuando ningún partido vale la pena, preferimos no publicar. Los próximos picks aparecen desde las 00:00."
+        />
+      ) : (
+        <>
+          {futbol ? (
+            <TarjetaPick pick={futbol} alVerPorQue={() => alVerPick(futbol)} />
+          ) : (
+            <SinPick texto="Hoy no hay pick de fútbol" />
+          )}
+          {basquet ? (
+            <TarjetaPick pick={basquet} alVerPorQue={() => alVerPick(basquet)} />
+          ) : (
+            <SinPick texto="Hoy no hay pick de básquet" />
+          )}
+        </>
+      )}
+
+      {archivo.premiumDesbloqueado && premium.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={alIrPremium}
+          style={({ pressed }) => [
+            { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 16, backgroundColor: color.lima },
+            pressed && e.presionado,
+          ]}
+        >
+          <Svg width={34} height={34} viewBox="0 0 24 24">
+            <Path d="M3 7l4.5 4L12 4l4.5 7L21 7l-2 12H5z" fill={color.sobreLima} />
+          </Svg>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: fuente.titulo, fontSize: 20, color: color.sobreLima }}>Premium abierto</Text>
+            <Text style={{ fontFamily: fuente.media, fontSize: 13, color: color.sobreLima }}>
+              {premium.length === 1 ? '1 pick más de fútbol para hoy' : `${premium.length} picks más de fútbol para hoy`}
+            </Text>
+          </View>
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path d="M9 5l7 7-7 7" fill="none" stroke={color.sobreLima} strokeWidth={3} />
+          </Svg>
+        </Pressable>
+      )}
+    </>
+  );
+}

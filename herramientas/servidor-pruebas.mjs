@@ -1,0 +1,31 @@
+// Servidor local SOLO para probar la app en la computadora.
+// Sirve los picks de ejemplo moviendo las fechas para que "hoy" tenga picks.
+// Casos: /modo/normal, /modo/sin-basquet, /modo/vacio, /modo/caido (simula sin internet),
+// /modo/real (el archivo real datos/picks.json, con el 9/12 movido a hoy).
+import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+
+const PUERTO = 8787;
+let modo = 'normal';
+const dia = (desfase) => new Date(Date.now() - 5 * 3600e3 + desfase * 86400e3).toISOString().slice(0, 10);
+
+createServer((req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', '*');
+  if (req.method === 'OPTIONS') return res.end();
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname.startsWith('/modo/')) {
+    modo = url.pathname.slice(6);
+    return res.end(`modo = ${modo}`);
+  }
+  if (url.pathname !== '/picks.json') { res.statusCode = 404; return res.end(); }
+  if (modo === 'caido') { res.statusCode = 503; return res.end(); }
+  const archivo = modo === 'real' ? '../datos/picks.json' : '../datos/ejemplo-picks.json';
+  let texto = readFileSync(new URL(archivo, import.meta.url), 'utf8')
+    .replace(/2026-12-0([789])/g, (_, d) => dia(Number(d) - 9));
+  const datos = JSON.parse(texto);
+  if (modo === 'sin-basquet') datos.picks = datos.picks.filter((p) => !(p.deporte === 'basquet' && p.inicio.startsWith(dia(0))));
+  if (modo === 'vacio') datos.picks = datos.picks.filter((p) => !p.inicio.startsWith(dia(0)));
+  res.setHeader('Content-Type', 'application/json');
+  res.end(JSON.stringify(datos));
+}).listen(PUERTO, () => console.log(`Picks de prueba en http://localhost:${PUERTO}/picks.json`));

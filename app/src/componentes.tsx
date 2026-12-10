@@ -39,27 +39,17 @@ export function Boton({ texto, alPresionar, estilo }: { texto: string; alPresion
 
 const NOMBRE_ESTADO: Record<Estado, string> = {
   pendiente: 'Pendiente',
-  acertado: 'Acertado',
-  fallado: 'Fallado',
+  acertado: 'Acertó',
+  fallado: 'Falló',
   anulado: 'Anulado',
 };
 
-/** Pastilla con el estado del pick. */
-export function EtiquetaEstado({ estado }: { estado: Estado }) {
-  const relleno = estado === 'acertado' ? color.lima : estado === 'fallado' ? color.fallo : 'transparent';
-  const tinta = estado === 'acertado' || estado === 'fallado' ? color.sobreLima : color.secundario;
+/** Pastilla con borde de color: lima si acertó, rojo si falló, gris si sigue pendiente o se anuló. */
+export function EtiquetaEstado({ estado, tinta }: { estado: Estado; tinta?: string }) {
+  const c = tinta ?? (estado === 'acertado' ? color.lima : estado === 'fallado' ? color.fallo : color.secundario);
   return (
-    <View
-      style={{
-        borderRadius: 999,
-        borderWidth: 1,
-        borderColor: relleno === 'transparent' ? color.secundario : relleno,
-        backgroundColor: relleno,
-        paddingHorizontal: 10,
-        paddingVertical: 4,
-      }}
-    >
-      <Text style={{ fontFamily: fuente.negrita, fontSize: 12, color: tinta }}>{NOMBRE_ESTADO[estado]}</Text>
+    <View style={{ borderRadius: 999, borderWidth: 1, borderColor: c, paddingHorizontal: 10, paddingVertical: 4 }}>
+      <Text style={{ fontFamily: fuente.negrita, fontSize: 12, color: c }}>{NOMBRE_ESTADO[estado]}</Text>
     </View>
   );
 }

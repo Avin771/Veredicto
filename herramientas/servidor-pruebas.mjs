@@ -1,7 +1,7 @@
 // Servidor local SOLO para probar la app en la computadora.
-// Sirve los picks de ejemplo moviendo las fechas para que "hoy" tenga picks.
+// Sirve los picks moviendo las fechas para que el último día del archivo sea "hoy".
 // Casos: /modo/normal, /modo/sin-basquet, /modo/vacio, /modo/caido (simula sin internet),
-// /modo/real (el archivo real datos/picks.json, con el 9/12 movido a hoy).
+// /modo/real (el archivo real datos/picks.json, con su último día movido a hoy).
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
@@ -21,9 +21,14 @@ createServer((req, res) => {
   if (url.pathname !== '/picks.json') { res.statusCode = 404; return res.end(); }
   if (modo === 'caido') { res.statusCode = 503; return res.end(); }
   const archivo = modo === 'real' ? '../datos/picks.json' : '../datos/ejemplo-picks.json';
-  let texto = readFileSync(new URL(archivo, import.meta.url), 'utf8')
-    .replace(/2026-12-0([789])/g, (_, d) => dia(Number(d) - 9));
-  const datos = JSON.parse(texto);
+  const datos = JSON.parse(readFileSync(new URL(archivo, import.meta.url), 'utf8'));
+  // Mueve todas las fechas para que el último día del archivo sea "hoy".
+  const ultimo = datos.picks.map((p) => p.inicio.slice(0, 10)).sort().at(-1);
+  if (ultimo) {
+    const desfase = Math.round((Date.parse(dia(0)) - Date.parse(ultimo)) / 86400e3);
+    const mover = (d) => new Date(Date.parse(d) + desfase * 86400e3).toISOString().slice(0, 10);
+    for (const p of datos.picks) p.inicio = mover(p.inicio.slice(0, 10)) + p.inicio.slice(10);
+  }
   if (modo === 'sin-basquet') datos.picks = datos.picks.filter((p) => !(p.deporte === 'basquet' && p.inicio.startsWith(dia(0))));
   if (modo === 'vacio') datos.picks = datos.picks.filter((p) => !p.inicio.startsWith(dia(0)));
   res.setHeader('Content-Type', 'application/json');

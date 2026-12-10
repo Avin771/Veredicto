@@ -123,7 +123,18 @@ export function premiumDeHoy(picks: Pick[], hoy: string): Pick[] {
   return picksDelDia(picks, hoy)
     .filter((p) => p.tipo === 'premium')
     .sort((a, b) => b.probabilidad - a.probabilidad)
-    .slice(0, 3);
+    .slice(0, 4);
+}
+
+/** Texto del banner de Hoy: "4 picks más para hoy: 2 de fútbol y 2 de básquet". */
+export function textoBannerPremium(premium: Pick[]): string {
+  const n = premium.length;
+  const futbol = premium.filter((p) => p.deporte === 'futbol').length;
+  const basquet = n - futbol;
+  const cuantos = n === 1 ? '1 pick más' : `${n} picks más`;
+  if (basquet === 0) return `${cuantos} de fútbol para hoy`;
+  if (futbol === 0) return `${cuantos} de básquet para hoy`;
+  return `${cuantos} para hoy: ${futbol} de fútbol y ${basquet} de básquet`;
 }
 
 /** ¿La cuota que se vio está por debajo de la mínima? Entonces no conviene. */

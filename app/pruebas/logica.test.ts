@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ahoraEcuador, hoyEcuador, nombreDia, momentoLegible } from '../src/logica/fechas.ts';
 import {
-  leerArchivo, gratisDeHoy, premiumDeHoy, resumen, historialPorDia, cuotaBajoMinima,
+  leerArchivo, gratisDeHoy, premiumDeHoy, resumen, historialPorDia, cuotaBajoMinima, textoBannerPremium,
 } from '../src/logica/picks.ts';
 
 const texto = readFileSync(new URL('../../datos/ejemplo-picks.json', import.meta.url), 'utf8');
@@ -103,6 +103,34 @@ test('el más probable del día sale de la probabilidad, no de un partido fijo',
   // Con un solo Premium, ese es el destacado.
   const uno = real.picks.filter((p) => p.tipo === 'gratis' || p.pick === 'Gana Granada');
   assert.deepEqual(premiumDeHoy(uno, '2026-12-09').map((p) => p.pick), ['Gana Granada']);
+});
+
+test('10/12: 2 gratis y 4 Premium ordenados por probabilidad', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  const g = gratisDeHoy(real.picks, '2026-12-10');
+  assert.equal(g.futbol?.pick, 'Más de 8.5 córners');
+  assert.equal(g.basquet?.pick, 'Franz Wagner: más de 24.5 puntos');
+  const premium = premiumDeHoy(real.picks, '2026-12-10');
+  assert.deepEqual(premium.map((p) => p.probabilidad), [65, 63, 60, 60]);
+  assert.equal(premium[0].partido, 'Jagiellonia vs Crystal Palace');
+  // Empate a 60% y misma hora: queda el orden del archivo (Gilgeous-Alexander antes que McCain).
+  assert.ok(premium[2].pick.startsWith('Shai'));
+  assert.equal(textoBannerPremium(premium), '4 picks más para hoy: 2 de fútbol y 2 de básquet');
+});
+
+test('texto del banner según los deportes del día', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  const premium = premiumDeHoy(real.picks, '2026-12-10');
+  assert.equal(textoBannerPremium(premium.filter((p) => p.deporte === 'futbol')), '2 picks más de fútbol para hoy');
+  assert.equal(textoBannerPremium(premium.slice(2, 3)), '1 pick más de básquet para hoy');
+  assert.equal(textoBannerPremium(premium.slice(1, 3)), '2 picks más para hoy: 1 de fútbol y 1 de básquet');
+});
+
+test('historial del 9/12: 1 acertado y 4 fallados', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  const nueve = real.picks.filter((p) => p.inicio.startsWith('2026-12-09'));
+  assert.deepEqual(resumen(nueve, '2026-12-10'), { acertados: 1, fallados: 4, pendientes: 0, anulados: 0, porcentaje: 20 });
+  assert.ok(nueve.every((p) => p.resultado?.startsWith('Terminó')));
 });
 
 test('detecta cuota vista bajo la mínima', () => {

@@ -8,7 +8,7 @@ export const color = {
   secundario: '#A8B6C8',
   lima: '#C6F24E',
   sobreLima: '#0F1722',
-  fallo: '#FF8A7A',
+  fallo: '#FF7A7A',
 };
 
 // En Android cada grosor de letra es un archivo distinto, por eso se nombra cada uno.

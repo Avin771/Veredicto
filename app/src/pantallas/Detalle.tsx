@@ -4,16 +4,11 @@ import { horaDe } from '../logica/fechas';
 import type { Pick } from '../logica/picks';
 import { color, e } from '../tema';
 
+/** Detalle de un pick (gratis o Premium): estimación, cuotas, por qué y riesgos. */
 export function Detalle({ pick, alVolver }: { pick: Pick; alVolver: () => void }) {
   const datos = [pick.partido, pick.competicion, horaDe(pick.inicio), pick.lugar]
     .filter(Boolean)
     .join(' · ');
-  // Junto a nuestra estimación: lo esperado (córners, puntos…) o, si no hay, lo que dice el mercado.
-  const segunda = pick.esperado
-    ? { valor: pick.esperado.valor, texto: pick.esperado.texto }
-    : pick.probabilidadMercado !== undefined
-      ? { valor: `${pick.probabilidadMercado}%`, texto: 'Lo que dice el mercado' }
-      : null;
 
   return (
     <>
@@ -37,8 +32,12 @@ export function Detalle({ pick, alVolver }: { pick: Pick; alVolver: () => void }
       <View style={e.tarjeta}>
         <View style={e.fila}>
           <Cifra valor={`${pick.probabilidad}%`} texto="Nuestra estimación" destacada />
-          {segunda ? <Cifra valor={segunda.valor} texto={segunda.texto} /> : <View style={{ flex: 1 }} />}
+          <Cifra valor={pick.cuotaVista.toFixed(2)} texto="Cuota vista" />
+          <Cifra valor={pick.cuotaMinima.toFixed(2)} texto="Cuota mínima" />
         </View>
+        {/* Picks antiguos (hasta el 9/12) traían un valor esperado; se sigue mostrando si existe. */}
+        {pick.esperado ? <Text style={e.nota}>{pick.esperado.texto}: {pick.esperado.valor}</Text> : null}
+        <AvisoCuota pick={pick} />
       </View>
 
       <View style={e.tarjeta}>
@@ -57,15 +56,9 @@ export function Detalle({ pick, alVolver }: { pick: Pick; alVolver: () => void }
         </View>
       )}
 
-      <View style={e.tarjeta}>
-        <Text style={e.seccion}>Cuota mínima {pick.cuotaMinima.toFixed(2)}</Text>
-        <Text style={e.parrafo}>
-          Si tu casa paga menos, no lo tomes. No incluye impuestos de la casa.
-        </Text>
-        <AvisoCuota pick={pick} />
-      </View>
-
-      <Text style={e.nota}>Ningún pick está garantizado. Solo mayores de 18 años.</Text>
+      <Text style={e.nota}>
+        Si tu casa paga menos de la cuota mínima, no lo tomes. Ningún pick está garantizado. Solo mayores de 18 años.
+      </Text>
     </>
   );
 }

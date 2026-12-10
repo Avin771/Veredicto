@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SinPick, TarjetaPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
-import { gratisDeHoy, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
+import { gratisDeHoy, premiumDeHoy, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
 interface Props {
@@ -58,7 +58,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontFamily: fuente.titulo, fontSize: 20, color: color.sobreLima }}>Premium abierto</Text>
             <Text style={{ fontFamily: fuente.media, fontSize: 13, color: color.sobreLima }}>
-              {premium.length === 1 ? '1 pick más de fútbol para hoy' : `${premium.length} picks más de fútbol para hoy`}
+              {textoBannerPremium(premium)}
             </Text>
           </View>
           <Svg width={22} height={22} viewBox="0 0 24 24">

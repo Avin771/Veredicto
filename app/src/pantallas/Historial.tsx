@@ -51,6 +51,7 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
                   <Text style={e.nota}>
                     {p.partido} · {p.probabilidad}%{p.tipo === 'premium' ? ' · Premium' : ''}
                   </Text>
+                  {p.resultado ? <Text style={[e.nota, { color: color.texto }]}>{p.resultado}</Text> : null}
                 </View>
                 <EtiquetaEstado estado={p.estado} />
               </Pressable>

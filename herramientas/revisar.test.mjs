@@ -90,6 +90,55 @@ test('mercado es opcional y "esperado" se revisa', () => {
   assert.ok(revisar(nuevo, null, AHORA).errores.some((e) => e.includes('esperado')));
 });
 
+// Un día con las reglas nuevas (desde el 10/12): 2 gratis y 2+2 Premium.
+const diaNuevo = () => {
+  const base = {
+    inicio: '2026-12-11T12:00', competicion: 'Prueba', partido: 'A vs B', probabilidad: 60,
+    cuotaVista: 1.6, cuotaMinima: 1.5, porQue: ['Dato 1.', 'Dato 2.', 'Dato 3.'], aTenerEnCuenta: [], estado: 'pendiente',
+  };
+  const p = (id, deporte, tipo) => ({ ...base, id, deporte, tipo, pick: `Pick ${id}` });
+  return {
+    version: 1, actualizado: '2026-12-10T23:00:00-05:00', premiumDesbloqueado: true,
+    picks: [
+      p('g-f', 'futbol', 'gratis'), p('g-b', 'basquet', 'gratis'),
+      p('p-f1', 'futbol', 'premium'), p('p-f2', 'futbol', 'premium'),
+      p('p-b1', 'basquet', 'premium'), p('p-b2', 'basquet', 'premium'),
+    ],
+  };
+};
+const AHORA_10 = '2026-12-10T20:00';
+
+test('desde el 10/12: hasta 2 Premium de fútbol y 2 de básquet', () => {
+  assert.deepEqual(revisar(diaNuevo(), null, AHORA_10).errores, []);
+  const mas = diaNuevo();
+  mas.picks.push({ ...mas.picks[4], id: 'p-b3' });
+  assert.ok(revisar(mas, null, AHORA_10).errores.some((e) => e.includes('Premium de básquet')));
+});
+
+test('desde el 10/12: cuota mínima 1.50 en todos los picks', () => {
+  const d = diaNuevo();
+  d.picks[0].cuotaMinima = 1.57;
+  assert.ok(revisar(d, null, AHORA_10).errores.some((e) => e.includes('debe ser 1.50')));
+  // Los picks anteriores al 10/12 conservan su cuota mínima.
+  assert.deepEqual(revisar(copia(), null, AHORA).errores, []);
+});
+
+test('desde el 10/12: avisa si "Por qué" no tiene 3 datos', () => {
+  const d = diaNuevo();
+  d.picks[0].porQue = ['Un solo dato.'];
+  const r = revisar(d, null, AHORA_10);
+  assert.deepEqual(r.errores, []);
+  assert.ok(r.avisos.some((a) => a.includes('3 datos')));
+});
+
+test('sin excusas: no nombra fuentes ni dice que faltan datos', () => {
+  for (const frase of ['Celta suma 3.5 córners, según la fuente.', 'Faltan datos del rival.', 'No hay datos recientes.']) {
+    const d = diaNuevo();
+    d.picks[0].porQue[0] = frase;
+    assert.ok(revisar(d, null, AHORA_10).errores.some((e) => e.includes('fuentes')), frase);
+  }
+});
+
 test('detecta campos faltantes o mal escritos', () => {
   const nuevo = copia();
   delete nuevo.picks[0].pick;

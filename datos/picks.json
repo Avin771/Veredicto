@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-08T23:30:00-05:00",
+  "actualizado": "2026-12-09T22:00:00-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -12,8 +12,11 @@
       "pick": "Más de 9.5 córners",
       "tipo": "gratis",
       "probabilidad": 59,
-      "esperado": { "valor": "10.5", "texto": "Córners esperados" },
-      "cuotaVista": 1.90,
+      "esperado": {
+        "valor": "10.5",
+        "texto": "Córners esperados"
+      },
+      "cuotaVista": 1.9,
       "cuotaMinima": 1.86,
       "porQue": [
         "En Champions, los partidos del Dortmund promedian 12.4 córners.",
@@ -23,7 +26,8 @@
       "aTenerEnCuenta": [
         "El margen es ajustado: necesita 10 córners o más entre los dos equipos."
       ],
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 2-1 · 10 córners"
     },
     {
       "id": "2026-12-09-lietkabelis-roma-puntos",
@@ -34,7 +38,10 @@
       "pick": "Menos de 174.5 puntos",
       "tipo": "gratis",
       "probabilidad": 63,
-      "esperado": { "valor": "166", "texto": "Puntos esperados" },
+      "esperado": {
+        "valor": "166",
+        "texto": "Puntos esperados"
+      },
       "cuotaVista": 1.83,
       "cuotaMinima": 1.75,
       "porQue": [
@@ -45,7 +52,8 @@
       "aTenerEnCuenta": [
         "El primer duelo, jugado en Roma, sumó 179 puntos. Esta vez se juega en Lituania."
       ],
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 95-86 · 181 puntos"
     },
     {
       "id": "2026-12-09-southampton-burnley-ganador",
@@ -62,7 +70,8 @@
         "En casa: 8 ganados y 1 empate, sin derrotas. Burnley de visitante recibió 21 goles en 9 partidos."
       ],
       "aTenerEnCuenta": [],
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 1-1 · empate en el 90+6"
     },
     {
       "id": "2026-12-09-arsenal-real-madrid-remates",
@@ -73,14 +82,18 @@
       "pick": "Real Madrid: más de 12.5 remates",
       "tipo": "premium",
       "probabilidad": 68,
-      "esperado": { "valor": "15", "texto": "Remates esperados" },
+      "esperado": {
+        "valor": "15",
+        "texto": "Remates esperados"
+      },
       "cuotaVista": 1.63,
       "cuotaMinima": 1.62,
       "porQue": [
         "El Real Madrid promedia cerca de 19 remates en sus últimos 10 partidos y el Arsenal permite unos 11. Esperamos unos 15."
       ],
       "aTenerEnCuenta": [],
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 2-4 · Madrid: 10 remates"
     },
     {
       "id": "2026-12-09-granada-tenerife-ganador",
@@ -97,7 +110,145 @@
         "Granada en casa: 13 goles a favor y 6 en contra en 7 partidos. Tenerife recibió 16 en 7 de visitante."
       ],
       "aTenerEnCuenta": [],
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 0-2"
+    },
+    {
+      "id": "2026-12-10-marseille-celta-corners",
+      "inicio": "2026-12-10T12:45",
+      "deporte": "futbol",
+      "competicion": "Europa League",
+      "partido": "Marseille vs Celta de Vigo",
+      "pick": "Más de 8.5 córners",
+      "tipo": "gratis",
+      "probabilidad": 52,
+      "cuotaVista": 1.66,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Las casas piden más de 8.5 córners a 1.66, y a 1.80 que el Marseille pase de 4.5: esperan un partido con mucho ataque local.",
+        "Marseille promedia 4.3 córners y 13.3 remates por partido esta temporada. Celta concede entre 4.3 y 4.7 córners por partido.",
+        "Celta suma entre 3.0 y 4.0 córners a favor. Con el Marseille dominando, necesita solo 4 córners del Celta para cerrar el pick."
+      ],
+      "aTenerEnCuenta": [
+        "Los promedios de ambos equipos suman entre 7.6 y 8.3 córners, por debajo de 8.5. Por eso bajamos la estimación al 52%, menos de lo que sugiere la cuota.",
+        "La muestra es corta: 6 o 7 partidos por equipo en la liga esta temporada.",
+        "Si el Marseille se adelanta pronto y baja el ritmo, caen los córners del Celta, la mitad del total."
+      ]
+    },
+    {
+      "id": "2026-12-10-orlando-chicago-wagner-puntos",
+      "inicio": "2026-12-10T19:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Orlando Magic vs Chicago Bulls",
+      "pick": "Franz Wagner: más de 24.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 55,
+      "cuotaVista": 1.54,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Wagner promedia 25.2 puntos, por encima de la línea de 24.5, y es el máximo anotador de Orlando.",
+        "Paolo Banchero figura lesionado, junto con otros tres jugadores de Orlando. Sin él, más tiros pasan por Wagner.",
+        "Chicago llega con 9 victorias y 14 derrotas, y su máximo anotador, Buzelis, promedia 18.0."
+      ],
+      "aTenerEnCuenta": [
+        "La línea está casi en su promedio: por eso la probabilidad es del 55% y no más.",
+        "Orlando es muy favorito (paga 1.28). Si el partido se decide pronto, Wagner puede descansar el último cuarto y quedarse corto.",
+        "Confirma la alineación una hora antes: si Wagner no juega o sale limitado, no lo tomes."
+      ]
+    },
+    {
+      "id": "2026-12-10-jagiellonia-palace-goles",
+      "inicio": "2026-12-10T12:45",
+      "deporte": "futbol",
+      "competicion": "Europa League",
+      "partido": "Jagiellonia vs Crystal Palace",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 65,
+      "cuotaVista": 1.55,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Los últimos 5 partidos de Crystal Palace tuvieron 3 goles o más en total (3-3, 1-2, 2-3, 2-1, 2-3): 2.0 goles a favor y 2.4 en contra por partido.",
+        "Jagiellonia anotó 8 y recibió 5 en sus últimos 5; en 3 de ellos hubo 3 goles o más.",
+        "La casa paga 1.55 por más de 2.5, es decir, ya lo espera más veces de las que no."
+      ],
+      "aTenerEnCuenta": [
+        "Jagiellonia defiende mejor que Palace: recibió 1.0 goles por partido en sus últimos 5, frente a los 2.4 de Palace. Si Palace no marca al menos 2, el pick depende de Jagiellonia.",
+        "En 2 de los últimos 5 partidos de Jagiellonia hubo menos de 3 goles (1-0 y 1-1). Un 1-0 o un 1-1 lo pierde: el pick necesita 3 goles."
+      ]
+    },
+    {
+      "id": "2026-12-10-omonia-celtic-goles",
+      "inicio": "2026-12-10T12:45",
+      "deporte": "futbol",
+      "competicion": "Europa League",
+      "partido": "Omonia vs Celtic",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 63,
+      "cuotaVista": 1.55,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Celtic: 5-1, 3-1, 1-3, 2-1 y 4-1 en sus últimos 5. Los 5 pasaron los 2.5 goles; 3.0 a favor y 1.4 en contra por partido.",
+        "Celtic recibe 2.75 goles por partido en la Europa League.",
+        "Omonia viene de ganar 6-1 a domicilio."
+      ],
+      "aTenerEnCuenta": [
+        "Omonia empató 0-0 y 1-1 en sus 2 últimos partidos en casa: sabe cerrar el partido.",
+        "En total, Omonia superó los 2.5 goles solo en 2 de sus últimos 5.",
+        "Si el Celtic se adelanta pronto y baja el ritmo, el partido puede quedarse en 0-2."
+      ]
+    },
+    {
+      "id": "2026-12-10-suns-thunder-sga-puntos",
+      "inicio": "2026-12-10T21:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Phoenix Suns vs Oklahoma City Thunder",
+      "pick": "Shai Gilgeous-Alexander: más de 29.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.62,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Promedia 31.6 puntos por partido; la casa marca su línea del partido en 31.5.",
+        "Thunder llega sin Holmgren ni Wallace, entre otros lesionados, lo que le da más protagonismo en el ataque.",
+        "El partido es parejo: el Thunder solo es favorito por 3.5, así que juega casi todos los minutos."
+      ],
+      "aTenerEnCuenta": [
+        "El Thunder tiene un récord de 11 victorias y 12 derrotas, y varias bajas.",
+        "La línea de 29.5 está 2 puntos por debajo de su promedio: un partido flojo de 28 puntos lo pierde.",
+        "Confirma la alineación una hora antes: si no juega o descansa, no lo tomes."
+      ]
+    },
+    {
+      "id": "2026-12-10-suns-thunder-mccain-rebotes",
+      "inicio": "2026-12-10T21:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Phoenix Suns vs Oklahoma City Thunder",
+      "pick": "Jared McCain: menos de 3.5 rebotes",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Promedia 3.2 rebotes en 28.1 minutos; es escolta.",
+        "En sus últimos 5 partidos tuvo 3, 0, 3, 5 y 1 rebotes: 4 de 5 por debajo de 3.5.",
+        "Cuatro rebotes ya pierden el pick, y solo 1 de cada 5 partidos llegó a ese número."
+      ],
+      "aTenerEnCuenta": [
+        "Con los pívots del Thunder lesionados, la rotación se acorta y puede subir sus rebotes.",
+        "Si juega más de 35 minutos, la probabilidad baja.",
+        "Comparte partido con el pick de Gilgeous-Alexander: si hay una baja de última hora, ambos se ven afectados."
+      ]
     }
   ]
 }

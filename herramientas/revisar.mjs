@@ -25,8 +25,19 @@ const CAMPOS_CONGELADOS = [
   'inicio', 'deporte', 'partido', 'pick', 'tipo', 'probabilidad',
   'probabilidadMercado', 'esperado', 'cuotaVista', 'cuotaMinima',
 ];
+// Frases que ponen excusas o nombran fuentes. El texto nunca dice que faltan datos.
+const FRASES_EXCUSA = [
+  'según la fuente', 'segun la fuente', 'la fuente', 'las fuentes', 'fuentes',
+  'faltan datos', 'falta de datos', 'no hay datos', 'sin datos', 'no tenemos datos',
+  'datos insuficientes', 'no encontramos', 'no se encontraron',
+];
 const MAX_GRATIS_POR_DEPORTE = 1;
-const MAX_PREMIUM_POR_DIA = 3;
+const MAX_PREMIUM_POR_DEPORTE = 2; // hasta 4 Premium al día: 2 de fútbol y 2 de básquet
+// Reglas de escritura del documento (cuota mínima 1.50, 3 datos en "Por qué").
+// Solo para picks desde esta fecha: los anteriores ya están publicados y no se tocan.
+const REGLAS_DESDE = '2026-12-10';
+const CUOTA_MINIMA = 1.5;
+const DATOS_POR_QUE = 3;
 
 /** Hora actual de Ecuador (UTC-5, sin horario de verano) como "AAAA-MM-DDTHH:MM". */
 export function ahoraEcuador(fecha = new Date()) {
@@ -74,13 +85,13 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       if (ids.has(p.id)) err(`${q}: el id está repetido.`);
       ids.add(p.id);
     }
-    if (typeof p.inicio !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.inicio) || Number.isNaN(Date.parse(p.inicio + ':00Z'))) {
+    const inicioValido = typeof p.inicio === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(p.inicio) && !Number.isNaN(Date.parse(p.inicio + ':00Z'));
+    if (!inicioValido) {
       err(`${q}: "inicio" debe ser fecha y hora de Ecuador, por ejemplo "2026-12-09T15:00".`);
     }
     if (!DEPORTES.includes(p.deporte)) err(`${q}: "deporte" debe ser ${DEPORTES.join(' o ')}.`);
     if (!TIPOS.includes(p.tipo)) err(`${q}: "tipo" debe ser ${TIPOS.join(' o ')}.`);
     if (!ESTADOS.includes(p.estado)) err(`${q}: "estado" debe ser ${ESTADOS.join(', ')}.`);
-    if (p.tipo === 'premium' && p.deporte !== 'futbol') err(`${q}: los picks Premium son solo de fútbol.`);
 
     for (const campo of ['probabilidad', 'probabilidadMercado']) {
       const v = p[campo];
@@ -112,6 +123,24 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       const re = new RegExp(`(^|[^a-záéíóúñ])${palabra.replace(/[%]/g, '\\%')}($|[^a-záéíóúñ])`, 'i');
       if (re.test(todo)) err(`${q}: usa "${palabra}". La app nunca debe dar a entender que algo es seguro.`);
     }
+    // Sin excusas: no se nombran fuentes ni se dice que faltan datos.
+    for (const frase of FRASES_EXCUSA) {
+      const re = new RegExp(`(^|[^a-záéíóúñ])${frase}($|[^a-záéíóúñ])`, 'i');
+      if (re.test(todo)) {
+        err(`${q}: dice "${frase}". El texto no nombra fuentes ni dice que faltan datos: usa otro dato real o baja la estimación.`);
+        break;
+      }
+    }
+
+    // Reglas de escritura, para picks nuevos.
+    if (inicioValido && p.inicio.slice(0, 10) >= REGLAS_DESDE) {
+      if (typeof p.cuotaMinima === 'number' && p.cuotaMinima !== CUOTA_MINIMA) {
+        err(`${q}: la cuota mínima es ${p.cuotaMinima}; debe ser ${CUOTA_MINIMA.toFixed(2)} para todos los picks.`);
+      }
+      if (Array.isArray(p.porQue) && p.porQue.length !== DATOS_POR_QUE) {
+        avisos.push(`${q}: "porQue" tiene ${p.porQue.length} dato(s); lo acordado son ${DATOS_POR_QUE} datos concretos con números.`);
+      }
+    }
 
     if (typeof p.cuotaVista === 'number' && typeof p.cuotaMinima === 'number' && p.cuotaVista < p.cuotaMinima) {
       avisos.push(`${q}: la cuota vista (${p.cuotaVista}) está por debajo de la mínima (${p.cuotaMinima}). La app lo mostrará como "no conviene".`);
@@ -123,18 +152,22 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       err(`${q}: está marcado "${p.estado}" pero el partido todavía no empieza.`);
     }
 
-    if (typeof p.inicio === 'string' && DEPORTES.includes(p.deporte) && TIPOS.includes(p.tipo)) {
+    if (inicioValido && DEPORTES.includes(p.deporte) && TIPOS.includes(p.tipo)) {
       const dia = p.inicio.slice(0, 10);
-      if (!porDia.has(dia)) porDia.set(dia, { futbol: 0, basquet: 0, premium: 0 });
-      const c = porDia.get(dia);
-      if (p.tipo === 'gratis') c[p.deporte] += 1; else c.premium += 1;
+      if (!porDia.has(dia)) porDia.set(dia, { gratis: { futbol: 0, basquet: 0 }, premium: { futbol: 0, basquet: 0 } });
+      porDia.get(dia)[p.tipo][p.deporte] += 1;
     }
   });
 
+  const NOMBRE = { futbol: 'fútbol', basquet: 'básquet' };
   for (const [dia, c] of porDia) {
-    if (c.futbol > MAX_GRATIS_POR_DEPORTE) err(`${dia}: hay ${c.futbol} picks gratis de fútbol (máximo ${MAX_GRATIS_POR_DEPORTE}).`);
-    if (c.basquet > MAX_GRATIS_POR_DEPORTE) err(`${dia}: hay ${c.basquet} picks gratis de básquet (máximo ${MAX_GRATIS_POR_DEPORTE}).`);
-    if (c.premium > MAX_PREMIUM_POR_DIA) err(`${dia}: hay ${c.premium} picks Premium (máximo ${MAX_PREMIUM_POR_DIA}).`);
+    for (const d of DEPORTES) {
+      if (c.gratis[d] > MAX_GRATIS_POR_DEPORTE) err(`${dia}: hay ${c.gratis[d]} picks gratis de ${NOMBRE[d]} (máximo ${MAX_GRATIS_POR_DEPORTE}).`);
+      if (dia >= REGLAS_DESDE && c.premium[d] > MAX_PREMIUM_POR_DEPORTE) err(`${dia}: hay ${c.premium[d]} picks Premium de ${NOMBRE[d]} (máximo ${MAX_PREMIUM_POR_DEPORTE}).`);
+    }
+    // Antes del 10/12 la regla era: hasta 3 Premium, todos de fútbol.
+    const premiumTotal = c.premium.futbol + c.premium.basquet;
+    if (dia < REGLAS_DESDE && premiumTotal > 3) err(`${dia}: hay ${premiumTotal} picks Premium (máximo 3 antes del ${REGLAS_DESDE}).`);
   }
 
   // Historial honesto: comparar con la versión ya publicada.

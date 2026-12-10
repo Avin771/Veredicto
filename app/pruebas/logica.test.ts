@@ -73,7 +73,7 @@ test('historial ordenado del día más reciente al más antiguo', () => {
 
 test('los picks reales del 9/12 se leen completos', () => {
   const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
-  assert.equal(real.picks.length, 5);
+  assert.ok(real.picks.length >= 5);
   const g = gratisDeHoy(real.picks, '2026-12-09');
   assert.equal(g.futbol?.pick, 'Más de 9.5 córners');
   assert.deepEqual(g.futbol?.esperado, { valor: '10.5', texto: 'Córners esperados' });

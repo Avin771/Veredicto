@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-09T22:00:00-05:00",
+  "actualizado": "2026-12-11T07:45:00-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -124,7 +124,7 @@
       "probabilidad": 52,
       "cuotaVista": 1.66,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "porQue": [
         "Las casas piden más de 8.5 córners a 1.66, y a 1.80 que el Marseille pase de 4.5: esperan un partido con mucho ataque local.",
         "Marseille promedia 4.3 córners y 13.3 remates por partido esta temporada. Celta concede entre 4.3 y 4.7 córners por partido.",
@@ -134,7 +134,8 @@
         "Los promedios de ambos equipos suman entre 7.6 y 8.3 córners, por debajo de 8.5. Por eso bajamos la estimación al 52%, menos de lo que sugiere la cuota.",
         "La muestra es corta: 6 o 7 partidos por equipo en la liga esta temporada.",
         "Si el Marseille se adelanta pronto y baja el ritmo, caen los córners del Celta, la mitad del total."
-      ]
+      ],
+      "resultado": "Terminó 1-1 · 6 córners"
     },
     {
       "id": "2026-12-10-orlando-chicago-wagner-puntos",
@@ -147,7 +148,7 @@
       "probabilidad": 55,
       "cuotaVista": 1.54,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "porQue": [
         "Wagner promedia 25.2 puntos, por encima de la línea de 24.5, y es el máximo anotador de Orlando.",
         "Paolo Banchero figura lesionado, junto con otros tres jugadores de Orlando. Sin él, más tiros pasan por Wagner.",
@@ -157,7 +158,8 @@
         "La línea está casi en su promedio: por eso la probabilidad es del 55% y no más.",
         "Orlando es muy favorito (paga 1.28). Si el partido se decide pronto, Wagner puede descansar el último cuarto y quedarse corto.",
         "Confirma la alineación una hora antes: si Wagner no juega o sale limitado, no lo tomes."
-      ]
+      ],
+      "resultado": "Hizo 21 puntos · Orlando perdió 101-106"
     },
     {
       "id": "2026-12-10-jagiellonia-palace-goles",
@@ -170,7 +172,7 @@
       "probabilidad": 65,
       "cuotaVista": 1.55,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "Los últimos 5 partidos de Crystal Palace tuvieron 3 goles o más en total (3-3, 1-2, 2-3, 2-1, 2-3): 2.0 goles a favor y 2.4 en contra por partido.",
         "Jagiellonia anotó 8 y recibió 5 en sus últimos 5; en 3 de ellos hubo 3 goles o más.",
@@ -179,7 +181,8 @@
       "aTenerEnCuenta": [
         "Jagiellonia defiende mejor que Palace: recibió 1.0 goles por partido en sus últimos 5, frente a los 2.4 de Palace. Si Palace no marca al menos 2, el pick depende de Jagiellonia.",
         "En 2 de los últimos 5 partidos de Jagiellonia hubo menos de 3 goles (1-0 y 1-1). Un 1-0 o un 1-1 lo pierde: el pick necesita 3 goles."
-      ]
+      ],
+      "resultado": "Terminó 2-2 · 4 goles"
     },
     {
       "id": "2026-12-10-omonia-celtic-goles",
@@ -192,7 +195,7 @@
       "probabilidad": 63,
       "cuotaVista": 1.55,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "Celtic: 5-1, 3-1, 1-3, 2-1 y 4-1 en sus últimos 5. Los 5 pasaron los 2.5 goles; 3.0 a favor y 1.4 en contra por partido.",
         "Celtic recibe 2.75 goles por partido en la Europa League.",
@@ -202,7 +205,8 @@
         "Omonia empató 0-0 y 1-1 en sus 2 últimos partidos en casa: sabe cerrar el partido.",
         "En total, Omonia superó los 2.5 goles solo en 2 de sus últimos 5.",
         "Si el Celtic se adelanta pronto y baja el ritmo, el partido puede quedarse en 0-2."
-      ]
+      ],
+      "resultado": "Terminó 2-3 · 5 goles"
     },
     {
       "id": "2026-12-10-suns-thunder-sga-puntos",
@@ -215,7 +219,7 @@
       "probabilidad": 60,
       "cuotaVista": 1.62,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "porQue": [
         "Promedia 31.6 puntos por partido; la casa marca su línea del partido en 31.5.",
         "Thunder llega sin Holmgren ni Wallace, entre otros lesionados, lo que le da más protagonismo en el ataque.",
@@ -225,7 +229,8 @@
         "El Thunder tiene un récord de 11 victorias y 12 derrotas, y varias bajas.",
         "La línea de 29.5 está 2 puntos por debajo de su promedio: un partido flojo de 28 puntos lo pierde.",
         "Confirma la alineación una hora antes: si no juega o descansa, no lo tomes."
-      ]
+      ],
+      "resultado": "Hizo 25 puntos · Thunder ganó 123-104"
     },
     {
       "id": "2026-12-10-suns-thunder-mccain-rebotes",
@@ -238,7 +243,7 @@
       "probabilidad": 60,
       "cuotaVista": 1.55,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "Promedia 3.2 rebotes en 28.1 minutos; es escolta.",
         "En sus últimos 5 partidos tuvo 3, 0, 3, 5 y 1 rebotes: 4 de 5 por debajo de 3.5.",
@@ -248,6 +253,145 @@
         "Con los pívots del Thunder lesionados, la rotación se acorta y puede subir sus rebotes.",
         "Si juega más de 35 minutos, la probabilidad baja.",
         "Comparte partido con el pick de Gilgeous-Alexander: si hay una baja de última hora, ambos se ven afectados."
+      ],
+      "resultado": "McCain tuvo 1 rebote"
+    },
+    {
+      "id": "2026-12-11-elche-sevilla-goles-sevilla",
+      "inicio": "2026-12-11T15:00",
+      "deporte": "futbol",
+      "competicion": "LaLiga",
+      "partido": "Elche vs Sevilla",
+      "pick": "Sevilla: más de 1.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 52,
+      "cuotaVista": 2,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Sevilla promedia 1.9 goles por partido, el cuarto mejor ataque de LaLiga. Elche recibe 1.7 por partido, de los cinco equipos que más encajan.",
+        "En sus últimos 5 partidos Sevilla marcó 6, 8 (Copa), 4, 1 y 0 goles: en 3 de los 5 hizo 4 o más.",
+        "Elche encajó 2 goles o más en 4 de sus últimos 5 partidos (2, 1, 3, 4 y 2) y llega con 4 derrotas en ese tramo."
+      ],
+      "aTenerEnCuenta": [
+        "Sevilla no marcó en uno de sus últimos 5 (0-0 con Alavés) y en otro hizo solo 1 (1-1 con Betis). El pick necesita 2 goles: un 1-0 o un 1-1 lo pierde.",
+        "Elche es 19.º con 11 puntos y necesita sumar en casa: si se cierra atrás y Sevilla se adelanta pronto, el partido puede bajar el ritmo y quedarse en 1 gol.",
+        "Por eso la estimación es del 52%: el promedio es alto, pero la línea necesita 2 goles de un solo equipo."
+      ]
+    },
+    {
+      "id": "2026-12-11-celtics-spurs-tatum-puntos",
+      "competicion": "Final NBA Cup",
+      "partido": "Boston Celtics vs San Antonio Spurs",
+      "deporte": "basquet",
+      "inicio": "2026-12-11T20:00",
+      "pick": "Jayson Tatum: más de 24.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.7,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Tatum promedia 26.3 puntos esta temporada, casi 2 por encima de la línea de 24.5.",
+        "En la semifinal ante Atlanta hizo 33 puntos y 10 rebotes, con 7 triples, y en cuartos ante Detroit anotó 27.",
+        "Es una final pareja: los Spurs son favoritos por solo 2.5 puntos y el total es 210.5, así que Tatum juega casi todos los minutos."
+      ],
+      "aTenerEnCuenta": [
+        "Tatum superó los 26.5 puntos solo en 8 de sus 21 partidos: su promedio lo suben los partidos grandes y el resto queda cerca de la línea.",
+        "Enfrente está Wembanyama, líder de la liga en tapones con 3.7 por partido. Si Tatum no entra al aro y falla desde lejos (32.4% en triples), puede quedarse en 22 o 23.",
+        "Confirma la alineación una hora antes: si Tatum no juega o sale limitado, no lo tomes."
+      ]
+    },
+    {
+      "id": "2026-12-11-celtics-spurs-wembanyama-rebotes",
+      "competicion": "Final NBA Cup",
+      "partido": "Boston Celtics vs San Antonio Spurs",
+      "deporte": "basquet",
+      "inicio": "2026-12-11T20:00",
+      "pick": "Victor Wembanyama: más de 10.5 rebotes",
+      "tipo": "premium",
+      "probabilidad": 64,
+      "cuotaVista": 1.6,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Wembanyama promedia 12.3 rebotes por partido, casi 2 por encima de la línea de 10.5.",
+        "Jugó 35 minutos o más en sus dos partidos de la NBA Cup y en la semifinal ante Memphis anotó 35 puntos.",
+        "Es una final pareja (Spurs favoritos por 2.5, total 210.5): no hay razón para que descanse en el último cuarto."
+      ],
+      "aTenerEnCuenta": [
+        "En su partido ante Boston en noviembre tuvo 10 rebotes: justo uno menos de lo que necesita el pick.",
+        "Si carga de faltas, juega menos minutos y se queda corto.",
+        "Confirma la alineación una hora antes: si no juega o sale limitado, no lo tomes. Comparte jugador con el pick de puntos, así que una baja de última hora afecta a ambos."
+      ]
+    },
+    {
+      "id": "2026-12-11-udinese-frosinone-goles",
+      "inicio": "2026-12-11T14:45",
+      "deporte": "futbol",
+      "competicion": "Serie A",
+      "partido": "Udinese vs Frosinone",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 63,
+      "cuotaVista": 1.6,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "En los partidos de Frosinone hay 4.0 goles de promedio y en los de Udinese 3.4.",
+        "Udinese recibió 12 goles en sus últimos 5 partidos (2.4 por partido); Frosinone marcó 10 y recibió 10 en los suyos.",
+        "Udinese marcó en 4 de sus últimos 5 de liga, y Frosinone recibió gol en 5 de sus 6 partidos como visitante."
+      ],
+      "aTenerEnCuenta": [
+        "Udinese solo marcó 5 goles en sus 7 partidos de liga en casa: si se queda corto en ataque, el partido puede terminar 0-1 o 1-1.",
+        "Frosinone suma solo 5 de sus 24 puntos fuera de casa. Si se adelanta y cierra el partido, se queda en 2 goles.",
+        "El pick necesita 3 goles: un 2-0, un 1-1 o un 0-1 lo pierden."
+      ]
+    },
+    {
+      "id": "2026-12-11-celtics-spurs-wembanyama-puntos",
+      "competicion": "Final NBA Cup",
+      "partido": "Boston Celtics vs San Antonio Spurs",
+      "deporte": "basquet",
+      "inicio": "2026-12-11T20:00",
+      "pick": "Victor Wembanyama: más de 29.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.72,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Promedia 31.6 puntos por partido, con más del 54% en tiros; la casa marca su línea en 29.5.",
+        "En sus últimos 7 partidos hizo 50, 44, 25, 40, 34, 40 y 35 puntos: 6 de 7 por encima de 29.5.",
+        "Ante Boston en noviembre anotó 40 puntos con 15 tiros libres intentados."
+      ],
+      "aTenerEnCuenta": [
+        "En 1 de sus últimos 7 partidos se quedó en 25 puntos: con 29 o menos, el pick se pierde.",
+        "Si el partido se decide pronto, puede descansar el último cuarto y quedarse sin los puntos finales.",
+        "Confirma la alineación una hora antes: si no juega o sale limitado, no lo tomes. Comparte jugador con el pick de rebotes."
+      ]
+    },
+    {
+      "id": "2026-12-11-auxerre-toulouse-goles",
+      "inicio": "2026-12-11T14:45",
+      "deporte": "futbol",
+      "competicion": "Ligue 1",
+      "partido": "Auxerre vs Toulouse",
+      "pick": "Menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.8,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Auxerre marcó 0.6 goles por partido en sus últimos 5 y no marcó en sus 2 últimos partidos en casa.",
+        "Solo 1 de los últimos 5 partidos de Auxerre pasó los 2.5 goles (el 5-1 en Strasbourg); en Toulouse fueron 2 de 5.",
+        "Los dos últimos duelos entre ellos tuvieron 1 gol y 0 goles (1-0 y 0-0)."
+      ],
+      "aTenerEnCuenta": [
+        "Auxerre recibió 2.0 goles por partido en sus últimos 5: si Toulouse marca temprano, el partido se abre y Auxerre tiene que arriesgar.",
+        "Toulouse ganó 3-1 y 3-2 en dos de sus últimos 5: un 2-1 o un 3-0 lo pierde.",
+        "El pick necesita 2 goles o menos: es de los que se pierden con una sola jugada."
       ]
     }
   ]

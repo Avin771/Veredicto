@@ -12,9 +12,9 @@ test('el archivo de ejemplo pasa', () => {
   assert.deepEqual(errores, []);
 });
 
-test('el archivo real vacío pasa', () => {
+test('el archivo real publicado pasa', () => {
   const real = JSON.parse(readFileSync(new URL('../datos/picks.json', import.meta.url), 'utf8'));
-  assert.deepEqual(revisar(real, null, AHORA).errores, []);
+  assert.deepEqual(revisar(real, null, '2099-01-01T00:00').errores, []);
 });
 
 test('avisa cuando la cuota vista está bajo la mínima', () => {

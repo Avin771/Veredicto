@@ -4,6 +4,13 @@ import { nombreDia } from '../logica/fechas';
 import { historialPorDia, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
+/** " · 3 de 6": acertados de los terminados ese día. Sin nada terminado, no se muestra. */
+function marcadorDelDia(picks: Pick[]): string {
+  const acertados = picks.filter((p) => p.estado === 'acertado').length;
+  const terminados = acertados + picks.filter((p) => p.estado === 'fallado').length;
+  return terminados > 0 ? ` · ${acertados} de ${terminados}` : '';
+}
+
 export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; hoy: string; alVerPick: (p: Pick) => void }) {
   const r = resumen(archivo.picks, hoy);
   const dias = historialPorDia(archivo.picks, hoy);
@@ -34,7 +41,7 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
         dias.map(({ dia, picks }) => (
           <View key={dia}>
             <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: color.texto, marginBottom: 2 }}>
-              {nombreDia(dia)}
+              {nombreDia(dia)}{marcadorDelDia(picks)}
             </Text>
             {picks.map((p) => (
               <Pressable

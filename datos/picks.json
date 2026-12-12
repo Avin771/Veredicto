@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-11T07:45:00-05:00",
+  "actualizado": "2026-12-12T09:30:00-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -267,7 +267,7 @@
       "probabilidad": 52,
       "cuotaVista": 2,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "porQue": [
         "Sevilla promedia 1.9 goles por partido, el cuarto mejor ataque de LaLiga. Elche recibe 1.7 por partido, de los cinco equipos que más encajan.",
         "En sus últimos 5 partidos Sevilla marcó 6, 8 (Copa), 4, 1 y 0 goles: en 3 de los 5 hizo 4 o más.",
@@ -277,7 +277,8 @@
         "Sevilla no marcó en uno de sus últimos 5 (0-0 con Alavés) y en otro hizo solo 1 (1-1 con Betis). El pick necesita 2 goles: un 1-0 o un 1-1 lo pierde.",
         "Elche es 19.º con 11 puntos y necesita sumar en casa: si se cierra atrás y Sevilla se adelanta pronto, el partido puede bajar el ritmo y quedarse en 1 gol.",
         "Por eso la estimación es del 52%: el promedio es alto, pero la línea necesita 2 goles de un solo equipo."
-      ]
+      ],
+      "resultado": "Terminó 0-0"
     },
     {
       "id": "2026-12-11-celtics-spurs-tatum-puntos",
@@ -290,7 +291,7 @@
       "probabilidad": 56,
       "cuotaVista": 1.7,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "porQue": [
         "Tatum promedia 26.3 puntos esta temporada, casi 2 por encima de la línea de 24.5.",
         "En la semifinal ante Atlanta hizo 33 puntos y 10 rebotes, con 7 triples, y en cuartos ante Detroit anotó 27.",
@@ -300,7 +301,8 @@
         "Tatum superó los 26.5 puntos solo en 8 de sus 21 partidos: su promedio lo suben los partidos grandes y el resto queda cerca de la línea.",
         "Enfrente está Wembanyama, líder de la liga en tapones con 3.7 por partido. Si Tatum no entra al aro y falla desde lejos (32.4% en triples), puede quedarse en 22 o 23.",
         "Confirma la alineación una hora antes: si Tatum no juega o sale limitado, no lo tomes."
-      ]
+      ],
+      "resultado": "Hizo 14 puntos · Celtics ganó 94-84"
     },
     {
       "id": "2026-12-11-celtics-spurs-wembanyama-rebotes",
@@ -313,7 +315,7 @@
       "probabilidad": 64,
       "cuotaVista": 1.6,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "Wembanyama promedia 12.3 rebotes por partido, casi 2 por encima de la línea de 10.5.",
         "Jugó 35 minutos o más en sus dos partidos de la NBA Cup y en la semifinal ante Memphis anotó 35 puntos.",
@@ -323,7 +325,8 @@
         "En su partido ante Boston en noviembre tuvo 10 rebotes: justo uno menos de lo que necesita el pick.",
         "Si carga de faltas, juega menos minutos y se queda corto.",
         "Confirma la alineación una hora antes: si no juega o sale limitado, no lo tomes. Comparte jugador con el pick de puntos, así que una baja de última hora afecta a ambos."
-      ]
+      ],
+      "resultado": "Tuvo 14 rebotes"
     },
     {
       "id": "2026-12-11-udinese-frosinone-goles",
@@ -336,7 +339,7 @@
       "probabilidad": 63,
       "cuotaVista": 1.6,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "En los partidos de Frosinone hay 4.0 goles de promedio y en los de Udinese 3.4.",
         "Udinese recibió 12 goles en sus últimos 5 partidos (2.4 por partido); Frosinone marcó 10 y recibió 10 en los suyos.",
@@ -346,7 +349,8 @@
         "Udinese solo marcó 5 goles en sus 7 partidos de liga en casa: si se queda corto en ataque, el partido puede terminar 0-1 o 1-1.",
         "Frosinone suma solo 5 de sus 24 puntos fuera de casa. Si se adelanta y cierra el partido, se queda en 2 goles.",
         "El pick necesita 3 goles: un 2-0, un 1-1 o un 0-1 lo pierden."
-      ]
+      ],
+      "resultado": "Terminó 2-3 · 5 goles"
     },
     {
       "id": "2026-12-11-celtics-spurs-wembanyama-puntos",
@@ -359,7 +363,7 @@
       "probabilidad": 60,
       "cuotaVista": 1.72,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "Promedia 31.6 puntos por partido, con más del 54% en tiros; la casa marca su línea en 29.5.",
         "En sus últimos 7 partidos hizo 50, 44, 25, 40, 34, 40 y 35 puntos: 6 de 7 por encima de 29.5.",
@@ -369,7 +373,8 @@
         "En 1 de sus últimos 7 partidos se quedó en 25 puntos: con 29 o menos, el pick se pierde.",
         "Si el partido se decide pronto, puede descansar el último cuarto y quedarse sin los puntos finales.",
         "Confirma la alineación una hora antes: si no juega o sale limitado, no lo tomes. Comparte jugador con el pick de rebotes."
-      ]
+      ],
+      "resultado": "Hizo 30 puntos"
     },
     {
       "id": "2026-12-11-auxerre-toulouse-goles",
@@ -382,7 +387,7 @@
       "probabilidad": 59,
       "cuotaVista": 1.8,
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "porQue": [
         "Auxerre marcó 0.6 goles por partido en sus últimos 5 y no marcó en sus 2 últimos partidos en casa.",
         "Solo 1 de los últimos 5 partidos de Auxerre pasó los 2.5 goles (el 5-1 en Strasbourg); en Toulouse fueron 2 de 5.",
@@ -392,7 +397,147 @@
         "Auxerre recibió 2.0 goles por partido en sus últimos 5: si Toulouse marca temprano, el partido se abre y Auxerre tiene que arriesgar.",
         "Toulouse ganó 3-1 y 3-2 en dos de sus últimos 5: un 2-1 o un 3-0 lo pierde.",
         "El pick necesita 2 goles o menos: es de los que se pierden con una sola jugada."
+      ],
+      "resultado": "Terminó 1-1 · 2 goles"
+    },
+    {
+      "id": "2026-12-12-liverpool-leeds-goles",
+      "inicio": "2026-12-12T10:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Liverpool vs Leeds",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.73,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Liverpool vio 3 goles o más en 4 de sus últimos 5 partidos de liga: 3-0, 2-1, 1-1, 4-0 y 1-3 (el total fue 3, 3, 2, 4 y 4).",
+        "En su último duelo, Liverpool 2-4 Leeds en agosto, hubo 6 goles. En los 9 duelos desde 2020 suman 40 goles (4.4 por partido) y ambos marcaron en el 67%.",
+        "Leeds llega con 4 victorias en sus últimos 5 y venía de meter 4 goles en Chelsea y 3 a Coventry."
+      ],
+      "aTenerEnCuenta": [
+        "Los dos son equipos de control: Liverpool tiene +6 de diferencia de goles y Leeds +7. Un 1-0, un 2-0 o un 1-1 pierden el pick.",
+        "Leeds ganó 1-0 a Tottenham y 2-1 a Ipswich: sus partidos recientes se decidieron por un solo gol. Si Leeds se adelanta y se cierra atrás, el partido baja el ritmo.",
+        "Por eso la estimación es del 56% y no más alta: la casa paga 1.73 y el pick necesita 3 goles."
+      ]
+    },
+    {
+      "id": "2026-12-12-grizzlies-bucks-spencer-puntos",
+      "inicio": "2026-12-12T17:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Memphis Grizzlies vs Milwaukee Bucks",
+      "pick": "Cam Spencer: menos de 16.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 57,
+      "cuotaVista": 1.93,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Cam Spencer se quedó por debajo de 16.5 puntos en 10 de sus últimos 15 partidos.",
+        "Su proyección es de 13.6 puntos por partido, casi 3 menos que la línea.",
+        "Memphis es favorito con 77% de victoria y Milwaukee llega con 3 victorias y 18 derrotas: si el partido se abre, los titulares juegan menos minutos."
+      ],
+      "aTenerEnCuenta": [
+        "Aparece como día a día en lesiones: confirma la alineación una hora antes. Si no juega, tu casa puede anular la apuesta.",
+        "Si Coward o Grant no juegan, Spencer recibe más tiros y puede pasar de 16.5: superó la línea en 5 de sus últimos 15.",
+        "Si el partido se mantiene cerrado, juega más minutos. La cuota de 1.93 es una estimación del mercado: confírmala en tu casa."
+      ]
+    },
+    {
+      "id": "2026-12-12-betis-racing-goles-betis",
+      "inicio": "2026-12-12T15:00",
+      "deporte": "futbol",
+      "competicion": "LaLiga",
+      "partido": "Real Betis vs Racing Santander",
+      "pick": "Real Betis: más de 1.5 goles",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "cuotaVista": 1.6,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Betis marcó 12 goles en sus últimos 5 partidos (2.4 por partido), incluidos 6 en casa del Atlético el 6 de diciembre.",
+        "Racing recibe 1.9 goles por partido de visitante y perdió 1-2 con Deportivo en su último partido.",
+        "La casa paga a Betis 1.40 para ganar y proyecta 2.1 goles para Betis contra 1.3 para Racing: con ese promedio, Betis marca 2 o más en 6 de cada 10 partidos."
+      ],
+      "aTenerEnCuenta": [
+        "Betis no marcó en 2 de sus últimos 5 partidos: 0-1 con Rayo Vallecano y 0-3 con Real Madrid.",
+        "Si Betis se adelanta pronto y baja el ritmo, un 1-0 o un 1-1 pierde el pick: necesita 2 goles de su lado.",
+        "La cuota de 1.60 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
+      ]
+    },
+    {
+      "id": "2026-12-12-stuttgart-union-goles-stuttgart",
+      "inicio": "2026-12-12T09:30",
+      "deporte": "futbol",
+      "competicion": "Bundesliga",
+      "partido": "VfB Stuttgart vs Union Berlin",
+      "pick": "Stuttgart: más de 1.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.65,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Union Berlin recibió 28 goles en 11 partidos de liga (2.5 por partido) y lleva 4 derrotas seguidas.",
+        "La casa paga a Stuttgart 1.44 para ganar (69%) y los modelos le proyectan 2.6 goles contra 1.0 de Union.",
+        "Stuttgart marcó 2 goles incluso en su derrota 5-2 en Elversberg, y en los últimos duelos entre ellos hubo 4-4, 2-1, 3-2 y 1-1."
+      ],
+      "aTenerEnCuenta": [
+        "Stuttgart llega con 1 victoria, 1 empate y 3 derrotas en sus últimos 5 partidos: no está en racha.",
+        "Union se defiende atrás y marca poco de visitante: un 1-0 o un 1-1 pierde el pick, que necesita 2 goles de Stuttgart.",
+        "La cuota de 1.65 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
+      ]
+    },
+    {
+      "id": "2026-12-12-cavaliers-warriors-harden-asistencias",
+      "inicio": "2026-12-12T20:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Cleveland Cavaliers vs Golden State Warriors",
+      "pick": "James Harden: menos de 6.5 asistencias",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 2.05,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Harden se quedó por debajo de 6.5 asistencias en 10 de sus últimos 15 partidos.",
+        "La opción de más de 6.5 solo ganó 5 de esos 15 partidos (33%).",
+        "La proyección le da 60% de probabilidad a esta línea, y la casa paga 2.05 por el menos de 6.5."
+      ],
+      "aTenerEnCuenta": [
+        "Las casas pagan menos por el más de 6.5 (cuota 1.71), señal de que el mercado ve posible que reparta más: si Cleveland tiene bajas en el perímetro, Harden maneja más el balón.",
+        "Si sus compañeros aciertan muchos tiros, las asistencias suben solas: superó 6.5 en 5 de sus últimos 15.",
+        "Aparece como día a día en lesiones: confirma la alineación una hora antes. La cuota de 2.05 es una estimación del mercado: confírmala en tu casa."
+      ]
+    },
+    {
+      "id": "2026-12-12-nuggets-jazz-jokic-asistencias",
+      "inicio": "2026-12-12T21:30",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Denver Nuggets vs Utah Jazz",
+      "pick": "Nikola Jokic: menos de 9.5 asistencias",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.74,
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "porQue": [
+        "Jokic se quedó por debajo de 9.5 asistencias en 9 de sus últimos 15 partidos.",
+        "Promedia 8.9 asistencias por partido esta temporada, 0.6 menos que la línea.",
+        "Denver es favorito por 5.5 puntos y tiene otro anotador principal: Jamal Murray promedia 26.0 puntos, así que no todo el ataque pasa por las manos de Jokic."
+      ],
+      "aTenerEnCuenta": [
+        "Utah pierde 3.4 balones más por partido que Denver: cada robo le da a Denver contraataques y asistencias fáciles para Jokic.",
+        "Jokic llegó a 10 o más asistencias en 6 de sus últimos 15 partidos; si Utah anota mucho (120 o más en sus dos últimos partidos), Denver tiene más canastas que asistir.",
+        "Confirma la alineación una hora antes: si Murray no juega, Jokic reparte más. La cuota de 1.74 es una estimación del mercado: confírmala en tu casa."
       ]
     }
-  ]
+  ],
+  "historialDesde": "2026-12-10"
 }

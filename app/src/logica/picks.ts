@@ -31,10 +31,15 @@ export interface ArchivoPicks {
   actualizado: string;
   premiumDesbloqueado: boolean;
   picks: Pick[];
+  /** Primer día que muestra el Historial (los anteriores siguen en el archivo, solo no se ven). */
+  historialDesde?: string;
+  /** Días cuyos picks de básquet se publican en la mañana, cuando salen las líneas de jugadores. */
+  basquetEnLaManana: string[];
 }
 
 const esTexto = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '';
 const esNumero = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const esFecha = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const esListaTextos = (v: unknown): v is string[] => Array.isArray(v) && v.every(esTexto);
 
 function leerEsperado(v: unknown): Pick['esperado'] {
@@ -94,6 +99,8 @@ export function leerArchivo(texto: string): ArchivoPicks | null {
   return {
     actualizado: esTexto(o.actualizado) ? o.actualizado : '',
     premiumDesbloqueado: o.premiumDesbloqueado === true,
+    historialDesde: esFecha(o.historialDesde) ? o.historialDesde : undefined,
+    basquetEnLaManana: Array.isArray(o.basquetEnLaManana) ? o.basquetEnLaManana.filter(esFecha) : [],
     picks: o.picks.map(leerPick).filter((p): p is Pick => p !== null),
   };
 }
@@ -128,13 +135,18 @@ export function premiumDeHoy(picks: Pick[], hoy: string): Pick[] {
 
 /** Texto del banner de Hoy: "4 picks más para hoy: 2 de fútbol y 2 de básquet". */
 export function textoBannerPremium(premium: Pick[]): string {
-  const n = premium.length;
-  const futbol = premium.filter((p) => p.deporte === 'futbol').length;
-  const basquet = n - futbol;
-  const cuantos = n === 1 ? '1 pick más' : `${n} picks más`;
-  if (basquet === 0) return `${cuantos} de fútbol para hoy`;
-  if (futbol === 0) return `${cuantos} de básquet para hoy`;
-  return `${cuantos} para hoy: ${futbol} de fútbol y ${basquet} de básquet`;
+  return `${premium.length === 1 ? '1 pick' : `${premium.length} picks`}, de mayor a menor probabilidad`;
+}
+
+/** Los picks que muestra el Historial: desde historialDesde, si el archivo lo indica. */
+export function picksDelHistorial(archivo: ArchivoPicks): Pick[] {
+  const desde = archivo.historialDesde;
+  return desde ? archivo.picks.filter((p) => p.inicio.slice(0, 10) >= desde) : archivo.picks;
+}
+
+/** ¿Los picks de básquet de ese día se publican en la mañana? */
+export function basquetEnLaManana(archivo: ArchivoPicks, dia: string): boolean {
+  return archivo.basquetEnLaManana.includes(dia);
 }
 
 /** ¿La cuota que se vio está por debajo de la mínima? Entonces no conviene. */

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ahoraEcuador, hoyEcuador, nombreDia, momentoLegible } from '../src/logica/fechas.ts';
 import {
-  leerArchivo, gratisDeHoy, premiumDeHoy, resumen, historialPorDia, cuotaBajoMinima, textoBannerPremium,
+  leerArchivo, gratisDeHoy, premiumDeHoy, resumen, historialPorDia, cuotaBajoMinima, textoBannerPremium, picksDelHistorial, basquetEnLaManana,
 } from '../src/logica/picks.ts';
 
 const texto = readFileSync(new URL('../../datos/ejemplo-picks.json', import.meta.url), 'utf8');
@@ -115,15 +115,35 @@ test('10/12: 2 gratis y 4 Premium ordenados por probabilidad', () => {
   assert.equal(premium[0].partido, 'Jagiellonia vs Crystal Palace');
   // Empate a 60% y misma hora: queda el orden del archivo (Gilgeous-Alexander antes que McCain).
   assert.ok(premium[2].pick.startsWith('Shai'));
-  assert.equal(textoBannerPremium(premium), '4 picks más para hoy: 2 de fútbol y 2 de básquet');
+  assert.equal(textoBannerPremium(premium), '4 picks, de mayor a menor probabilidad');
 });
 
-test('texto del banner según los deportes del día', () => {
+test('texto del banner en singular y plural', () => {
   const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
   const premium = premiumDeHoy(real.picks, '2026-12-10');
-  assert.equal(textoBannerPremium(premium.filter((p) => p.deporte === 'futbol')), '2 picks más de fútbol para hoy');
-  assert.equal(textoBannerPremium(premium.slice(2, 3)), '1 pick más de básquet para hoy');
-  assert.equal(textoBannerPremium(premium.slice(1, 3)), '2 picks más para hoy: 1 de fútbol y 1 de básquet');
+  assert.equal(textoBannerPremium(premium.slice(0, 1)), '1 pick, de mayor a menor probabilidad');
+  assert.equal(textoBannerPremium(premium.slice(0, 3)), '3 picks, de mayor a menor probabilidad');
+});
+
+test('el Historial empieza en historialDesde sin borrar los días anteriores', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  assert.equal(real.historialDesde, '2026-12-10');
+  const lista = picksDelHistorial(real);
+  assert.ok(lista.every((p) => p.inicio >= '2026-12-10'));
+  assert.ok(real.picks.some((p) => p.inicio.startsWith('2026-12-09')));
+  const r = resumen(lista, '2026-12-12');
+  assert.equal(r.acertados, 7);
+  assert.equal(r.fallados, 5);
+  // Sin historialDesde se ven todos.
+  assert.equal(picksDelHistorial({ ...real, historialDesde: undefined }).length, real.picks.length);
+});
+
+test('básquet en la mañana: se lee del archivo y se ignora lo mal escrito', () => {
+  const a = leerArchivo(JSON.stringify({ picks: [], basquetEnLaManana: ['2026-12-13', 'mañana', 5] }))!;
+  assert.deepEqual(a.basquetEnLaManana, ['2026-12-13']);
+  assert.ok(basquetEnLaManana(a, '2026-12-13'));
+  assert.ok(!basquetEnLaManana(a, '2026-12-12'));
+  assert.deepEqual(leerArchivo(JSON.stringify({ picks: [] }))!.basquetEnLaManana, []);
 });
 
 test('historial del 9/12: 1 acertado y 4 fallados', () => {

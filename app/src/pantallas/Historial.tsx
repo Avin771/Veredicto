@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { Cifra, EtiquetaEstado, SinPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
-import { historialPorDia, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
+import { historialPorDia, picksDelHistorial, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
 /** " · 3 de 6": acertados de los terminados ese día. Sin nada terminado, no se muestra. */
@@ -12,14 +12,19 @@ function marcadorDelDia(picks: Pick[]): string {
 }
 
 export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; hoy: string; alVerPick: (p: Pick) => void }) {
-  const r = resumen(archivo.picks, hoy);
-  const dias = historialPorDia(archivo.picks, hoy);
+  // Solo desde historialDesde: los días anteriores siguen guardados en el archivo, pero no se muestran.
+  const lista = picksDelHistorial(archivo);
+  const r = resumen(lista, hoy);
+  const dias = historialPorDia(lista, hoy);
+  const desde = archivo.historialDesde ? nombreDia(archivo.historialDesde).split(' ').slice(1).join(' ') : null;
   const cerrados = r.acertados + r.fallados;
 
   return (
     <>
       <Text style={e.h1} accessibilityRole="header">Historial</Text>
-      <Text style={e.sub}>Todos los picks quedan registrados, aciertos y fallos.</Text>
+      <Text style={e.sub}>
+        {desde ? `Registro de picks desde el ${desde}, aciertos y fallos.` : 'Todos los picks quedan registrados, aciertos y fallos.'}
+      </Text>
 
       <View style={e.tarjeta}>
         <View style={e.fila}>

@@ -148,3 +148,26 @@ test('detecta campos faltantes o mal escritos', () => {
   const { errores } = revisar(nuevo, null, AHORA);
   assert.equal(errores.length, 4);
 });
+
+test('un pick nuevo no se publica si su partido ya empezó', () => {
+  const antes = diaNuevo();
+  antes.picks = antes.picks.slice(0, 2);
+  // A las 12:30 del 11/12 los partidos de las 12:00 ya empezaron.
+  const errores = revisar(diaNuevo(), antes, '2026-12-11T12:30').errores;
+  assert.ok(errores.some((e) => e.includes('p-f1') && e.includes('ya empezó')));
+  assert.ok(!errores.some((e) => e.includes('"g-f"')));
+  // Antes del partido sí se puede agregar.
+  assert.deepEqual(revisar(diaNuevo(), antes, '2026-12-11T09:00').errores, []);
+});
+
+test('historialDesde y basquetEnLaManana deben ser fechas', () => {
+  const d = diaNuevo();
+  d.historialDesde = '2026-12-10';
+  d.basquetEnLaManana = ['2026-12-11'];
+  assert.deepEqual(revisar(d, null, AHORA_10).errores, []);
+  d.historialDesde = '10 dic';
+  d.basquetEnLaManana = '2026-12-11';
+  const errores = revisar(d, null, AHORA_10).errores;
+  assert.ok(errores.some((e) => e.includes('historialDesde')));
+  assert.ok(errores.some((e) => e.includes('basquetEnLaManana')));
+});

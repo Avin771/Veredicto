@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AvisoCuota, Boton, Cifra, EtiquetaEstado, SinPick } from '../componentes';
 import { horaDe } from '../logica/fechas';
-import { premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
+import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
 export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; hoy: string; alVerPick: (p: Pick) => void }) {
@@ -17,12 +17,17 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
 
   // Vienen ordenados del más probable al menos probable (hasta 4).
   const picks = premiumDeHoy(archivo.picks, hoy);
+  const enLaManana = basquetEnLaManana(archivo, hoy);
   return (
     <>
       <Text style={e.h1} accessibilityRole="header">Premium</Text>
       <Text style={e.sub}>Versión de prueba: desbloqueado. De mayor a menor probabilidad.</Text>
       {picks.length === 0 ? (
-        <SinPick texto="Hoy no hay picks Premium" detalle="Los próximos aparecen desde las 00:00." />
+        enLaManana ? (
+          <SinPick texto="Se publica en la mañana" detalle="Los picks de básquet se suman cuando las casas publican las líneas de jugadores, en la mañana." />
+        ) : (
+          <SinPick texto="Hoy no hay picks Premium" detalle="Los próximos aparecen desde las 00:00." />
+        )
       ) : (
         // El primero es siempre el de mayor probabilidad del día: se elige con los datos, nunca a mano.
         picks.map((p, i) =>
@@ -33,6 +38,7 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
           ),
         )
       )}
+      {enLaManana && picks.length > 0 && <Text style={e.nota}>Los picks de básquet se suman cuando las casas publican las líneas de jugadores, en la mañana.</Text>}
     </>
   );
 }

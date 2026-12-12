@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SinPick, TarjetaPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
-import { gratisDeHoy, premiumDeHoy, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
+import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
 interface Props {
@@ -15,7 +15,8 @@ interface Props {
 export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
   const { futbol, basquet } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
-  const ninguno = !futbol && !basquet && premium.length === 0;
+  const enLaManana = basquetEnLaManana(archivo, hoy);
+  const ninguno = !futbol && !basquet && premium.length === 0 && !enLaManana;
 
   return (
     <>
@@ -38,7 +39,10 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
           {basquet ? (
             <TarjetaPick pick={basquet} alVerPorQue={() => alVerPick(basquet)} />
           ) : (
-            <SinPick texto="Hoy no hay pick de básquet" />
+            <SinPick
+              texto={enLaManana ? 'Se publica en la mañana' : 'Hoy no hay pick de básquet'}
+              detalle={enLaManana ? 'Los picks de básquet se suman cuando las casas publican las líneas de jugadores, en la mañana.' : undefined}
+            />
           )}
         </>
       )}

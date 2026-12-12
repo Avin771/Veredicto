@@ -62,6 +62,8 @@ App Android de pronósticos deportivos. *Cada pick, un juicio.*
 - `estado`: `pendiente`, `acertado`, `fallado` o `anulado`.
 - `lugar` y `resultado` son opcionales.
 - `premiumDesbloqueado` (arriba del archivo): `true` durante la prueba.
+- `historialDesde` (opcional, arriba del archivo): primer día que muestra el Historial, por ejemplo `"2026-12-10"`. Los días anteriores siguen guardados en el archivo, solo no se ven.
+- `basquetEnLaManana` (opcional, arriba del archivo): lista de días cuyos picks de básquet se publican en la mañana, por ejemplo `["2026-12-13"]`. Mientras falten, la app muestra "Se publica en la mañana". Por la mañana se agregan los picks de básquet al archivo, antes de que empiecen sus partidos.
 
 ## Probar la app en la computadora
 

@@ -191,6 +191,22 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
         }
       }
     }
+    // Un pick nuevo solo se publica antes de que empiece su partido.
+    const publicados = new Set(anterior.picks.filter((p) => p && typeof p.id === 'string').map((p) => p.id));
+    for (const p of datos.picks) {
+      if (p && typeof p.id === 'string' && !publicados.has(p.id) && typeof p.inicio === 'string' && p.inicio <= ahora) {
+        err(`El pick "${p.id}" es nuevo pero su partido ya empezó (${p.inicio}). Un pick se publica antes del partido.`);
+      }
+    }
+  }
+
+  // Campos opcionales del archivo: fechas con formato AAAA-MM-DD.
+  const esFecha = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  if (datos.historialDesde !== undefined && !esFecha(datos.historialDesde)) {
+    err('"historialDesde" debe ser una fecha como "2026-12-10".');
+  }
+  if (datos.basquetEnLaManana !== undefined && !(Array.isArray(datos.basquetEnLaManana) && datos.basquetEnLaManana.every(esFecha))) {
+    err('"basquetEnLaManana" debe ser una lista de fechas como ["2026-12-13"].');
   }
 
   return { errores, avisos };

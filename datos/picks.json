@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-13T03:47:22-05:00",
+  "actualizado": "2026-12-13T03:49:32-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -605,6 +605,52 @@
         "En casa Palace baja a 10.1 córners totales por partido: la línea no está tan lejos.",
         "Un partido con pocos ataques por banda o un gol temprano que baje el ritmo puede dejar el total en 9 o menos.",
         "La cuota de 1.75 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
+      ]
+    },
+    {
+      "id": "2026-12-13-lazio-roma-tarjetas",
+      "inicio": "2026-12-13T06:30",
+      "deporte": "futbol",
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "competicion": "Serie A",
+      "partido": "Lazio vs Roma",
+      "pick": "Más de 4.5 tarjetas",
+      "tipo": "gratis",
+      "probabilidad": 62,
+      "cuotaVista": 1.7,
+      "porQue": [
+        "El derbi de Roma promedia unas 6.5 amarillas por partido en los últimos años.",
+        "Desde 1994/95 los derbis suman 379 amarillas y 43 rojas.",
+        "El árbitro Maresca promedia 4.2 tarjetas por partido en liga, y en un derbi la tensión sube ese número."
+      ],
+      "aTenerEnCuenta": [
+        "Maresca promedia 4.2 en liga: si el derbi se juega con calma, puede quedarse en 4 y perder el pick.",
+        "Revisa en tu casa si la tarjeta roja cuenta como una o como dos, porque cambia el conteo.",
+        "La cuota de 1.70 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
+      ]
+    },
+    {
+      "id": "2026-12-13-atletico-valencia-corners",
+      "inicio": "2026-12-13T08:00",
+      "deporte": "futbol",
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "competicion": "LaLiga",
+      "partido": "Atlético de Madrid vs Valencia",
+      "pick": "Atlético: menos de 6.5 córners propios",
+      "tipo": "premium",
+      "probabilidad": 64,
+      "cuotaVista": 1.87,
+      "porQue": [
+        "Atlético promedia 5.8 córners a favor por partido y en sus últimos 5 en casa 5.2.",
+        "Valencia concede 6.0 córners por partido.",
+        "Atlético es favorito con 68% de victoria y la línea queda 0.7 por encima de su promedio."
+      ],
+      "aTenerEnCuenta": [
+        "Si Valencia se encierra atrás, Atlético ataca más por las bandas y gana más córners: con 7 o más pierde el pick.",
+        "Un gol temprano de Valencia obliga a Atlético a atacar sin pausa y sube el conteo.",
+        "La cuota de 1.87 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
       ]
     }
   ],

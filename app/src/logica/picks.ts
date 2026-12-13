@@ -113,29 +113,40 @@ export function picksDelDia(picks: Pick[], dia: string): Pick[] {
   return picks.filter((p) => p.inicio.slice(0, 10) === dia).sort(porHora);
 }
 
-/** Los picks gratis de hoy, uno por deporte. */
-export function gratisDeHoy(picks: Pick[], hoy: string): { futbol?: Pick; basquet?: Pick } {
-  const delDia = picksDelDia(picks, hoy).filter((p) => p.tipo === 'gratis');
+/** Del más probable al menos probable. Si empatan, queda el orden del archivo. */
+const porProbabilidad = (a: Pick, b: Pick) => b.probabilidad - a.probabilidad;
+
+/** Todos los picks gratis de hoy, separados por deporte. Lo normal es uno de cada uno. */
+export function gratisDeHoy(picks: Pick[], hoy: string): { futbol: Pick[]; basquet: Pick[] } {
+  const delDia = picks
+    .filter((p) => p.inicio.slice(0, 10) === hoy && p.tipo === 'gratis')
+    .sort(porProbabilidad);
   return {
-    futbol: delDia.find((p) => p.deporte === 'futbol'),
-    basquet: delDia.find((p) => p.deporte === 'basquet'),
+    futbol: delDia.filter((p) => p.deporte === 'futbol'),
+    basquet: delDia.filter((p) => p.deporte === 'basquet'),
   };
 }
 
 /**
  * Los Premium de hoy, del más probable al menos probable.
- * El primero es "el más probable del día". Si dos empatan, va primero el que empieza antes.
+ * El primero es "el más probable del día". Si dos empatan, va primero el que está antes en el archivo.
  */
 export function premiumDeHoy(picks: Pick[], hoy: string): Pick[] {
-  return picksDelDia(picks, hoy)
-    .filter((p) => p.tipo === 'premium')
-    .sort((a, b) => b.probabilidad - a.probabilidad)
+  return picks
+    .filter((p) => p.inicio.slice(0, 10) === hoy && p.tipo === 'premium')
+    .sort(porProbabilidad)
     .slice(0, 4);
 }
 
-/** Texto del banner de Hoy: "4 picks más para hoy: 2 de fútbol y 2 de básquet". */
+/** Texto del banner de Hoy. Si todos son de un deporte, lo dice: "2 picks de fútbol hoy, …". */
 export function textoBannerPremium(premium: Pick[]): string {
-  return `${premium.length === 1 ? '1 pick' : `${premium.length} picks`}, de mayor a menor probabilidad`;
+  const cuantos = premium.length === 1 ? '1 pick' : `${premium.length} picks`;
+  const deporte = premium.every((p) => p.deporte === 'futbol')
+    ? ' de fútbol hoy'
+    : premium.every((p) => p.deporte === 'basquet')
+      ? ' de básquet hoy'
+      : '';
+  return premium.length === 1 ? `${cuantos}${deporte}` : `${cuantos}${deporte}, de mayor a menor probabilidad`;
 }
 
 /** Los picks que muestra el Historial: desde historialDesde, si el archivo lo indica. */

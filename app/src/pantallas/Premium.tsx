@@ -17,14 +17,15 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
 
   // Vienen ordenados del más probable al menos probable (hasta 4).
   const picks = premiumDeHoy(archivo.picks, hoy);
-  const enLaManana = basquetEnLaManana(archivo, hoy);
+  // El aviso desaparece en cuanto se publican los Premium de básquet.
+  const enLaManana = basquetEnLaManana(archivo, hoy) && !picks.some((p) => p.deporte === 'basquet');
   return (
     <>
       <Text style={e.h1} accessibilityRole="header">Premium</Text>
       <Text style={e.sub}>Versión de prueba: desbloqueado. De mayor a menor probabilidad.</Text>
       {picks.length === 0 ? (
         enLaManana ? (
-          <SinPick texto="Se publica en la mañana" detalle="Los picks de básquet se suman cuando las casas publican las líneas de jugadores, en la mañana." />
+          <SinPick texto="Se publican más tarde en la mañana" detalle="Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
         ) : (
           <SinPick texto="Hoy no hay picks Premium" detalle="Los próximos aparecen desde las 00:00." />
         )
@@ -38,7 +39,7 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
           ),
         )
       )}
-      {enLaManana && picks.length > 0 && <Text style={e.nota}>Los picks de básquet se suman cuando las casas publican las líneas de jugadores, en la mañana.</Text>}
+      {enLaManana && picks.length > 0 && <Text style={e.nota}>Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores.</Text>}
     </>
   );
 }

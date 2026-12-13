@@ -16,7 +16,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
   const { futbol, basquet } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
   const enLaManana = basquetEnLaManana(archivo, hoy);
-  const ninguno = !futbol && !basquet && premium.length === 0 && !enLaManana;
+  const ninguno = futbol.length === 0 && basquet.length === 0 && premium.length === 0 && !enLaManana;
 
   return (
     <>
@@ -31,17 +31,17 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
         />
       ) : (
         <>
-          {futbol ? (
-            <TarjetaPick pick={futbol} alVerPorQue={() => alVerPick(futbol)} />
+          {futbol.length > 0 ? (
+            futbol.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)
           ) : (
             <SinPick texto="Hoy no hay pick de fútbol" />
           )}
-          {basquet ? (
-            <TarjetaPick pick={basquet} alVerPorQue={() => alVerPick(basquet)} />
+          {basquet.length > 0 ? (
+            basquet.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)
           ) : (
             <SinPick
-              texto={enLaManana ? 'Se publica en la mañana' : 'Hoy no hay pick de básquet'}
-              detalle={enLaManana ? 'Los picks de básquet se suman cuando las casas publican las líneas de jugadores, en la mañana.' : undefined}
+              texto={enLaManana ? 'Pick de básquet' : 'Hoy no hay pick de básquet'}
+              detalle={enLaManana ? 'Se publica más tarde en la mañana, cuando las casas abren las líneas de jugadores.' : undefined}
             />
           )}
         </>

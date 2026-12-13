@@ -39,22 +39,22 @@ test('un pick mal escrito se ignora y los demás se muestran', () => {
 
 test('hoy: un gratis de fútbol y uno de básquet', () => {
   const g = gratisDeHoy(archivo.picks, '2026-12-09');
-  assert.equal(g.futbol?.pick, 'Gana Southampton');
-  assert.equal(g.basquet?.pick, 'Menos de 174.5 puntos');
+  assert.equal(g.futbol[0].pick, 'Gana Southampton');
+  assert.equal(g.basquet[0].pick, 'Menos de 174.5 puntos');
   assert.equal(premiumDeHoy(archivo.picks, '2026-12-09').length, 3);
 });
 
 test('día sin picks de un deporte o sin ninguno', () => {
   const sinBasquet = archivo.picks.filter((p) => p.deporte !== 'basquet');
-  assert.equal(gratisDeHoy(sinBasquet, '2026-12-09').basquet, undefined);
-  assert.deepEqual(gratisDeHoy(archivo.picks, '2026-12-20'), { futbol: undefined, basquet: undefined });
+  assert.equal(gratisDeHoy(sinBasquet, '2026-12-09').basquet.length, 0);
+  assert.deepEqual(gratisDeHoy(archivo.picks, '2026-12-20'), { futbol: [], basquet: [] });
   assert.equal(premiumDeHoy(archivo.picks, '2026-12-20').length, 0);
 });
 
 test('antes de las 00:00 los picks de mañana no se ven', () => {
   // 8 dic a las 23:00: los picks del 9 ya están en el archivo pero no se muestran.
   const hoy = '2026-12-08';
-  assert.equal(gratisDeHoy(archivo.picks, hoy).futbol?.id, '2026-12-08-ejemplo-acertado');
+  assert.equal(gratisDeHoy(archivo.picks, hoy).futbol[0].id, '2026-12-08-ejemplo-acertado');
   const r = resumen(archivo.picks, hoy);
   assert.equal(r.pendientes, 0);
   assert.ok(historialPorDia(archivo.picks, hoy).every((d) => d.dia <= hoy));
@@ -75,14 +75,14 @@ test('los picks reales del 9/12 se leen completos', () => {
   const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
   assert.ok(real.picks.length >= 5);
   const g = gratisDeHoy(real.picks, '2026-12-09');
-  assert.equal(g.futbol?.pick, 'Más de 9.5 córners');
-  assert.deepEqual(g.futbol?.esperado, { valor: '10.5', texto: 'Córners esperados' });
-  assert.equal(g.futbol?.probabilidadMercado, undefined);
-  assert.equal(g.basquet?.pick, 'Menos de 174.5 puntos');
+  assert.equal(g.futbol[0].pick, 'Más de 9.5 córners');
+  assert.deepEqual(g.futbol[0].esperado, { valor: '10.5', texto: 'Córners esperados' });
+  assert.equal(g.futbol[0].probabilidadMercado, undefined);
+  assert.equal(g.basquet[0].pick, 'Menos de 174.5 puntos');
   // Premium: del más probable al menos probable.
   assert.deepEqual(premiumDeHoy(real.picks, '2026-12-09').map((p) => p.probabilidad), [70, 68, 60]);
   // El 8/12 a las 23:59 todavía no se ve nada.
-  assert.deepEqual(gratisDeHoy(real.picks, '2026-12-08'), { futbol: undefined, basquet: undefined });
+  assert.deepEqual(gratisDeHoy(real.picks, '2026-12-08'), { futbol: [], basquet: [] });
 });
 
 test('el más probable del día sale de la probabilidad, no de un partido fijo', () => {
@@ -94,11 +94,11 @@ test('el más probable del día sale de la probabilidad, no de un partido fijo',
   const cambiados = real.picks.map((p) => (p.pick === 'Gana Granada' ? { ...p, probabilidad: 75 } : p));
   assert.equal(primero(cambiados), 'Gana Granada');
 
-  // Empate: va primero el que empieza antes.
+  // Empate: queda el orden del archivo, aunque el otro empiece antes.
   const empate = real.picks.map((p) =>
     p.pick === 'Gana Granada' ? { ...p, probabilidad: 70, inicio: '2026-12-09T13:00' } : p,
   );
-  assert.equal(primero(empate), 'Gana Granada');
+  assert.equal(primero(empate), 'Gana Southampton');
 
   // Con un solo Premium, ese es el destacado.
   const uno = real.picks.filter((p) => p.tipo === 'gratis' || p.pick === 'Gana Granada');
@@ -108,8 +108,8 @@ test('el más probable del día sale de la probabilidad, no de un partido fijo',
 test('10/12: 2 gratis y 4 Premium ordenados por probabilidad', () => {
   const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
   const g = gratisDeHoy(real.picks, '2026-12-10');
-  assert.equal(g.futbol?.pick, 'Más de 8.5 córners');
-  assert.equal(g.basquet?.pick, 'Franz Wagner: más de 24.5 puntos');
+  assert.equal(g.futbol[0].pick, 'Más de 8.5 córners');
+  assert.equal(g.basquet[0].pick, 'Franz Wagner: más de 24.5 puntos');
   const premium = premiumDeHoy(real.picks, '2026-12-10');
   assert.deepEqual(premium.map((p) => p.probabilidad), [65, 63, 60, 60]);
   assert.equal(premium[0].partido, 'Jagiellonia vs Crystal Palace');
@@ -121,8 +121,17 @@ test('10/12: 2 gratis y 4 Premium ordenados por probabilidad', () => {
 test('texto del banner en singular y plural', () => {
   const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
   const premium = premiumDeHoy(real.picks, '2026-12-10');
-  assert.equal(textoBannerPremium(premium.slice(0, 1)), '1 pick, de mayor a menor probabilidad');
+  assert.equal(textoBannerPremium(premium.slice(0, 1)), '1 pick de fútbol hoy');
   assert.equal(textoBannerPremium(premium.slice(0, 3)), '3 picks, de mayor a menor probabilidad');
+});
+
+test('13/12: se ven los tres gratis de fútbol y Crystal Palace va destacado', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  const g = gratisDeHoy(real.picks, '2026-12-13');
+  assert.deepEqual(g.futbol.map((p) => p.partido), ['Deportivo vs Athletic', 'Lazio vs Roma', 'Inter vs Torino']);
+  const futbol = premiumDeHoy(real.picks, '2026-12-13').filter((p) => p.deporte === 'futbol');
+  assert.deepEqual(futbol.map((p) => p.partido), ['Crystal Palace vs Manchester United', 'Atlético de Madrid vs Valencia']);
+  assert.equal(textoBannerPremium(futbol), '2 picks de fútbol hoy, de mayor a menor probabilidad');
 });
 
 test('el Historial empieza en historialDesde sin borrar los días anteriores', () => {

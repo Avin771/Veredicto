@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-12T09:30:00-05:00",
+  "actualizado": "2026-12-13T03:47:22-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -537,7 +537,79 @@
         "Jokic llegó a 10 o más asistencias en 6 de sus últimos 15 partidos; si Utah anota mucho (120 o más en sus dos últimos partidos), Denver tiene más canastas que asistir.",
         "Confirma la alineación una hora antes: si Murray no juega, Jokic reparte más. La cuota de 1.74 es una estimación del mercado: confírmala en tu casa."
       ]
+    },
+    {
+      "id": "2026-12-13-inter-torino-handicap",
+      "inicio": "2026-12-13T09:00",
+      "deporte": "futbol",
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "competicion": "Serie A",
+      "partido": "Inter vs Torino",
+      "pick": "Inter: hándicap -1.5",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.65,
+      "porQue": [
+        "Inter ganó sus últimos 7 partidos de liga en casa.",
+        "Torino recibió gol en sus últimos 7 partidos seguidos.",
+        "La casa paga 1.27 a Inter para ganar (75%) y 1.65 si gana por 2 goles o más: ese es el pick, que necesita una diferencia de 2."
+      ],
+      "aTenerEnCuenta": [
+        "Un 1-0 o un 2-1 a favor de Inter pierde el pick: no basta con ganar, tiene que ganar por 2.",
+        "Si Inter se adelanta temprano y baja el ritmo, el marcador puede quedar corto.",
+        "Por eso la estimación es del 58% y no más alta. La cuota de 1.65 es una estimación del mercado: confírmala en tu casa."
+      ]
+    },
+    {
+      "id": "2026-12-13-deportivo-athletic-corners",
+      "inicio": "2026-12-13T10:15",
+      "deporte": "futbol",
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "competicion": "LaLiga",
+      "partido": "Deportivo vs Athletic",
+      "pick": "Más de 9.5 córners",
+      "tipo": "gratis",
+      "probabilidad": 63,
+      "cuotaVista": 1.73,
+      "porQue": [
+        "Deportivo promedia 12.0 córners totales por partido y el Athletic 10.2 (11.2 de visitante).",
+        "La línea de 9.5 se superó en los últimos 6 partidos del Athletic.",
+        "También se superó en los últimos 5 partidos del Deportivo."
+      ],
+      "aTenerEnCuenta": [
+        "En casa Deportivo baja a 9.2 córners totales por partido: la línea queda muy cerca de su promedio local.",
+        "El Athletic es favorito (44% contra 28%): si se adelanta y controla, el partido puede jugarse con menos centros y quedar en 9 o menos.",
+        "La cuota de 1.73 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
+      ]
+    },
+    {
+      "id": "2026-12-13-palace-united-corners",
+      "inicio": "2026-12-13T14:00",
+      "deporte": "futbol",
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "competicion": "Premier League",
+      "partido": "Crystal Palace vs Manchester United",
+      "pick": "Más de 9.5 córners",
+      "tipo": "premium",
+      "probabilidad": 64,
+      "cuotaVista": 1.75,
+      "porQue": [
+        "Crystal Palace promedia 12.0 córners totales por partido en sus últimos 10 y Manchester United 10.8.",
+        "La línea de 9.5 se superó en los últimos 9 partidos de Palace.",
+        "United promedia 12.6 córners totales en sus últimos 5 partidos de visitante."
+      ],
+      "aTenerEnCuenta": [
+        "En casa Palace baja a 10.1 córners totales por partido: la línea no está tan lejos.",
+        "Un partido con pocos ataques por banda o un gol temprano que baje el ritmo puede dejar el total en 9 o menos.",
+        "La cuota de 1.75 es una estimación del mercado: confírmala en tu casa antes de tomarlo."
+      ]
     }
   ],
-  "historialDesde": "2026-12-10"
+  "historialDesde": "2026-12-10",
+  "basquetEnLaManana": [
+    "2026-12-13"
+  ]
 }

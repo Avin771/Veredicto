@@ -32,6 +32,8 @@ const FRASES_EXCUSA = [
   'datos insuficientes', 'no encontramos', 'no se encontraron',
 ];
 const MAX_GRATIS_POR_DEPORTE = 1;
+// Días con más picks gratis de fútbol por decisión de Iván.
+const EXCEPCIONES_GRATIS = { '2026-12-13': { futbol: 3 } };
 const MAX_PREMIUM_POR_DEPORTE = 2; // hasta 4 Premium al día: 2 de fútbol y 2 de básquet
 // Reglas de escritura del documento (cuota mínima 1.50, 3 datos en "Por qué").
 // Solo para picks desde esta fecha: los anteriores ya están publicados y no se tocan.
@@ -162,7 +164,8 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
   const NOMBRE = { futbol: 'fútbol', basquet: 'básquet' };
   for (const [dia, c] of porDia) {
     for (const d of DEPORTES) {
-      if (c.gratis[d] > MAX_GRATIS_POR_DEPORTE) err(`${dia}: hay ${c.gratis[d]} picks gratis de ${NOMBRE[d]} (máximo ${MAX_GRATIS_POR_DEPORTE}).`);
+      const maxGratis = EXCEPCIONES_GRATIS[dia]?.[d] ?? MAX_GRATIS_POR_DEPORTE;
+      if (c.gratis[d] > maxGratis) err(`${dia}: hay ${c.gratis[d]} picks gratis de ${NOMBRE[d]} (máximo ${maxGratis}).`);
       if (dia >= REGLAS_DESDE && c.premium[d] > MAX_PREMIUM_POR_DEPORTE) err(`${dia}: hay ${c.premium[d]} picks Premium de ${NOMBRE[d]} (máximo ${MAX_PREMIUM_POR_DEPORTE}).`);
     }
     // Antes del 10/12 la regla era: hasta 3 Premium, todos de fútbol.

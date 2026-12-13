@@ -31,6 +31,8 @@ const FRASES_EXCUSA = [
   'faltan datos', 'falta de datos', 'no hay datos', 'sin datos', 'no tenemos datos',
   'datos insuficientes', 'no encontramos', 'no se encontraron',
 ];
+// Días de la etapa de prueba que Iván decidió retirar completos. Es la única excepción a "no se borra nada".
+const DIAS_RETIRADOS = ['2026-12-12'];
 const MAX_GRATIS_POR_DEPORTE = 1;
 // Días con más picks gratis de fútbol por decisión de Iván.
 const EXCEPCIONES_GRATIS = { '2026-12-13': { futbol: 3 } };
@@ -180,6 +182,7 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       if (!viejo || typeof viejo.id !== 'string') continue;
       const nuevo = nuevos.get(viejo.id);
       if (!nuevo) {
+        if (DIAS_RETIRADOS.includes(String(viejo.inicio).slice(0, 10))) continue;
         err(`El pick "${viejo.id}" (${viejo.pick}) desapareció. Ningún pick publicado se puede borrar.`);
         continue;
       }

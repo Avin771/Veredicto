@@ -171,3 +171,11 @@ test('historialDesde y basquetEnLaManana deben ser fechas', () => {
   assert.ok(errores.some((e) => e.includes('historialDesde')));
   assert.ok(errores.some((e) => e.includes('basquetEnLaManana')));
 });
+
+test('solo se puede retirar un día de prueba autorizado', () => {
+  const antes = diaNuevo();
+  const sinNada = { ...antes, picks: [] };
+  assert.equal(revisar(sinNada, antes, AHORA_10).errores.filter((e) => e.includes('desapareció')).length, 6);
+  const retirado = { ...antes, picks: antes.picks.map((p) => ({ ...p, inicio: '2026-12-12T12:00' })) };
+  assert.deepEqual(revisar(sinNada, retirado, AHORA_10).errores, []);
+});

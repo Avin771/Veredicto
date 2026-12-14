@@ -1,7 +1,7 @@
 // Forma del archivo de picks y cómo se lee de forma segura.
 // Si un pick viene mal escrito, se ignora ese pick y la app sigue funcionando.
 
-export type Deporte = 'futbol' | 'basquet';
+export type Deporte = 'futbol' | 'basquet' | 'hockey';
 export type Tipo = 'gratis' | 'premium';
 export type Estado = 'pendiente' | 'acertado' | 'fallado' | 'anulado';
 
@@ -25,7 +25,7 @@ export interface Pick {
   aTenerEnCuenta: string[];
   estado: Estado;
   resultado?: string;
-  /** Etapa de prueba: sigue en el archivo, pero no se muestra ni se cuenta en el Historial. */
+  /** Etapa de prueba: sigue en el archivo, pero la app no lo muestra ni lo cuenta en el Historial. */
   ocultoEnHistorial?: boolean;
 }
 
@@ -56,7 +56,7 @@ function leerPick(p: unknown): Pick | null {
   if (
     !esTexto(o.id) ||
     !esTexto(o.inicio) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.inicio) ||
-    (o.deporte !== 'futbol' && o.deporte !== 'basquet') ||
+    (o.deporte !== 'futbol' && o.deporte !== 'basquet' && o.deporte !== 'hockey') ||
     !esTexto(o.competicion) || !esTexto(o.partido) || !esTexto(o.pick) ||
     (o.tipo !== 'gratis' && o.tipo !== 'premium') ||
     !esNumero(o.probabilidad) ||
@@ -120,13 +120,14 @@ export function picksDelDia(picks: Pick[], dia: string): Pick[] {
 const porProbabilidad = (a: Pick, b: Pick) => b.probabilidad - a.probabilidad;
 
 /** Todos los picks gratis de hoy, separados por deporte. Lo normal es uno de cada uno. */
-export function gratisDeHoy(picks: Pick[], hoy: string): { futbol: Pick[]; basquet: Pick[] } {
+export function gratisDeHoy(picks: Pick[], hoy: string): Record<Deporte, Pick[]> {
   const delDia = picks
-    .filter((p) => p.inicio.slice(0, 10) === hoy && p.tipo === 'gratis')
+    .filter((p) => !p.ocultoEnHistorial && p.inicio.slice(0, 10) === hoy && p.tipo === 'gratis')
     .sort(porProbabilidad);
   return {
     futbol: delDia.filter((p) => p.deporte === 'futbol'),
     basquet: delDia.filter((p) => p.deporte === 'basquet'),
+    hockey: delDia.filter((p) => p.deporte === 'hockey'),
   };
 }
 
@@ -136,7 +137,7 @@ export function gratisDeHoy(picks: Pick[], hoy: string): { futbol: Pick[]; basqu
  */
 export function premiumDeHoy(picks: Pick[], hoy: string): Pick[] {
   return picks
-    .filter((p) => p.inicio.slice(0, 10) === hoy && p.tipo === 'premium')
+    .filter((p) => !p.ocultoEnHistorial && p.inicio.slice(0, 10) === hoy && p.tipo === 'premium')
     .sort(porProbabilidad)
     .slice(0, 4);
 }
@@ -148,7 +149,9 @@ export function textoBannerPremium(premium: Pick[]): string {
     ? ' de fútbol hoy'
     : premium.every((p) => p.deporte === 'basquet')
       ? ' de básquet hoy'
-      : '';
+      : premium.every((p) => p.deporte === 'hockey')
+        ? ' de NHL hoy'
+        : '';
   return premium.length === 1 ? `${cuantos}${deporte}` : `${cuantos}${deporte}, de mayor a menor probabilidad`;
 }
 

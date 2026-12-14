@@ -13,22 +13,29 @@ interface Props {
 }
 
 export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
-  const { futbol, basquet } = gratisDeHoy(archivo.picks, hoy);
+  const { futbol, basquet, hockey } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
   const enLaManana = basquetEnLaManana(archivo, hoy);
-  const ninguno = futbol.length === 0 && basquet.length === 0 && premium.length === 0 && !enLaManana;
+  const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && !enLaManana;
+  // Día de solo hockey: un único aviso en lugar de una tarjeta vacía por cada deporte.
+  const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && !enLaManana && premium.every((p) => p.deporte === 'hockey');
 
   return (
     <>
       <Text style={e.marca}>VEREDICTO</Text>
       <Text style={e.h1} accessibilityRole="header">Picks de hoy</Text>
-      <Text style={e.sub}>{nombreDia(hoy)} · publicados a las 00:00</Text>
+      <Text style={e.sub}>{nombreDia(hoy)} · {soloHockey ? 'hockey de hoy' : 'publicados a las 00:00'}</Text>
 
       {ninguno ? (
         <SinPick
           texto="Hoy no hay picks"
           detalle="Cuando ningún partido vale la pena, preferimos no publicar. Los próximos picks aparecen desde las 00:00."
         />
+      ) : soloHockey ? (
+        <>
+          {hockey.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          <SinPick texto="Hoy no hay picks de fútbol ni de básquet" />
+        </>
       ) : (
         <>
           {futbol.length > 0 ? (
@@ -44,6 +51,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
               detalle={enLaManana ? 'Se publica más tarde en la mañana, cuando las casas abren las líneas de jugadores.' : undefined}
             />
           )}
+          {hockey.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
         </>
       )}
 

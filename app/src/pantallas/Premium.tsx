@@ -19,6 +19,7 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
   const picks = premiumDeHoy(archivo.picks, hoy);
   // El aviso desaparece en cuanto se publican los Premium de básquet.
   const enLaManana = basquetEnLaManana(archivo, hoy) && !picks.some((p) => p.deporte === 'basquet');
+  const mismoPartido = picks.length === 2 && picks[0].partido === picks[1].partido && picks[0].inicio === picks[1].inicio;
   return (
     <>
       <Text style={e.h1} accessibilityRole="header">Premium</Text>
@@ -39,6 +40,7 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
           ),
         )
       )}
+      {mismoPartido && <Text style={e.nota}>Los 2 picks de hoy son del mismo partido: pueden fallar juntos.</Text>}
       {enLaManana && picks.length > 0 && <Text style={e.nota}>Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores.</Text>}
     </>
   );

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-14T03:25:54-05:00",
+  "actualizado": "2026-12-14T18:41:19-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -600,7 +600,7 @@
       "inicio": "2026-12-14T15:00",
       "deporte": "futbol",
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "competicion": "LaLiga",
       "partido": "Espanyol vs Celta de Vigo",
       "pick": "Menos de 2.5 goles",
@@ -616,14 +616,16 @@
         "3 de los últimos 5 duelos entre ambos tuvieron 4 goles (2-2 en febrero, 3-1 y 1-3 antes).",
         "Hay 41% de que haya 3 goles o más: un penal o una expulsión temprana puede abrir el partido.",
         "La cuota de 1.73 es una estimación del mercado: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
-      ]
+      ],
+      "resultado": "Terminó 1-1 · 2 goles",
+      "ocultoEnHistorial": true
     },
     {
       "id": "2026-12-14-juventus-monza-ganador",
       "inicio": "2026-12-14T14:45",
       "deporte": "futbol",
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "competicion": "Serie A",
       "partido": "Juventus vs Monza",
       "pick": "Juventus gana",
@@ -639,14 +641,16 @@
         "Hay 30% de que no gane: 18% de empate y 12% de victoria de Monza.",
         "Monza tiene un delantero que marcó en 3 de sus 6 partidos fuera, así que puede recibir gol y complicar el partido.",
         "La cuota está cerca del mínimo: si tu casa la paga por debajo de 1.50, no la tomes. La cuota de 1.55 es una estimación del mercado: confírmala en tu casa."
-      ]
+      ],
+      "resultado": "Terminó 1-2",
+      "ocultoEnHistorial": true
     },
     {
       "id": "2026-12-14-atalanta-genoa-ambos-marcan",
       "inicio": "2026-12-14T12:30",
       "deporte": "futbol",
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "competicion": "Serie A",
       "partido": "Atalanta vs Genoa",
       "pick": "Ambos equipos marcan: Sí",
@@ -662,12 +666,82 @@
         "Hay 39% de que uno de los dos se quede sin marcar. Genoa perdió 4 de sus 6 partidos fuera y puede irse en blanco.",
         "Si Atalanta marca pronto y domina, Genoa puede quedarse sin respuesta ofensiva.",
         "La cuota de 1.62 es una estimación del mercado: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
-      ]
+      ],
+      "resultado": "Terminó 3-0",
+      "ocultoEnHistorial": true
+    },
+    {
+      "id": "2026-12-14-colorado-utah-ganador",
+      "inicio": "2026-12-14T21:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Colorado Avalanche vs Utah Mammoth",
+      "pick": "Colorado gana",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.65,
+      "cuotaMinima": 1.5,
+      "porQue": [
+        "Colorado tiene balance de 20-9-3 y Utah de 18-13-3.",
+        "El mercado pone a Colorado como favorito en -151, cerca de 1.65 en cuota decimal.",
+        "Los porteros suplentes que podrían jugar tienen 2.93 y 2.33 goles en contra por partido."
+      ],
+      "aTenerEnCuenta": [
+        "Colorado no cuenta con MacKinnon ni con Blackwood, y viene de perder 2-0 con Washington.",
+        "Utah le ganó 4-1 el 18 de noviembre, así que hay 42% de que no gane Colorado.",
+        "La cuota de 1.65 es una estimación del mercado: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-14-vancouver-sanjose-goles-sanjose",
+      "inicio": "2026-12-14T22:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Vancouver Canucks vs San José Sharks",
+      "pick": "San José: más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 68,
+      "cuotaVista": 1.65,
+      "cuotaMinima": 1.5,
+      "porQue": [
+        "Vancouver recibe 4.34 goles por partido y San José anota 2.67, así que lo esperado para los Sharks ronda los 3.5 goles.",
+        "Vancouver tiene balance de 1-8-1 sin Pettersson: anotó 22 goles y recibió 46 en esos 10 partidos.",
+        "Vancouver es último de la liga con 7 victorias y 26 derrotas en regulación."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 32% de que San José se quede en 2 goles o menos: su ataque promedia solo 2.67 por partido.",
+        "Pettersson ya volvió y Vancouver puede cerrar algo mejor su defensa.",
+        "La cuota de 1.65 es una estimación del mercado: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-14-vancouver-sanjose-goles-totales",
+      "inicio": "2026-12-14T22:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Vancouver Canucks vs San José Sharks",
+      "pick": "Más de 5.5 goles totales",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "cuotaVista": 1.5,
+      "cuotaMinima": 1.5,
+      "porQue": [
+        "Los partidos de Vancouver promedian cerca de 6.9 goles totales.",
+        "Los partidos de San José promedian cerca de 6.4 goles totales.",
+        "Vancouver recibe 4.34 goles por partido, la peor defensa de la liga, y San José anota 2.67."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que el partido termine con 5 goles o menos.",
+        "Este pick es del mismo partido que el anterior: si San José no anota, pueden fallar los dos.",
+        "La cuota de 1.50 es una estimación del mercado y está justo en el mínimo: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "estado": "pendiente"
     }
   ],
   "historialDesde": "2026-12-10",
   "basquetEnLaManana": [
-    "2026-12-13",
-    "2026-12-14"
+    "2026-12-13"
   ]
 }

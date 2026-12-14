@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const DEPORTES = ['futbol', 'basquet'];
+const DEPORTES = ['futbol', 'basquet', 'hockey'];
 const TIPOS = ['gratis', 'premium'];
 const ESTADOS = ['pendiente', 'acertado', 'fallado', 'anulado'];
 const CERRADOS = ['acertado', 'fallado', 'anulado'];
@@ -158,12 +158,12 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
 
     if (inicioValido && DEPORTES.includes(p.deporte) && TIPOS.includes(p.tipo)) {
       const dia = p.inicio.slice(0, 10);
-      if (!porDia.has(dia)) porDia.set(dia, { gratis: { futbol: 0, basquet: 0 }, premium: { futbol: 0, basquet: 0 } });
+      if (!porDia.has(dia)) porDia.set(dia, { gratis: { futbol: 0, basquet: 0, hockey: 0 }, premium: { futbol: 0, basquet: 0, hockey: 0 } });
       porDia.get(dia)[p.tipo][p.deporte] += 1;
     }
   });
 
-  const NOMBRE = { futbol: 'fútbol', basquet: 'básquet' };
+  const NOMBRE = { futbol: 'fútbol', basquet: 'básquet', hockey: 'hockey' };
   for (const [dia, c] of porDia) {
     for (const d of DEPORTES) {
       const maxGratis = EXCEPCIONES_GRATIS[dia]?.[d] ?? MAX_GRATIS_POR_DEPORTE;

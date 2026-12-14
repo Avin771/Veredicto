@@ -47,7 +47,7 @@ test('hoy: un gratis de fútbol y uno de básquet', () => {
 test('día sin picks de un deporte o sin ninguno', () => {
   const sinBasquet = archivo.picks.filter((p) => p.deporte !== 'basquet');
   assert.equal(gratisDeHoy(sinBasquet, '2026-12-09').basquet.length, 0);
-  assert.deepEqual(gratisDeHoy(archivo.picks, '2026-12-20'), { futbol: [], basquet: [] });
+  assert.deepEqual(gratisDeHoy(archivo.picks, '2026-12-20'), { futbol: [], basquet: [], hockey: [] });
   assert.equal(premiumDeHoy(archivo.picks, '2026-12-20').length, 0);
 });
 
@@ -82,7 +82,7 @@ test('los picks reales del 9/12 se leen completos', () => {
   // Premium: del más probable al menos probable.
   assert.deepEqual(premiumDeHoy(real.picks, '2026-12-09').map((p) => p.probabilidad), [70, 68, 60]);
   // El 8/12 a las 23:59 todavía no se ve nada.
-  assert.deepEqual(gratisDeHoy(real.picks, '2026-12-08'), { futbol: [], basquet: [] });
+  assert.deepEqual(gratisDeHoy(real.picks, '2026-12-08'), { futbol: [], basquet: [], hockey: [] });
 });
 
 test('el más probable del día sale de la probabilidad, no de un partido fijo', () => {
@@ -125,10 +125,10 @@ test('texto del banner en singular y plural', () => {
   assert.equal(textoBannerPremium(premium.slice(0, 3)), '3 picks, de mayor a menor probabilidad');
 });
 
-test('13/12: se ven los tres gratis de fútbol y Crystal Palace va destacado', () => {
+test('13/12: se ven los gratis de fútbol no ocultos y Crystal Palace va destacado', () => {
   const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
   const g = gratisDeHoy(real.picks, '2026-12-13');
-  assert.deepEqual(g.futbol.map((p) => p.partido), ['Deportivo vs Athletic', 'Lazio vs Roma', 'Inter vs Torino']);
+  assert.deepEqual(g.futbol.map((p) => p.partido), ['Deportivo vs Athletic', 'Lazio vs Roma']);
   const futbol = premiumDeHoy(real.picks, '2026-12-13').filter((p) => p.deporte === 'futbol');
   assert.deepEqual(futbol.map((p) => p.partido), ['Crystal Palace vs Manchester United', 'Atlético de Madrid vs Valencia']);
   assert.equal(textoBannerPremium(futbol), '2 picks de fútbol hoy, de mayor a menor probabilidad');
@@ -154,6 +154,16 @@ test('los picks ocultos siguen en el archivo pero no cuentan en el Historial', (
   assert.equal(domingo(picksDelHistorial(real)).length, 5);
   const r = resumen(picksDelHistorial(real).filter((p) => p.inicio < '2026-12-14'), '2026-12-13');
   assert.deepEqual([r.acertados, r.fallados, r.porcentaje], [12, 5, 71]);
+});
+
+test('14/12: se ve el hockey y el fútbol retirado sigue en el archivo', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  const g = gratisDeHoy(real.picks, '2026-12-14');
+  assert.deepEqual([g.futbol.length, g.basquet.length, g.hockey.length], [0, 0, 1]);
+  const premium = premiumDeHoy(real.picks, '2026-12-14');
+  assert.deepEqual(premium.map((p) => p.probabilidad), [68, 62]);
+  assert.equal(textoBannerPremium(premium), '2 picks de NHL hoy, de mayor a menor probabilidad');
+  assert.equal(real.picks.filter((p) => p.inicio.startsWith('2026-12-14') && p.deporte === 'futbol').length, 3);
 });
 
 test('básquet en la mañana: se lee del archivo y se ignora lo mal escrito', () => {

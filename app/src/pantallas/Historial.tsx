@@ -4,10 +4,11 @@ import { nombreDia } from '../logica/fechas';
 import { historialPorDia, picksDelHistorial, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
-/** " · 3 de 6": acertados de los terminados ese día. Sin nada terminado, no se muestra. */
-function marcadorDelDia(picks: Pick[]): string {
+/** " · 3 de 6": acertados de los terminados ese día. Si ese día tiene picks ocultos, solo " · 5 aciertos". */
+function marcadorDelDia(picks: Pick[], hayOcultos: boolean): string {
   const acertados = picks.filter((p) => p.estado === 'acertado').length;
   const terminados = acertados + picks.filter((p) => p.estado === 'fallado').length;
+  if (hayOcultos) return acertados > 0 ? ` · ${acertados} ${acertados === 1 ? 'acierto' : 'aciertos'}` : '';
   return terminados > 0 ? ` · ${acertados} de ${terminados}` : '';
 }
 
@@ -46,7 +47,7 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
         dias.map(({ dia, picks }) => (
           <View key={dia}>
             <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: color.texto, marginBottom: 2 }}>
-              {nombreDia(dia)}{marcadorDelDia(picks)}
+              {nombreDia(dia)}{marcadorDelDia(picks, archivo.picks.some((p) => p.ocultoEnHistorial && p.inicio.startsWith(dia)))}
             </Text>
             {picks.map((p) => (
               <Pressable

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-14T03:22:53-05:00",
+  "actualizado": "2026-12-14T03:25:54-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -422,7 +422,8 @@
         "Si Inter se adelanta temprano y baja el ritmo, el marcador puede quedar corto.",
         "Por eso la estimación es del 58% y no más alta. La cuota de 1.65 es una estimación del mercado: confírmala en tu casa."
       ],
-      "resultado": "Terminó 3-3"
+      "resultado": "Terminó 3-3",
+      "ocultoEnHistorial": true
     },
     {
       "id": "2026-12-13-deportivo-athletic-corners",
@@ -542,7 +543,8 @@
         "Sacramento tiene 36% de ganar: si pierde por mucha diferencia, Sabonis puede jugar menos minutos al final.",
         "Confirma la alineación una hora antes: si no juega, el pick se pierde. La cuota de 1.80 es una estimación del mercado: confírmala en tu casa."
       ],
-      "resultado": "Tuvo 7 rebotes"
+      "resultado": "Tuvo 7 rebotes",
+      "ocultoEnHistorial": true
     },
     {
       "id": "2026-12-13-bulls-rockets-smith-puntos",
@@ -566,7 +568,8 @@
         "Con Durant y Sengun en el equipo, si ellos concentran los tiros, Smith puede quedarse en 10 o 12 puntos: quedó por debajo de 13.5 en 7 de 24 partidos.",
         "Confirma la alineación una hora antes. La cuota de 1.83 es una estimación del mercado: confírmala en tu casa."
       ],
-      "resultado": "Hizo 9 puntos"
+      "resultado": "Hizo 9 puntos",
+      "ocultoEnHistorial": true
     },
     {
       "id": "2026-12-13-clippers-spurs-hachimura-puntos",

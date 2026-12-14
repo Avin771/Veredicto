@@ -143,8 +143,17 @@ test('el Historial empieza en historialDesde sin borrar los días anteriores', (
   const r = resumen(lista, '2026-12-12');
   assert.equal(r.acertados, 7);
   assert.equal(r.fallados, 5);
-  // Sin historialDesde se ven todos.
-  assert.equal(picksDelHistorial({ ...real, historialDesde: undefined }).length, real.picks.length);
+  // Sin historialDesde se ven todos, menos los ocultos.
+  assert.equal(picksDelHistorial({ ...real, historialDesde: undefined }).length, real.picks.filter((p) => !p.ocultoEnHistorial).length);
+});
+
+test('los picks ocultos siguen en el archivo pero no cuentan en el Historial', () => {
+  const real = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+  const domingo = (picks: typeof real.picks) => picks.filter((p) => p.inicio.startsWith('2026-12-13'));
+  assert.equal(domingo(real.picks).length, 8);
+  assert.equal(domingo(picksDelHistorial(real)).length, 5);
+  const r = resumen(picksDelHistorial(real).filter((p) => p.inicio < '2026-12-14'), '2026-12-13');
+  assert.deepEqual([r.acertados, r.fallados, r.porcentaje], [12, 5, 71]);
 });
 
 test('básquet en la mañana: se lee del archivo y se ignora lo mal escrito', () => {

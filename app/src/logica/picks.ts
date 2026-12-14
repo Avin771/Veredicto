@@ -25,6 +25,8 @@ export interface Pick {
   aTenerEnCuenta: string[];
   estado: Estado;
   resultado?: string;
+  /** Etapa de prueba: sigue en el archivo, pero no se muestra ni se cuenta en el Historial. */
+  ocultoEnHistorial?: boolean;
 }
 
 export interface ArchivoPicks {
@@ -82,6 +84,7 @@ function leerPick(p: unknown): Pick | null {
     aTenerEnCuenta: esListaTextos(o.aTenerEnCuenta) ? o.aTenerEnCuenta : [],
     estado: o.estado,
     resultado: esTexto(o.resultado) ? o.resultado : undefined,
+    ocultoEnHistorial: o.ocultoEnHistorial === true ? true : undefined,
   };
 }
 
@@ -149,10 +152,10 @@ export function textoBannerPremium(premium: Pick[]): string {
   return premium.length === 1 ? `${cuantos}${deporte}` : `${cuantos}${deporte}, de mayor a menor probabilidad`;
 }
 
-/** Los picks que muestra el Historial: desde historialDesde, si el archivo lo indica. */
+/** Los picks que muestra el Historial: desde historialDesde, si el archivo lo indica, y sin los ocultos. */
 export function picksDelHistorial(archivo: ArchivoPicks): Pick[] {
   const desde = archivo.historialDesde;
-  return desde ? archivo.picks.filter((p) => p.inicio.slice(0, 10) >= desde) : archivo.picks;
+  return archivo.picks.filter((p) => !p.ocultoEnHistorial && (!desde || p.inicio.slice(0, 10) >= desde));
 }
 
 /** ¿Los picks de básquet de ese día se publican en la mañana? */

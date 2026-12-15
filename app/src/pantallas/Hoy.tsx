@@ -17,7 +17,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
   const premium = premiumDeHoy(archivo.picks, hoy);
   const enLaManana = basquetEnLaManana(archivo, hoy);
   const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && !enLaManana;
-  // Día de solo hockey: un único aviso en lugar de una tarjeta vacía por cada deporte.
+  // Día de solo hockey: el subtítulo lo dice.
   const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && !enLaManana && premium.every((p) => p.deporte === 'hockey');
 
   return (
@@ -31,27 +31,16 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
           texto="Hoy no hay picks"
           detalle="Cuando ningún partido vale la pena, preferimos no publicar. Los próximos picks aparecen desde las 00:00."
         />
-      ) : soloHockey ? (
-        <>
-          {hockey.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
-          <SinPick texto="Hoy no hay picks de fútbol ni de básquet" />
-        </>
       ) : (
         <>
-          {futbol.length > 0 ? (
-            futbol.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)
-          ) : (
-            <SinPick texto="Hoy no hay pick de fútbol" />
-          )}
-          {basquet.length > 0 ? (
-            basquet.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)
-          ) : (
-            <SinPick
-              texto={enLaManana ? 'Pick de básquet' : 'Hoy no hay pick de básquet'}
-              detalle={enLaManana ? 'Se publica más tarde en la mañana, cuando las casas abren las líneas de jugadores.' : undefined}
-            />
+          {futbol.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          {basquet.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          {basquet.length === 0 && enLaManana && (
+            <SinPick texto="Pick de básquet" detalle="Se publica más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
           )}
           {hockey.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          {/* Sin básquet no se muestra nada: por ahora se juega con fútbol y NHL. */}
+          {futbol.length === 0 && <SinPick texto="Hoy no hay pick de fútbol" />}
         </>
       )}
 

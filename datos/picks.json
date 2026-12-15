@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-14T18:41:19-05:00",
+  "actualizado": "2026-12-15T02:51:49-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -691,7 +691,8 @@
         "Utah le ganó 4-1 el 18 de noviembre, así que hay 42% de que no gane Colorado.",
         "La cuota de 1.65 es una estimación del mercado: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 2-3"
     },
     {
       "id": "2026-12-14-vancouver-sanjose-goles-sanjose",
@@ -714,7 +715,8 @@
         "Pettersson ya volvió y Vancouver puede cerrar algo mejor su defensa.",
         "La cuota de 1.65 es una estimación del mercado: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 2-5 · San José marcó 5"
     },
     {
       "id": "2026-12-14-vancouver-sanjose-goles-totales",
@@ -737,6 +739,122 @@
         "Este pick es del mismo partido que el anterior: si San José no anota, pueden fallar los dos.",
         "La cuota de 1.50 es una estimación del mercado y está justo en el mínimo: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
+      "estado": "acertado",
+      "resultado": "Terminó 2-5 · 7 goles"
+    },
+    {
+      "id": "2026-12-15-bologna-palermo-ambos-marcan",
+      "inicio": "2026-12-15T15:00",
+      "deporte": "futbol",
+      "competicion": "Coppa Italia",
+      "partido": "Bologna vs Palermo",
+      "pick": "Ambos equipos marcan: Sí",
+      "tipo": "gratis",
+      "probabilidad": 62,
+      "cuotaVista": 1.83,
+      "porQue": [
+        "Palermo marcó gol en cada uno de sus últimos 5 partidos de Serie B.",
+        "Bologna viene de 4 victorias y 1 empate en sus últimos 5 partidos en casa.",
+        "La cuota de 1.83 equivale a 55% y nuestra estimación es 62%: la casa paga más de lo que vale."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que uno de los dos no marque; en Copa Bologna suele rotar y un equipo cerrado puede dejar la portería en cero.",
+        "Palermo juega en una categoría inferior y si Bologna anota pronto puede replegarse.",
+        "La cuota de 1.83 es la más baja que vi en Ecuabet, Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-15-minnesota-toronto-ganador",
+      "inicio": "2026-12-15T20:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Minnesota Wild vs Toronto Maple Leafs",
+      "pick": "Minnesota gana",
+      "tipo": "gratis",
+      "probabilidad": 62,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Minnesota tiene balance de 22-7-6 (50 puntos) y Toronto de 12-17-5 (29 puntos).",
+        "Minnesota juega en casa y el mercado le da 62% de ganar.",
+        "Toronto tiene más derrotas que victorias: 17 derrotas en regulación contra 12 victorias."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que no gane Minnesota: en hockey incluso un buen favorito pierde casi 4 de cada 10.",
+        "Toronto puede llevar el partido a prórroga, donde el resultado es casi un volado.",
+        "La cuota de 1.55 es la más baja que vi en Ecuabet, Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-15-nashville-seattle-ganador",
+      "inicio": "2026-12-15T20:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Nashville Predators vs Seattle Kraken",
+      "pick": "Nashville gana",
+      "tipo": "premium",
+      "probabilidad": 64,
+      "cuotaVista": 1.5,
+      "porQue": [
+        "Nashville tiene balance de 17-9-7 (41 puntos) y Seattle de 14-13-4 (32 puntos).",
+        "Nashville juega en casa y el mercado le da 64% de ganar.",
+        "Seattle suma 13 derrotas y apenas 14 victorias en 31 partidos."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 36% de que no gane Nashville.",
+        "Nashville perdió 7 partidos en prórroga o penales: sus partidos se cierran y pueden irse al último momento.",
+        "La cuota de 1.50 está justo en el mínimo: si tu casa paga menos, no lo tomes. Confírmala antes en tu casa."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-15-alhazem-alqadisiya-ambos-marcan",
+      "inicio": "2026-12-15T09:50",
+      "deporte": "futbol",
+      "competicion": "Liga Saudí",
+      "partido": "Al Hazem vs Al Qadisiya",
+      "pick": "Ambos equipos marcan: Sí",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Al Hazem y su rival marcaron en 4 de sus últimos 6 partidos: 2-6, 4-2, 2-2 y 2-3.",
+        "Al Hazem ganó 6-2 de visitante a Al Riyadh el 5 de diciembre, así que su ataque está marcando.",
+        "Al Qadisiya ganó 14 de sus últimos 17 partidos de liga: llega con mucho gol."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que uno de los dos no marque: Al Hazem se quedó en cero en 2 de sus últimos 6 partidos.",
+        "Al Hazem lleva 6 partidos sin ganar y Al Qadisiya puede cerrar el partido si se pone arriba.",
+        "La cuota de 1.60 es la que vi en Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-15-buffalo-calgary-ganador",
+      "inicio": "2026-12-15T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Buffalo Sabres vs Calgary Flames",
+      "pick": "Buffalo gana",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.66,
+      "porQue": [
+        "Buffalo tiene balance de 15-13-5 (35 puntos) y Calgary de 14-18-2 (30 puntos).",
+        "Buffalo juega en casa y el mercado le da 58% de ganar.",
+        "Calgary suma 18 derrotas en regulación en 34 partidos, más que victorias."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que no gane Buffalo: la ventaja es corta y este es el pick más ajustado del día.",
+        "Buffalo tiene 13 derrotas en regulación y 5 en prórroga: sus partidos se cierran y se pueden ir al último momento.",
+        "La cuota de 1.66 es la más baja que vi en Ecuabet, Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
       "estado": "pendiente"
     }
   ],

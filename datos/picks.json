@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-15T02:51:49-05:00",
+  "actualizado": "2026-12-16T02:39:16-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -763,7 +763,8 @@
         "La cuota de 1.83 es la más baja que vi en Ecuabet, Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 1-1 · marcaron los dos"
     },
     {
       "id": "2026-12-15-minnesota-toronto-ganador",
@@ -786,7 +787,8 @@
         "La cuota de 1.55 es la más baja que vi en Ecuabet, Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 3-2"
     },
     {
       "id": "2026-12-15-nashville-seattle-ganador",
@@ -809,7 +811,8 @@
         "La cuota de 1.50 está justo en el mínimo: si tu casa paga menos, no lo tomes. Confírmala antes en tu casa."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 2-8"
     },
     {
       "id": "2026-12-15-alhazem-alqadisiya-ambos-marcan",
@@ -832,7 +835,8 @@
         "La cuota de 1.60 es la que vi en Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 1-6 · marcaron los dos"
     },
     {
       "id": "2026-12-15-buffalo-calgary-ganador",
@@ -853,6 +857,145 @@
         "Hay 42% de que no gane Buffalo: la ventaja es corta y este es el pick más ajustado del día.",
         "Buffalo tiene 13 derrotas en regulación y 5 en prórroga: sus partidos se cierran y se pueden ir al último momento.",
         "La cuota de 1.66 es la más baja que vi en Ecuabet, Listobet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "acertado",
+      "resultado": "Terminó 4-3"
+    },
+    {
+      "id": "2026-12-16-alshabab-neom-ambos-marcan",
+      "inicio": "2026-12-16T09:45",
+      "deporte": "futbol",
+      "competicion": "Liga Saudí",
+      "partido": "Al Shabab vs Neom",
+      "pick": "Ambos equipos marcan: Sí",
+      "tipo": "gratis",
+      "probabilidad": 60,
+      "cuotaVista": 1.54,
+      "porQue": [
+        "En los 2 últimos duelos directos marcaron los dos: 3-2 y 2-1.",
+        "Al Shabab marca 1.64 goles y recibe 1.21 por partido.",
+        "Neom recibió 3 goles ante Al Kholood el 4 de diciembre."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que uno de los dos no marque: Neom recibe solo 0.93 por partido.",
+        "Ambos marcan se dio en 50% de los últimos 10 de Al Shabab y 40% de los de Neom.",
+        "La cuota de 1.54 es la que vi en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-16-colorado-islanders-goles",
+      "inicio": "2026-12-16T21:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Colorado Avalanche vs New York Islanders",
+      "pick": "Más de 5.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 55,
+      "cuotaVista": 1.72,
+      "porQue": [
+        "En sus últimos 20 partidos Colorado y sus rivales promedian 5.9 goles por juego: 3.45 a favor y 2.45 en contra.",
+        "11 de los últimos 20 partidos de Colorado tuvieron 6 goles o más (55%).",
+        "Colorado ganó 6-3 a San José y 6-3 a Boston en sus últimos choques: 9 goles en cada uno."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 45% de que se queden en 5 goles o menos: Colorado viene de 0-2 ante Washington y 2-3 ante Utah.",
+        "Islanders jugó 4 partidos recientes sin pasar de 5 goles en total: 3, 5, 5 y 3.",
+        "La cuota de 1.72 es la que vi en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-16-alfateh-alkholood-goles",
+      "inicio": "2026-12-16T09:30",
+      "deporte": "futbol",
+      "competicion": "Liga Saudí",
+      "partido": "Al Fateh vs Al Kholood",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 64,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Al Fateh recibe 2.5 goles por partido y Al Kholood 2.4 en sus últimos 10.",
+        "Los dos equipos vieron marcar a ambos rivales en 7 de sus últimos 10 partidos (70%).",
+        "Más de 2.5 goles se dio en 63% de los partidos de Al Fateh y 75% de los de Al Kholood esta temporada."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 36% de que se queden en 2 goles o menos: Al Fateh marca apenas 1.2 por partido.",
+        "El último duelo entre ambos, en mayo, terminó 0-0.",
+        "La cuota de 1.57 es la más baja que vi en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-16-liverpool-bournemouth-ambos-marcan",
+      "inicio": "2026-12-16T15:00",
+      "deporte": "futbol",
+      "competicion": "EFL Cup",
+      "partido": "Liverpool vs Bournemouth",
+      "pick": "Ambos equipos marcan: Sí",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.52,
+      "porQue": [
+        "Bournemouth dejó su portería en cero solo 1 vez en sus últimos 6 partidos.",
+        "Liverpool lleva 3 partidos sin ganar, así que concede goles.",
+        "Bournemouth viene de 3 derrotas seguidas y necesita salir a marcar."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que uno de los dos no marque: en copa Liverpool puede rotar y ganar sin recibir gol.",
+        "Si Liverpool anota pronto, Bournemouth puede quedarse sin respuesta.",
+        "La cuota de 1.52 es la más baja que vi en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-16-vegas-sanjose-goles",
+      "inicio": "2026-12-16T22:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Vegas Golden Knights vs San Jose Sharks",
+      "pick": "Más de 5.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.51,
+      "porQue": [
+        "San José tuvo 6 goles o más en 4 de sus últimos 5 partidos: 9, 9, 7 y 7 goles.",
+        "Vegas tuvo 6 goles o más en 4 de sus últimos 5 partidos: 7, 7, 8 y 7 goles.",
+        "San José tiene balance de 16-18-3 (35 puntos) y Vegas de 19-8-7 (45 puntos)."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que se queden en 5 goles o menos: el último Vegas–San José, el 27 de noviembre, terminó 4-1.",
+        "Un portero en gran noche puede cerrar el partido.",
+        "La cuota de 1.51 es la que vi en 1xBet hoy en la madrugada y está casi en el mínimo: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-16-filadelfia-rangers-ganador",
+      "inicio": "2026-12-16T19:30",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Philadelphia Flyers vs New York Rangers",
+      "pick": "Filadelfia gana (con prórroga)",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.67,
+      "porQue": [
+        "Filadelfia ganó 5 de sus últimos 8 partidos como local.",
+        "Viene de ganar 4-0 a Calgary y 4-3 a Florida en sus últimos 2 partidos.",
+        "Filadelfia juega en casa y el mercado le da 58% de ganar."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que no gane Filadelfia: es el pick más ajustado del día.",
+        "Rangers tiene mejor balance, 18-14-2 (38 puntos) contra 12-17-6 (30 puntos) de Filadelfia.",
+        "La cuota de 1.67 es la que vi en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
       "estado": "pendiente"

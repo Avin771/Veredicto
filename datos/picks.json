@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-16T02:39:16-05:00",
+  "actualizado": "2026-12-17T00:18:33-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -883,7 +883,8 @@
         "La cuota de 1.54 es la que vi en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Marcaron los dos"
     },
     {
       "id": "2026-12-16-colorado-islanders-goles",
@@ -906,7 +907,8 @@
         "La cuota de 1.72 es la que vi en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Hubo más de 5.5 goles"
     },
     {
       "id": "2026-12-16-alfateh-alkholood-goles",
@@ -929,7 +931,8 @@
         "La cuota de 1.57 es la más baja que vi en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Hubo más de 2.5 goles"
     },
     {
       "id": "2026-12-16-liverpool-bournemouth-ambos-marcan",
@@ -952,7 +955,8 @@
         "La cuota de 1.52 es la más baja que vi en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Marcaron los dos"
     },
     {
       "id": "2026-12-16-vegas-sanjose-goles",
@@ -996,6 +1000,145 @@
         "Hay 42% de que no gane Filadelfia: es el pick más ajustado del día.",
         "Rangers tiene mejor balance, 18-14-2 (38 puntos) contra 12-17-6 (30 puntos) de Filadelfia.",
         "La cuota de 1.67 es la que vi en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "acertado",
+      "resultado": "Terminó 4-2"
+    },
+    {
+      "id": "2026-12-17-pafos-hearts-goles",
+      "deporte": "futbol",
+      "competicion": "Conference League",
+      "inicio": "2026-12-17T15:00",
+      "partido": "Pafos vs Heart of Midlothian",
+      "pick": "Menos de 3.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 60,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Pafos recibió menos de 4.5 goles en 30 de sus últimos 34 partidos.",
+        "Los modelos de goles dan 1.9 a Pafos y 0.8 a Hearts: 2.7 en total.",
+        "Hearts marcó solo 2 goles en sus primeros 3 partidos de la fase de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haya 4 goles o más: Hearts recibe 2.3 goles por partido en esta competición.",
+        "Hearts llega con una racha de 3 derrotas en sus últimos 5 partidos.",
+        "La cuota de 1.60 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-17-tampa-calgary-goles",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "inicio": "2026-12-17T19:00",
+      "partido": "Tampa Bay Lightning vs Calgary Flames",
+      "pick": "Más de 5.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 55,
+      "cuotaVista": 1.75,
+      "porQue": [
+        "Tampa Bay ganó 7-2 a St. Louis el 13 de diciembre: 9 goles.",
+        "Pittsburgh ganó 6-2 a Tampa Bay el 15 de diciembre: 8 goles.",
+        "Calgary perdió 3-4 en Buffalo el 15 de diciembre: 7 goles."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 45% de que se queden en 5 goles o menos: Tampa Bay es favorito con 67% y puede cerrar el partido con ventaja.",
+        "Un portero en gran noche puede dejar el marcador corto.",
+        "La cuota de 1.75 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-17-washington-detroit-ganador",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "inicio": "2026-12-17T19:00",
+      "partido": "Washington Capitals vs Detroit Red Wings",
+      "pick": "Washington gana (con prórroga)",
+      "tipo": "premium",
+      "probabilidad": 64,
+      "cuotaVista": 1.56,
+      "porQue": [
+        "La liga le da 63.5% de ganar a Washington como local.",
+        "Washington ganó 3-1 en Dallas el 15 de diciembre, su último partido.",
+        "La cuota de 1.56 equivale a cerca de 64% de probabilidad."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 36% de que gane Detroit: viene de ganar 3-0 a Los Ángeles el 15 de diciembre.",
+        "En hockey un solo gol decide: el pick cuenta prórroga y penales como victoria.",
+        "La cuota de 1.56 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-17-utah-carolina-ganador",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "inicio": "2026-12-17T21:00",
+      "partido": "Utah Mammoth vs Carolina Hurricanes",
+      "pick": "Carolina gana (con prórroga)",
+      "tipo": "premium",
+      "probabilidad": 63,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "La liga le da 63.1% de ganar a Carolina como visitante.",
+        "Carolina ganó 8-2 en Columbus el 15 de diciembre y 4-1 a Boston el 13.",
+        "Utah perdió 2-3 ante Islanders el 15 de diciembre, su último partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 37% de que gane Utah: venció 3-2 a Colorado el 14 de diciembre y juega en casa.",
+        "Es el último partido del día en Ecuador: la cuota puede moverse antes de las 21:00.",
+        "La cuota de 1.55 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-17-ajax-getafe-goles",
+      "deporte": "futbol",
+      "competicion": "Conference League",
+      "inicio": "2026-12-17T15:00",
+      "partido": "Ajax vs Getafe",
+      "pick": "Menos de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "El modelo de goles da 62% a menos de 3.5 goles en este partido.",
+        "Getafe tiene solo 12% de marcar 2 goles o más: eso limita el total.",
+        "Getafe lleva 5 partidos sin ganar y Ajax es favorito con 74%."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que haya 4 goles o más: Ajax ganó 6-1 a Midtjylland el 5 de noviembre.",
+        "Si Ajax se adelanta pronto, Getafe tiene que abrirse y puede haber más goles.",
+        "La cuota de 1.60 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-17-gent-brann-goles",
+      "deporte": "futbol",
+      "competicion": "Conference League",
+      "inicio": "2026-12-17T15:00",
+      "partido": "KAA Gent vs Brann",
+      "pick": "Menos de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.66,
+      "porQue": [
+        "Gent marcó menos de 1.5 goles en sus últimos 6 partidos.",
+        "En sus últimos 10 partidos Gent marca 1.1 y recibe 1.2 goles por juego.",
+        "Gent empató 1-1 con Crvena Zvezda el 26 de noviembre y 0-0 con KuPS el 5."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haya 4 goles o más: Brann marca 2.1 y recibe 1.6 por partido en sus últimos 10.",
+        "Brann viene de perder 1-4 con AGF el 26 de noviembre: su partido puede abrirse.",
+        "La cuota de 1.66 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
       "estado": "pendiente"

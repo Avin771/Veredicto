@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-18T00:21:02-05:00",
+  "actualizado": "2026-12-18T10:32:29-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1171,7 +1171,8 @@
         "La cuota de 1.71 es la más baja que leí en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Ganó Sydney"
     },
     {
       "id": "2026-12-18-rangers-nashville-goles",
@@ -1263,7 +1264,8 @@
         "La cuota de 1.62 es la más baja que leí en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 1-5 · 6 goles"
     },
     {
       "id": "2026-12-18-buffalo-montreal-goles",

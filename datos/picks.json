@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-17T17:01:35-05:00",
+  "actualizado": "2026-12-18T00:21:02-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -908,7 +908,7 @@
       ],
       "cuotaMinima": 1.5,
       "estado": "acertado",
-      "resultado": "Hubo más de 5.5 goles"
+      "resultado": "Terminó 3-4 · 7 goles"
     },
     {
       "id": "2026-12-16-alfateh-alkholood-goles",
@@ -980,7 +980,7 @@
       ],
       "cuotaMinima": 1.5,
       "estado": "acertado",
-      "resultado": "Iba 3-3: pasó de 5.5 goles"
+      "resultado": "Terminó 3-4 · 7 goles"
     },
     {
       "id": "2026-12-16-filadelfia-rangers-ganador",
@@ -1028,7 +1028,7 @@
       ],
       "cuotaMinima": 1.5,
       "estado": "acertado",
-      "resultado": "Terminó con menos de 4 goles"
+      "resultado": "Terminó 0-2"
     },
     {
       "id": "2026-12-17-tampa-calgary-goles",
@@ -1051,7 +1051,8 @@
         "La cuota de 1.75 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 4-3 · 7 goles"
     },
     {
       "id": "2026-12-17-washington-detroit-ganador",
@@ -1074,7 +1075,8 @@
         "La cuota de 1.56 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 1-4"
     },
     {
       "id": "2026-12-17-utah-carolina-ganador",
@@ -1097,7 +1099,8 @@
         "La cuota de 1.55 es la que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 1-0 para Utah"
     },
     {
       "id": "2026-12-17-ajax-getafe-goles",
@@ -1121,7 +1124,7 @@
       ],
       "cuotaMinima": 1.5,
       "estado": "acertado",
-      "resultado": "Terminó con menos de 4 goles"
+      "resultado": "Terminó 1-2"
     },
     {
       "id": "2026-12-17-gent-brann-goles",
@@ -1145,7 +1148,145 @@
       ],
       "cuotaMinima": 1.5,
       "estado": "acertado",
-      "resultado": "Terminó con menos de 4 goles"
+      "resultado": "Terminó 2-0"
+    },
+    {
+      "id": "2026-12-18-sydney-perth-ganador",
+      "deporte": "futbol",
+      "competicion": "A-League",
+      "inicio": "2026-12-18T03:40",
+      "partido": "Sydney FC vs Perth Glory",
+      "pick": "Sydney gana",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.71,
+      "porQue": [
+        "Sydney ganó 1-0 en Auckland el 12 de diciembre y 4-1 a Central Coast en noviembre.",
+        "Perth perdió 0-1 con Melbourne City el 11 de diciembre.",
+        "Sydney juega en casa y las casas le dan cerca de 56% de ganar."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 44% de que no gane Sydney: empató 2-2 con Melbourne Victory el 6 de diciembre.",
+        "Perth tuvo más de 2.5 goles en 7 de sus últimos 10 partidos: puede marcar.",
+        "La cuota de 1.71 es la más baja que leí en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-18-rangers-nashville-goles",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "inicio": "2026-12-18T19:00",
+      "partido": "New York Rangers vs Nashville Predators",
+      "pick": "Más de 5.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.71,
+      "porQue": [
+        "Nashville perdió 2-8 con Seattle el 15 de diciembre: 10 goles.",
+        "Rangers perdió 2-4 en Filadelfia el 16 de diciembre: 6 goles.",
+        "La cuota de 1.71 equivale a cerca de 56% de probabilidad."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 44% de que se queden en 5 goles o menos: Rangers ganó 3-2 a New Jersey y 2-1 a Columbus, partidos cortos.",
+        "Un portero en gran noche puede dejar el marcador corto.",
+        "La cuota de 1.71 es la más baja que leí en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-18-kasimpasa-fenerbahce-goles",
+      "deporte": "futbol",
+      "competicion": "Superliga turca",
+      "inicio": "2026-12-18T12:00",
+      "partido": "Kasimpasa vs Fenerbahce",
+      "pick": "Menos de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Hubo menos de 4.5 goles en 28 de los últimos 33 partidos de Kasimpasa en la liga.",
+        "Kasimpasa marca 1.8 y recibe 1.0 goles por partido en sus últimos 5.",
+        "Los modelos de goles dan 66% a menos de 3.5 en este partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que haya 4 goles o más: Fenerbahce ganó 3-1 a Trabzonspor el 13 de diciembre.",
+        "Si Fenerbahce se adelanta pronto, Kasimpasa tiene que abrirse.",
+        "La cuota de 1.57 es la más baja que leí en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-18-nice-toulouse-goles",
+      "deporte": "futbol",
+      "competicion": "Copa de Francia",
+      "inicio": "2026-12-18T12:00",
+      "partido": "Nice vs Toulouse",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Es partido de eliminación directa: los dos salen a ganar, no a empatar.",
+        "Toulouse ganó 2 de los últimos 3 duelos contra Nice.",
+        "Las cuotas de las casas dan cerca de 58% a 3 goles o más."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que se queden en 2 goles o menos: en copa los equipos a veces cuidan el resultado.",
+        "La apuesta se paga con el resultado de los 90 minutos: la prórroga o los penales no cuentan.",
+        "La cuota de 1.60 es la más baja que leí en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-18-alkhaleej-aldiriyah-goles",
+      "deporte": "futbol",
+      "competicion": "Liga Saudí",
+      "inicio": "2026-12-18T08:00",
+      "partido": "Al Khaleej vs Al Diriyah",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 57,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Al Khaleej tuvo más de 2.5 goles en 3 de sus últimos 5 partidos y ambos marcaron en 4.",
+        "Al Khaleej ganó 4-2 a Al Hazem y perdió 1-4 con Al Ahli en esas fechas.",
+        "Las cuotas de las casas dan cerca de 57% a 3 goles o más."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que se queden en 2 goles o menos: Al Khaleej viene de perder 1-3 con Al Faisaly.",
+        "Al Diriyah ganó 2-0 y 1-0 en dos de sus últimos 5 partidos.",
+        "La cuota de 1.62 es la más baja que leí en Ecuabet y 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-18-buffalo-montreal-goles",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "inicio": "2026-12-18T19:30",
+      "partido": "Buffalo Sabres vs Montreal Canadiens",
+      "pick": "Más de 5.5 goles",
+      "tipo": "premium",
+      "probabilidad": 57,
+      "cuotaVista": 1.7,
+      "porQue": [
+        "Buffalo jugó partidos de 7 goles en sus dos últimas fechas: 4-3 a Calgary y 4-3 a Ottawa.",
+        "Montreal ganó 4-1 a Edmonton el 14 de diciembre.",
+        "La cuota de 1.70 equivale a cerca de 57% de probabilidad."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que se queden en 5 goles o menos: un portero en gran noche cierra el partido.",
+        "Buffalo ganó 4-3 a Florida el 15 de diciembre, pero ese partido llegó a 7 goles por poco.",
+        "La cuota de 1.70 es la más baja que leí en 1xBet hoy en la madrugada y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
     }
   ],
   "historialDesde": "2026-12-10",

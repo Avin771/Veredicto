@@ -108,11 +108,23 @@ const diaNuevo = () => {
 };
 const AHORA_10 = '2026-12-10T20:00';
 
-test('desde el 10/12: hasta 2 Premium de fútbol y 2 de básquet', () => {
-  assert.deepEqual(revisar(diaNuevo(), null, AHORA_10).errores, []);
-  const mas = diaNuevo();
-  mas.picks.push({ ...mas.picks[4], id: 'p-b3' });
-  assert.ok(revisar(mas, null, AHORA_10).errores.some((e) => e.includes('Premium de básquet')));
+test('desde el 10/12: hasta 4 Premium por día, con cualquier mezcla de deportes', () => {
+  const mezclas = [
+    ['futbol', 'futbol', 'basquet', 'basquet'], ['futbol', 'futbol', 'futbol', 'hockey'],
+    ['futbol', 'basquet', 'hockey', 'hockey'], ['hockey', 'hockey', 'hockey', 'hockey'], ['hockey'],
+  ];
+  for (const mezcla of mezclas) {
+    const d = diaNuevo();
+    const base = d.picks[2];
+    d.picks = [...d.picks.slice(0, 2), ...mezcla.map((deporte, i) => ({ ...base, id: `m-${i}`, deporte }))];
+    assert.deepEqual(revisar(d, null, AHORA_10).errores, [], mezcla.join('+'));
+  }
+  // Un quinto Premium no pasa, sea del deporte que sea.
+  for (const deporte of ['futbol', 'basquet', 'hockey']) {
+    const mas = diaNuevo();
+    mas.picks.push({ ...mas.picks[4], id: 'p-5', deporte });
+    assert.ok(revisar(mas, null, AHORA_10).errores.some((e) => e.includes('5 picks Premium (máximo 4 por día)')), deporte);
+  }
 });
 
 test('desde el 10/12: cuota mínima 1.50 en todos los picks', () => {

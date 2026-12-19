@@ -15,7 +15,7 @@ App Android de pronósticos deportivos. *Cada pick, un juicio.*
 ## Rutina de cada noche
 
 1. Iván le pide a Claude el análisis de la noche.
-2. Claude propone los picks de mañana, con su porqué: hasta **1 gratis de fútbol, 1 gratis de básquet y 3 Premium de fútbol**.
+2. Claude propone los picks de mañana, con su porqué: hasta **1 gratis por deporte y 4 Premium en total**, con cualquier mezcla de fútbol, NBA y NHL.
 3. Iván aprueba o pide cambios.
 4. Claude agrega los picks aprobados a `datos/picks.json` y marca los de hoy como `acertado`, `fallado` o `anulado`.
 5. Claude ejecuta el revisor:
@@ -58,7 +58,7 @@ App Android de pronósticos deportivos. *Cada pick, un juicio.*
 
 - `inicio`: fecha y hora **de Ecuador**.
 - `deporte`: `futbol`, `basquet` o `hockey`.
-- `tipo`: `gratis` o `premium`. Premium es solo de fútbol.
+- `tipo`: `gratis` o `premium`. Premium puede ser de cualquier deporte, hasta 4 por día.
 - `estado`: `pendiente`, `acertado`, `fallado` o `anulado`.
 - `lugar` y `resultado` son opcionales.
 - `ocultoEnHistorial` (opcional): `true` para que un pick siga guardado en el archivo pero la app no lo muestre ni lo cuente en el Historial. Solo para la etapa de prueba: en una versión pública hay que quitarlo de todos los picks.

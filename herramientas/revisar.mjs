@@ -38,7 +38,7 @@ const MAX_GRATIS_POR_DEPORTE = 1;
 const EXCEPCIONES_GRATIS = { '2026-12-13': { futbol: 3 } };
 const MAX_PREMIUM_POR_DEPORTE = 2;
 // Días con más Premium de un deporte por decisión de Iván.
-const EXCEPCIONES_PREMIUM = { '2026-12-18': { futbol: 3 } }; // hasta 4 Premium al día: 2 de fútbol y 2 de básquet
+const EXCEPCIONES_PREMIUM = { '2026-12-18': { futbol: 3 }, '2026-12-19': { futbol: 3 } }; // hasta 4 Premium al día: 2 de fútbol y 2 de básquet
 // Reglas de escritura del documento (cuota mínima 1.50, 3 datos en "Por qué").
 // Solo para picks desde esta fecha: los anteriores ya están publicados y no se tocan.
 const REGLAS_DESDE = '2026-12-10';

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-18T23:18:30-05:00",
+  "actualizado": "2026-12-19T12:29:26-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1315,7 +1315,8 @@
         "La cuota de 1.55 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 3-2 · 5 goles"
     },
     {
       "id": "2026-12-19-washington-stlouis-goles",
@@ -1361,7 +1362,8 @@
         "La cuota de 1.55 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 4-0"
     },
     {
       "id": "2026-12-19-karlsruhe-dresden-goles",
@@ -1384,7 +1386,8 @@
         "La cuota de 1.55 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 3-4 · 7 goles"
     },
     {
       "id": "2026-12-19-basaksehir-erzurumspor-goles",
@@ -1407,7 +1410,8 @@
         "La cuota de 1.54 es la más baja que leí en Ecuabet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 1-1"
     },
     {
       "id": "2026-12-19-newjersey-boston-goles",

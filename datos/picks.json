@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-19T23:01:38-05:00",
+  "actualizado": "2026-12-19T23:15:20-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1437,6 +1437,144 @@
       "cuotaMinima": 1.5,
       "estado": "acertado",
       "resultado": "Terminó 5-2 · 7 goles"
+    },
+    {
+      "id": "2026-12-20-schalke-gladbach-goles",
+      "inicio": "2026-12-20T13:30",
+      "deporte": "futbol",
+      "competicion": "Bundesliga",
+      "partido": "Schalke 04 vs Mönchengladbach",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 59,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Gladbach recibió 42 goles en sus últimos 20 partidos de liga.",
+        "Las casas dan cerca de 59% a que ambos marquen.",
+        "Los dos están abajo en la tabla y necesitan ganar."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que se queden en 2 goles o menos: Schalke perdió 0-1 con Dortmund el 6 de diciembre.",
+        "En partidos de equipos de abajo a veces pesa el miedo a perder.",
+        "La cuota de 1.62 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-20-edmonton-anaheim-goles",
+      "inicio": "2026-12-20T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Edmonton Oilers vs Anaheim Ducks",
+      "pick": "Menos de 6.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 57,
+      "cuotaVista": 1.71,
+      "porQue": [
+        "Los últimos 9 partidos de Edmonton terminaron con 6 goles o menos.",
+        "Edmonton ganó 3-2 a Utah el 19 de diciembre y 5-1 a Dallas el 17.",
+        "La cuota de 1.71 equivale a cerca de 57% de probabilidad."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que haya 7 goles o más: Edmonton perdió 4-7 en Carolina en noviembre.",
+        "Si un equipo saca a su portero al final, puede caer un gol de más.",
+        "La cuota de 1.71 es la más baja que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-20-nacional-moreirense-goles",
+      "inicio": "2026-12-20T10:30",
+      "deporte": "futbol",
+      "competicion": "Liga de Portugal",
+      "partido": "Nacional vs Moreirense",
+      "pick": "Menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.54,
+      "porQue": [
+        "Los partidos de Nacional promedian 1.8 goles en sus últimos 6.",
+        "Nacional marca solo 0.8 goles por partido en sus últimos 5.",
+        "El último duelo entre ellos terminó 1-1."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que haya 3 goles o más: los partidos de Moreirense promedian 3.3 goles en sus últimos 6.",
+        "Nacional recibe 1.2 goles por partido en sus últimos 5: si Moreirense se adelanta, puede abrirse.",
+        "La cuota de 1.54 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-20-rayo-malaga-ganador",
+      "inicio": "2026-12-20T08:00",
+      "deporte": "futbol",
+      "competicion": "LaLiga",
+      "partido": "Rayo Vallecano vs Málaga",
+      "pick": "Rayo gana",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Málaga es último y perdió sus últimos 5 partidos.",
+        "Málaga recibió 19 goles en esos 5 partidos: casi 4 por partido.",
+        "Rayo juega en casa y las casas le dan cerca de 60% de ganar."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que no gane Rayo: perdió 0-5 en casa con Athletic el 9 de diciembre.",
+        "Rayo marcó solo 3 goles en sus últimos 5 partidos.",
+        "La cuota de 1.60 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-20-hannover-kaiserslautern-goles",
+      "inicio": "2026-12-20T07:30",
+      "deporte": "futbol",
+      "competicion": "2. Bundesliga",
+      "partido": "Hannover 96 vs Kaiserslautern",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.56,
+      "porQue": [
+        "Hannover empató 3-3 con Hertha el 5 de diciembre.",
+        "Kaiserslautern ganó 3-2 a Greuther Fürth ese mismo fin de semana.",
+        "Hannover marcó y recibió gol en 17 de sus últimos 20 partidos de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que se queden en 2 goles o menos: Kaiserslautern marcó solo 6 goles en 8 partidos de visita.",
+        "Kaiserslautern pelea arriba y puede jugar a cuidar el resultado.",
+        "La cuota de 1.56 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
+    },
+    {
+      "id": "2026-12-20-freiburg-stuttgart-goles",
+      "inicio": "2026-12-20T09:30",
+      "deporte": "futbol",
+      "competicion": "Bundesliga",
+      "partido": "Freiburg vs Stuttgart",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Freiburg marcó en sus últimos 37 partidos de Bundesliga seguidos.",
+        "Los modelos de goles dan 2.2 a Freiburg y 1.4 a Stuttgart: más de 3 en total.",
+        "Freiburg empató 2-2 con Leipzig y ganó 2-1 en Kaiserslautern en sus últimas fechas."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que se queden en 2 goles o menos: Freiburg empató 1-1 con Hoffenheim.",
+        "Stuttgart ganó 1-0 en el último duelo entre ambos, en febrero.",
+        "La cuota de 1.62 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente"
     }
   ],
   "historialDesde": "2026-12-10",

@@ -1,0 +1,156 @@
+// Web: cuenta con Firebase (Google o enlace al correo) y picks desde Firestore.
+// La configuración de Firebase es pública por diseño: lo que protege los Premium son las reglas.
+import { getApps, initializeApp } from 'firebase/app';
+import {
+  GoogleAuthProvider, browserLocalPersistence, deleteUser, getRedirectResult, initializeAuth, isSignInWithEmailLink,
+  onAuthStateChanged, browserPopupRedirectResolver, sendSignInLinkToEmail, signInWithEmailLink, signInWithPopup,
+  signInWithRedirect, signOut, type Auth,
+} from 'firebase/auth';
+import { Timestamp, collection, doc, getDoc, getDocs, getFirestore, query, where, type Firestore } from 'firebase/firestore';
+import { HISTORIAL_DESDE, inicioDelDia, juntar, publicoDeFirebase, type DocPublico } from '../logica/nube.ts';
+import type { Pick } from '../logica/picks';
+import type { DescargaNube, EnlaceCorreo, EstadoPremium, Usuario } from './tipos';
+
+export const nubeDisponible = true;
+export const enlaceCorreoDisponible = true;
+
+const CLAVE_CORREO_ENLACE = 'veredicto:correo-enlace';
+
+// En el propio sitio (web.app) el inicio de sesión usa el mismo dominio: así funciona en iPhone.
+const enHosting = typeof location !== 'undefined' && /\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
+const configuracion = {
+  apiKey: 'AIzaSyBlY6xlWEtVdjT_KBSgZ2yPrRTrKsjHjBs',
+  authDomain: enHosting ? location.host : 'veredicto-ac70c.firebaseapp.com',
+  projectId: 'veredicto-ac70c',
+  storageBucket: 'veredicto-ac70c.firebasestorage.app',
+  messagingSenderId: '562300331434',
+  appId: '1:562300331434:web:6708f5242c3e189e0337d3',
+};
+
+let auth: Auth;
+let db: Firestore;
+function iniciar() {
+  if (!auth) {
+    const app = getApps()[0] ?? initializeApp(configuracion);
+    auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver });
+    auth.languageCode = 'es';
+    db = getFirestore(app);
+  }
+  return { auth, db };
+}
+
+const aUsuario = (u: { email: string | null; emailVerified: boolean } | null): Usuario | null =>
+  u?.email ? { correo: u.email.toLowerCase(), verificado: u.emailVerified } : null;
+
+export function escucharSesion(alCambiar: (u: Usuario | null) => void): () => void {
+  const { auth } = iniciar();
+  // Si volvió de entrar con Google por redirección, esto termina el proceso.
+  getRedirectResult(auth).catch(() => {});
+  return onAuthStateChanged(auth, (u) => alCambiar(aUsuario(u)));
+}
+
+/** ¿Está abierta como app instalada en el inicio del iPhone? Ahí las ventanas emergentes fallan. */
+const instaladaEnIphone = () => typeof navigator !== 'undefined' && (navigator as { standalone?: boolean }).standalone === true;
+
+export async function entrarConGoogle(): Promise<void> {
+  const { auth } = iniciar();
+  const proveedor = new GoogleAuthProvider();
+  proveedor.setCustomParameters({ prompt: 'select_account' });
+  if (instaladaEnIphone()) return signInWithRedirect(auth, proveedor);
+  try {
+    await signInWithPopup(auth, proveedor);
+  } catch (e) {
+    const codigo = (e as { code?: string }).code;
+    if (codigo === 'auth/popup-blocked' || codigo === 'auth/operation-not-supported-in-this-environment') {
+      await signInWithRedirect(auth, proveedor);
+      return;
+    }
+    if (codigo === 'auth/popup-closed-by-user' || codigo === 'auth/cancelled-popup-request') return;
+    throw e;
+  }
+}
+
+export async function enviarEnlace(correo: string): Promise<void> {
+  const { auth } = iniciar();
+  const limpio = correo.trim().toLowerCase();
+  await sendSignInLinkToEmail(auth, limpio, { url: `${location.origin}/?entrar=correo`, handleCodeInApp: true });
+  localStorage.setItem(CLAVE_CORREO_ENLACE, limpio);
+}
+
+/** Si la página se abrió desde el enlace del correo, termina de entrar. */
+export async function completarEnlace(correo?: string): Promise<EnlaceCorreo> {
+  const { auth } = iniciar();
+  if (!isSignInWithEmailLink(auth, location.href)) return null;
+  const guardado = correo?.trim().toLowerCase() || localStorage.getItem(CLAVE_CORREO_ENLACE);
+  if (!guardado) return 'pide-correo';
+  await signInWithEmailLink(auth, guardado, location.href);
+  localStorage.removeItem(CLAVE_CORREO_ENLACE);
+  history.replaceState(null, '', '/');
+  return 'listo';
+}
+
+export async function cerrarSesion(): Promise<void> {
+  await signOut(iniciar().auth);
+}
+
+export async function eliminarCuenta(): Promise<void> {
+  const u = iniciar().auth.currentUser;
+  if (u) await deleteUser(u);
+}
+
+export async function leerPremium(u: Usuario | null): Promise<EstadoPremium> {
+  if (!u || !u.verificado) return { activo: false, hasta: null };
+  try {
+    const d = await getDoc(doc(iniciar().db, 'premium', u.correo));
+    if (!d.exists()) return { activo: false, hasta: null };
+    const hasta = (d.data().hasta as Timestamp | undefined)?.toMillis() ?? null;
+    return { activo: hasta !== null && hasta > Date.now(), hasta };
+  } catch {
+    return { activo: false, hasta: null };
+  }
+}
+
+/** Todos los días públicos hasta hoy. Si la consulta falla (por ejemplo, el reloj del teléfono adelantado), lee día por día. */
+async function leerPublicos(hoy: string): Promise<Record<string, Partial<DocPublico>>> {
+  const { db } = iniciar();
+  const salida: Record<string, Partial<DocPublico>> = {};
+  try {
+    const consulta = query(collection(db, 'picks_publicos'), where('publicar_desde', '<=', Timestamp.fromMillis(inicioDelDia(hoy))));
+    for (const d of (await getDocs(consulta)).docs) salida[d.id] = publicoDeFirebase(d.data());
+    return salida;
+  } catch {
+    const dias: string[] = [];
+    for (let t = inicioDelDia(HISTORIAL_DESDE); t <= inicioDelDia(hoy); t += 864e5) dias.push(new Date(t + 5 * 3600e3).toISOString().slice(0, 10));
+    const leidos = await Promise.all(dias.map((dia) => getDoc(doc(db, 'picks_publicos', dia)).catch(() => null)));
+    leidos.forEach((d, i) => {
+      if (d?.exists()) salida[dias[i]] = publicoDeFirebase(d.data());
+    });
+    if (Object.keys(salida).length === 0) throw new Error('No se pudieron leer los picks.');
+    return salida;
+  }
+}
+
+export async function descargarNube(hoy: string, premium: boolean): Promise<DescargaNube> {
+  const [publicos, premiumHoy] = await Promise.all([
+    leerPublicos(hoy),
+    premium
+      ? getDoc(doc(iniciar().db, 'picks_premium', hoy))
+          .then((d) => (d.exists() && Array.isArray(d.data().premium) ? (d.data().premium as Pick[]) : []))
+          .catch(() => [] as Pick[])
+      : Promise.resolve(null),
+  ]);
+  const archivo = juntar(publicos, premiumHoy, hoy);
+  archivo.premiumDesbloqueado = premium;
+  return { archivo, publicosTexto: JSON.stringify(publicos) };
+}
+
+/** Vuelve a armar lo guardado en el teléfono (solo la parte pública). */
+export function armarGuardado(texto: string): ReturnType<typeof juntar> | null {
+  try {
+    const a = juntar(JSON.parse(texto), null);
+    a.premiumDesbloqueado = false;
+    return a;
+  } catch {
+    return null;
+  }
+}

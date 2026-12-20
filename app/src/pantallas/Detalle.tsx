@@ -1,11 +1,11 @@
 import { Pressable, Text, View } from 'react-native';
-import { AvisoCuota, Cifra, EtiquetaEstado } from '../componentes';
+import { AvisoCuota, Cifra, EtiquetaEstado, MarcaDeAgua } from '../componentes';
 import { horaDe } from '../logica/fechas';
 import type { Pick } from '../logica/picks';
 import { color, e } from '../tema';
 
 /** Detalle de un pick (gratis o Premium): estimación, cuotas, por qué y riesgos. */
-export function Detalle({ pick, alVolver }: { pick: Pick; alVolver: () => void }) {
+export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () => void; marca?: string }) {
   const datos = [pick.partido, pick.competicion, horaDe(pick.inicio), pick.lugar]
     .filter(Boolean)
     .join(' · ');
@@ -41,6 +41,7 @@ export function Detalle({ pick, alVolver }: { pick: Pick; alVolver: () => void }
       </View>
 
       <View style={e.tarjeta}>
+        {marca ? <MarcaDeAgua texto={marca} /> : null}
         <Text style={e.seccion}>Por qué</Text>
         {pick.porQue.map((t, i) => (
           <Text key={i} style={e.parrafo}>{t}</Text>

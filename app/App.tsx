@@ -7,10 +7,15 @@ import { SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { aceptarAviso, avisoAceptado, cargarGuardado, descargar, type Carga } from './src/carga';
-import { FranjaSinConexion, SinPick, Boton } from './src/componentes';
+import { aceptarAviso, avisoAceptado, cargarGuardado, cargarGuardadoNube, descargar, descargarDeNube, type Carga } from './src/carga';
+import { AvisoIphone } from './src/AvisoIphone';
+import { Candado, FranjaSinConexion, SinPick, Boton } from './src/componentes';
 import { hoyEcuador, momentoLegible } from './src/logica/fechas';
+import { correoTapado } from './src/logica/nube';
 import type { Pick } from './src/logica/picks';
+import { ProveedorSesion, useSesion } from './src/nube/contexto';
+import { nubeDisponible } from './src/nube/sesion';
+import { Cuenta } from './src/pantallas/Cuenta';
 import { Aviso, Inicio } from './src/pantallas/Bienvenida';
 import { Detalle } from './src/pantallas/Detalle';
 import { Historial } from './src/pantallas/Historial';
@@ -20,7 +25,7 @@ import { color, e, fuente } from './src/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
-type Pestana = 'hoy' | 'historial' | 'premium';
+type Pestana = 'hoy' | 'historial' | 'premium' | 'cuenta';
 type Fase = 'inicio' | 'esperando' | 'aviso' | 'app';
 
 export default function App() {
@@ -34,7 +39,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <Veredicto />
+      <ProveedorSesion>
+        <Veredicto />
+      </ProveedorSesion>
     </SafeAreaProvider>
   );
 }
@@ -49,17 +56,21 @@ function useHoy(): string {
   return hoy;
 }
 
-/** Carga los picks: primero lo guardado (rápido, sirve sin internet) y luego lo nuevo. */
-function usePicks(hoy: string) {
+/**
+ * Carga los picks: primero lo guardado (rápido, sirve sin internet) y luego lo nuevo.
+ * En la web vienen de Firebase; si la persona es Premium, también los Premium de hoy (que nunca se guardan).
+ */
+function usePicks(hoy: string, premium: boolean, listo: boolean) {
   const [carga, setCarga] = useState<Carga | null>(null);
   const [sinConexion, setSinConexion] = useState(false);
   const [buscando, setBuscando] = useState(true);
   const [primeraVez, setPrimeraVez] = useState(true);
 
   const actualizar = useCallback(async () => {
+    if (!listo) return;
     setBuscando(true);
     try {
-      setCarga(await descargar());
+      setCarga(await (nubeDisponible ? descargarDeNube(hoyEcuador(), premium) : descargar()));
       setSinConexion(false);
     } catch {
       setSinConexion(true);
@@ -67,10 +78,10 @@ function usePicks(hoy: string) {
       setBuscando(false);
       setPrimeraVez(false);
     }
-  }, []);
+  }, [premium, listo]);
 
   useEffect(() => {
-    cargarGuardado().then((guardado) => {
+    (nubeDisponible ? cargarGuardadoNube() : cargarGuardado()).then((guardado) => {
       if (guardado) setCarga((actual) => actual ?? guardado);
     });
     actualizar();
@@ -126,7 +137,10 @@ function Veredicto() {
 function Principal() {
   const insets = useSafeAreaInsets();
   const hoy = useHoy();
-  const { carga, sinConexion, buscando, primeraVez, actualizar } = usePicks(hoy);
+  const sesion = useSesion();
+  // En la web se espera a saber quién entró antes de pedir los picks.
+  const { carga, sinConexion, buscando, primeraVez, actualizar } = usePicks(hoy, sesion.premium.activo, sesion.usuario !== undefined);
+  const marca = nubeDisponible && sesion.premium.activo && sesion.usuario ? correoTapado(sesion.usuario.correo) : undefined;
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [pickAbierto, setPickAbierto] = useState<Pick | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
@@ -154,13 +168,20 @@ function Principal() {
   // Si el pick abierto se actualizó (por ejemplo, ya tiene resultado), mostrar la versión nueva.
   const pickVisible = pickAbierto ? carga?.archivo.picks.find((p) => p.id === pickAbierto.id) ?? pickAbierto : null;
 
+  // Si cerró sesión o venció su Premium, se va de la pantalla de un Premium abierto.
+  useEffect(() => {
+    if (pickAbierto?.tipo === 'premium' && pickAbierto.estado === 'pendiente' && nubeDisponible && !sesion.premium.activo) setPickAbierto(null);
+  }, [pickAbierto, sesion.premium.activo]);
+
   const irA = (p: Pestana) => {
     setPickAbierto(null);
     setPestana(p);
   };
 
   let contenido: React.ReactNode;
-  if (!carga) {
+  if (pestana === 'cuenta' && !pickAbierto) {
+    contenido = <Cuenta />;
+  } else if (!carga) {
     contenido = primeraVez ? (
       <View style={{ paddingTop: 120, alignItems: 'center' }}>
         <ActivityIndicator color={color.lima} size="large" accessibilityLabel="Cargando picks" />
@@ -176,13 +197,13 @@ function Principal() {
       </>
     );
   } else if (pickVisible) {
-    contenido = <Detalle pick={pickVisible} alVolver={() => setPickAbierto(null)} />;
+    contenido = <Detalle pick={pickVisible} alVolver={() => setPickAbierto(null)} marca={pickVisible.tipo === 'premium' ? marca : undefined} />;
   } else if (pestana === 'hoy') {
     contenido = <Hoy archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alIrPremium={() => irA('premium')} />;
   } else if (pestana === 'historial') {
     contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} />;
   } else {
-    contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} />;
+    contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} marca={marca} candado={candadoPremium(sesion, () => irA('cuenta'))} />;
   }
 
   return (
@@ -200,6 +221,7 @@ function Principal() {
           />
         }
       >
+        {nubeDisponible && pestana === 'hoy' && !pickAbierto && <AvisoIphone />}
         {carga && sinConexion && <FranjaSinConexion desde={momentoLegible(carga.guardadoEn)} />}
         {contenido}
       </ScrollView>
@@ -208,10 +230,27 @@ function Principal() {
   );
 }
 
+/** En la web, quien no tiene Premium ve un candado en vez de los picks. */
+function candadoPremium(sesion: ReturnType<typeof useSesion>, alIrCuenta: () => void): React.ReactNode {
+  if (!nubeDisponible || sesion.premium.activo) return undefined;
+  if (!sesion.usuario) {
+    return <Candado titulo="Solo para Premium" detalle="Entra con tu cuenta para ver los picks Premium de hoy." boton="Entrar" alPresionar={alIrCuenta} />;
+  }
+  return (
+    <Candado
+      titulo={sesion.premium.hasta ? 'Tu Premium venció' : 'Tu cuenta no tiene Premium'}
+      detalle={`Entraste como ${sesion.usuario.correo}. Si ya pagaste o te invitaron, avisa con este mismo correo.`}
+      boton="Ver mi cuenta"
+      alPresionar={alIrCuenta}
+    />
+  );
+}
+
 const PESTANAS: { clave: Pestana; texto: string }[] = [
   { clave: 'hoy', texto: 'Hoy' },
   { clave: 'historial', texto: 'Historial' },
   { clave: 'premium', texto: 'Premium' },
+  ...(nubeDisponible ? [{ clave: 'cuenta' as const, texto: 'Cuenta' }] : []),
 ];
 
 function MenuInferior({ activa, alElegir, abajo }: { activa: Pestana | null; alElegir: (p: Pestana) => void; abajo: number }) {

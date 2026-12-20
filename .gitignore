@@ -1,3 +1,10 @@
 node_modules/
 .expo/
 *.apk
+
+# Firebase: la llave de administración NUNCA va al repositorio
+*cuenta-servicio*.json
+*firebase-adminsdk*.json
+.firebase/
+firebase-debug.log
+firestore-debug.log

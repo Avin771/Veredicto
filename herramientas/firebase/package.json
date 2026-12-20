@@ -1,0 +1,9 @@
+{
+  "name": "veredicto-admin",
+  "private": true,
+  "type": "module",
+  "description": "Scripts de administración de Veredicto en Firebase. Se usan solo en la PC de Iván.",
+  "dependencies": {
+    "firebase-admin": "^14.7.0"
+  }
+}

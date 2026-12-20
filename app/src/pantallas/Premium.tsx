@@ -1,11 +1,30 @@
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { AvisoCuota, Boton, Cifra, EtiquetaEstado, SinPick } from '../componentes';
+import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick } from '../componentes';
 import { horaDe } from '../logica/fechas';
 import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
-export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; hoy: string; alVerPick: (p: Pick) => void }) {
+interface Props {
+  archivo: ArchivoPicks;
+  hoy: string;
+  alVerPick: (p: Pick) => void;
+  /** Web sin Premium: lo que se muestra en lugar de los picks. */
+  candado?: ReactNode;
+  /** Web con Premium: el correo tapado que va de marca de agua. */
+  marca?: string;
+}
+
+export function Premium({ archivo, hoy, alVerPick, candado, marca }: Props) {
+  if (candado) {
+    return (
+      <>
+        <Text style={e.h1} accessibilityRole="header">Premium</Text>
+        {candado}
+      </>
+    );
+  }
   if (!archivo.premiumDesbloqueado) {
     return (
       <>
@@ -23,7 +42,7 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
   return (
     <>
       <Text style={e.h1} accessibilityRole="header">Premium</Text>
-      <Text style={e.sub}>Versión de prueba: desbloqueado. De mayor a menor probabilidad.</Text>
+      <Text style={e.sub}>{archivo.extras ? 'De mayor a menor probabilidad.' : 'Versión de prueba: desbloqueado. De mayor a menor probabilidad.'}</Text>
       {picks.length === 0 ? (
         enLaManana ? (
           <SinPick texto="Se publican más tarde en la mañana" detalle="Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
@@ -34,9 +53,9 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
         // El primero es siempre el de mayor probabilidad del día: se elige con los datos, nunca a mano.
         picks.map((p, i) =>
           i === 0 ? (
-            <TarjetaDestacada key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />
+            <TarjetaDestacada key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} marca={marca} />
           ) : (
-            <TarjetaPremium key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />
+            <TarjetaPremium key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} marca={marca} />
           ),
         )
       )}
@@ -47,9 +66,10 @@ export function Premium({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; ho
 }
 
 /** Tarjeta corta: pick, probabilidad, cuota vista, cuota mínima y "Ver por qué". */
-function TarjetaPremium({ pick: p, alVerPorQue }: { pick: Pick; alVerPorQue: () => void }) {
+function TarjetaPremium({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQue: () => void; marca?: string }) {
   return (
     <View style={e.tarjeta}>
+      {marca ? <MarcaDeAgua texto={marca} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={[e.etiqueta, { flex: 1 }]}>{p.competicion} · {horaDe(p.inicio)}</Text>
         {p.estado !== 'pendiente' && <EtiquetaEstado estado={p.estado} />}
@@ -68,7 +88,7 @@ function TarjetaPremium({ pick: p, alVerPorQue }: { pick: Pick; alVerPorQue: () 
 }
 
 /** La misma tarjeta, resaltada en lima: el más probable del día. */
-function TarjetaDestacada({ pick: p, alVerPorQue }: { pick: Pick; alVerPorQue: () => void }) {
+function TarjetaDestacada({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQue: () => void; marca?: string }) {
   const oscuro = color.sobreLima;
   const cifra = (valor: string, texto: string) => (
     <View style={{ flex: 1, gap: 2 }}>
@@ -83,6 +103,7 @@ function TarjetaDestacada({ pick: p, alVerPorQue }: { pick: Pick; alVerPorQue: (
         { backgroundColor: color.lima, borderColor: color.lima, gap: 7, paddingVertical: 14, boxShadow: '0 0 28px rgba(198,242,78,0.45)' },
       ]}
     >
+      {marca ? <MarcaDeAgua texto={marca} tinta="rgba(15,23,34,0.12)" /> : null}
       <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.fondo, borderRadius: 999, paddingVertical: 5, paddingHorizontal: 12 }}>
         <Svg width={12} height={12} viewBox="0 0 24 24">
           <Path d="M12 2l3 7 7 .6-5.3 4.6L18.3 21 12 17.3 5.7 21l1.6-6.8L2 9.6 9 9z" fill={color.lima} />

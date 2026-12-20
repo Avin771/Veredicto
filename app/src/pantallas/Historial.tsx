@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 import { Cifra, EtiquetaEstado, SinPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
-import { historialPorDia, picksDelHistorial, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
+import { diaConOcultos, historialPorDia, picksDelHistorial, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
 /** " · 3 de 6": acertados de los terminados ese día. Si ese día tiene picks ocultos, solo " · 5 aciertos". */
@@ -47,7 +47,7 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
         dias.map(({ dia, picks }) => (
           <View key={dia}>
             <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: color.texto, marginBottom: 2 }}>
-              {nombreDia(dia)}{marcadorDelDia(picks, archivo.picks.some((p) => p.ocultoEnHistorial && p.inicio.startsWith(dia)))}
+              {nombreDia(dia)}{marcadorDelDia(picks, diaConOcultos(archivo, dia))}
             </Text>
             {picks.map((p) => (
               <Pressable

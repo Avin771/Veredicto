@@ -1,0 +1,96 @@
+// Prueba las reglas de seguridad contra el Firebase real, como lo haría un usuario cualquiera.
+//   node herramientas/firebase/probar-reglas.mjs
+// Crea por un momento una cuenta de prueba (prueba-reglas@veredicto.test) y unos documentos de prueba,
+// y los borra al terminar. No toca los picks ni la lista de Premium reales.
+import { getAuth } from 'firebase-admin/auth';
+import { baseDeDatos, PROYECTO } from './comun.mjs';
+
+const CLAVE_WEB = 'AIzaSyBlY6xlWEtVdjT_KBSgZ2yPrRTrKsjHjBs';
+const API = `https://firestore.googleapis.com/v1/projects/${PROYECTO}/databases/(default)/documents`;
+const CORREO = 'prueba-reglas@veredicto.test';
+const UID = 'prueba-reglas';
+const PASADO = '1999-01-01', FUTURO = '2099-01-01';
+
+const db = baseDeDatos();
+const auth = getAuth();
+const doc = (ruta) => db.doc(ruta);
+
+/** Lee como lo haría la web: sin sesión o con la sesión de la cuenta de prueba. */
+async function leer(ruta, token) {
+  const r = await fetch(`${API}/${ruta}?key=${CLAVE_WEB}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  return r.status;
+}
+async function listar(coleccion, token, filtro) {
+  const cuerpo = { structuredQuery: { from: [{ collectionId: coleccion }], ...(filtro ? { where: filtro } : {}), limit: 5 } };
+  const r = await fetch(`${API}:runQuery?key=${CLAVE_WEB}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(cuerpo),
+  });
+  return r.status;
+}
+const hastaAhora = { fieldFilter: { field: { fieldPath: 'publicar_desde' }, op: 'LESS_THAN_OR_EQUAL', value: { timestampValue: new Date().toISOString() } } };
+
+async function tokenDePrueba() {
+  const t = await auth.createCustomToken(UID);
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${CLAVE_WEB}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: t, returnSecureToken: true }),
+  });
+  const j = await r.json();
+  if (!j.idToken) throw new Error('No se pudo entrar con la cuenta de prueba: ' + JSON.stringify(j.error ?? j));
+  return j.idToken;
+}
+
+let fallas = 0;
+function revisar(nombre, estado, esperado) {
+  const bien = esperado === 'permitido' ? estado === 200 : estado === 403;
+  if (!bien) fallas++;
+  console.log(`${bien ? '✓' : '✖'} ${nombre}: ${estado === 200 ? 'permitido' : estado === 403 ? 'bloqueado' : 'respuesta ' + estado}`);
+}
+
+const PRUEBAS = [`picks_publicos/prueba-${PASADO}`, `picks_publicos/prueba-${FUTURO}`, `picks_premium/prueba-${PASADO}`, `picks_premium/prueba-${FUTURO}`, `premium/otra-persona@veredicto.test`];
+try {
+  // Datos de prueba
+  await Promise.all([
+    doc(PRUEBAS[0]).set({ publicar_desde: new Date(`${PASADO}T00:00:00-05:00`), gratis: [] }),
+    doc(PRUEBAS[1]).set({ publicar_desde: new Date(`${FUTURO}T00:00:00-05:00`), gratis: [] }),
+    doc(PRUEBAS[2]).set({ publicar_desde: new Date(`${PASADO}T00:00:00-05:00`), premium: [] }),
+    doc(PRUEBAS[3]).set({ publicar_desde: new Date(`${FUTURO}T00:00:00-05:00`), premium: [] }),
+    doc(PRUEBAS[4]).set({ hasta: new Date('2100-01-01'), tipo: 'privado' }),
+  ]);
+  await auth.deleteUser(UID).catch(() => {});
+  await auth.createUser({ uid: UID, email: CORREO, emailVerified: true });
+  const token = await tokenDePrueba();
+
+  console.log('\nSin sesión');
+  revisar('gratis de un día ya publicado', await leer(PRUEBAS[0]), 'permitido');
+  revisar('lista de días publicados (Historial)', await listar('picks_publicos', null, hastaAhora), 'permitido');
+  revisar('gratis de un día futuro (antes de las 00:00)', await leer(PRUEBAS[1]), 'bloqueado');
+  revisar('Premium de hoy', await leer(PRUEBAS[2]), 'bloqueado');
+  revisar('lista completa de Premium', await listar('premium', null), 'bloqueado');
+
+  console.log('\nCon sesión, sin Premium');
+  revisar('Premium de hoy', await leer(PRUEBAS[2], token), 'bloqueado');
+
+  console.log('\nCon Premium vencido');
+  await doc(`premium/${CORREO}`).set({ hasta: new Date(Date.now() - 60_000), tipo: 'privado' });
+  revisar('Premium de hoy', await leer(PRUEBAS[2], token), 'bloqueado');
+
+  console.log('\nCon Premium vigente');
+  await doc(`premium/${CORREO}`).set({ hasta: new Date(Date.now() + 864e5), tipo: 'privado' });
+  revisar('Premium de hoy', await leer(PRUEBAS[2], token), 'permitido');
+  revisar('Premium de un día futuro (antes de las 00:00)', await leer(PRUEBAS[3], token), 'bloqueado');
+  revisar('su propio documento de Premium', await leer(`premium/${CORREO}`, token), 'permitido');
+  revisar('el documento de otra persona', await leer(PRUEBAS[4], token), 'bloqueado');
+  revisar('lista completa de Premium', await listar('premium', token), 'bloqueado');
+
+  console.log('\nCorreo sin verificar (aunque esté en la lista)');
+  await auth.updateUser(UID, { emailVerified: false });
+  revisar('Premium de hoy', await leer(PRUEBAS[2], await tokenDePrueba()), 'bloqueado');
+} finally {
+  await Promise.all([...PRUEBAS, `premium/${CORREO}`].map((r) => doc(r).delete().catch(() => {})));
+  await auth.deleteUser(UID).catch(() => {});
+  console.log('\nDatos y cuenta de prueba borrados.');
+}
+console.log(fallas === 0 ? '✓ Todas las reglas funcionan.' : `✖ ${fallas} prueba(s) fallaron.`);
+process.exit(fallas === 0 ? 0 : 1);

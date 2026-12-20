@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { SinPick, TarjetaPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
-import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
+import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, premiumDelDiaCantidad, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
 interface Props {
@@ -15,10 +15,12 @@ interface Props {
 export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
   const { futbol, basquet, hockey } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
+  // Web sin Premium: los picks no llegan, pero sí cuántos hay hoy.
+  const bloqueados = archivo.premiumDesbloqueado ? 0 : premiumDelDiaCantidad(archivo, hoy);
   const enLaManana = basquetEnLaManana(archivo, hoy);
-  const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && !enLaManana;
+  const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && bloqueados === 0 && !enLaManana;
   // Día de solo hockey: el subtítulo lo dice.
-  const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && !enLaManana && premium.every((p) => p.deporte === 'hockey');
+  const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && !enLaManana && bloqueados === 0 && premium.every((p) => p.deporte === 'hockey');
 
   return (
     <>
@@ -42,6 +44,31 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
           {/* Sin básquet no se muestra nada: por ahora se juega con fútbol y NHL. */}
           {futbol.length === 0 && <SinPick texto="Hoy no hay pick de fútbol" />}
         </>
+      )}
+
+      {bloqueados > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={alIrPremium}
+          style={({ pressed }) => [
+            { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18, borderRadius: 16, borderWidth: 1, borderColor: color.lima, backgroundColor: color.tarjeta },
+            pressed && e.presionado,
+          ]}
+        >
+          <Svg width={30} height={30} viewBox="0 0 24 24">
+            <Path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke={color.lima} strokeWidth={2.2} />
+            <Path d="M7 10h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z" fill={color.lima} />
+          </Svg>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={{ fontFamily: fuente.titulo, fontSize: 20, color: color.texto }}>Premium</Text>
+            <Text style={{ fontFamily: fuente.media, fontSize: 13, color: color.secundario }}>
+              {bloqueados === 1 ? '1 pick más hoy' : `${bloqueados} picks más hoy`}, solo para Premium
+            </Text>
+          </View>
+          <Svg width={22} height={22} viewBox="0 0 24 24">
+            <Path d="M9 5l7 7-7 7" fill="none" stroke={color.lima} strokeWidth={3} />
+          </Svg>
+        </Pressable>
       )}
 
       {archivo.premiumDesbloqueado && premium.length > 0 && (

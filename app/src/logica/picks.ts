@@ -29,7 +29,17 @@ export interface Pick {
   ocultoEnHistorial?: boolean;
 }
 
+/** Datos de un día que llegan de Firebase además de los picks. */
+export interface ExtrasDelDia {
+  /** Cuántos Premium hay ese día, aunque la persona no los pueda ver. */
+  premiumCantidad: number;
+  /** Ese día tuvo picks retirados de la etapa de prueba. */
+  conOcultos: boolean;
+}
+
 export interface ArchivoPicks {
+  /** Solo cuando los datos vienen de Firebase. */
+  extras?: Record<string, ExtrasDelDia>;
   actualizado: string;
   premiumDesbloqueado: boolean;
   picks: Pick[];
@@ -159,6 +169,16 @@ export function textoBannerPremium(premium: Pick[]): string {
 export function picksDelHistorial(archivo: ArchivoPicks): Pick[] {
   const desde = archivo.historialDesde;
   return archivo.picks.filter((p) => !p.ocultoEnHistorial && (!desde || p.inicio.slice(0, 10) >= desde));
+}
+
+/** ¿Ese día tuvo picks retirados? Entonces el Historial no muestra "N de M". */
+export function diaConOcultos(archivo: ArchivoPicks, dia: string): boolean {
+  return archivo.extras?.[dia]?.conOcultos === true || archivo.picks.some((p) => p.ocultoEnHistorial && p.inicio.startsWith(dia));
+}
+
+/** Cuántos Premium hay ese día, aunque la persona no los vea (para el candado). */
+export function premiumDelDiaCantidad(archivo: ArchivoPicks, dia: string): number {
+  return archivo.extras?.[dia]?.premiumCantidad ?? 0;
 }
 
 /** ¿Los picks de básquet de ese día se publican en la mañana? */

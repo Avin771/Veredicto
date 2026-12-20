@@ -78,3 +78,22 @@ npx expo start --web
 Para ver los casos especiales, abre `http://localhost:8787/modo/sin-basquet`, `/modo/vacio`, `/modo/caido` (simula que no hay internet) o `/modo/normal`.
 
 Pruebas automáticas: `node --test herramientas/` y `cd app && npm test`.
+
+## Firebase (web y, más adelante, Android)
+
+Los picks se reparten en Firebase (proyecto `veredicto-ac70c`):
+- `picks_publicos/{día}`: los gratis y los Premium ya terminados. Cualquiera los ve desde las 00:00 de ese día.
+- `picks_premium/{día}`: los Premium del día. Solo los ve un correo verificado con Premium vigente.
+- `premium/{correo}`: hasta cuándo tiene Premium cada correo. Cada persona ve solo el suyo.
+
+Las reglas están en `firestore.rules`. Nadie escribe desde la app ni la web: solo estos scripts, con la llave de administración guardada **fuera** del proyecto en `C:\Users\Admin\Veredicto-secretos\cuenta-servicio.json` (nunca va a GitHub).
+
+```
+node herramientas/firebase/publicar.mjs "Veredicto picks 2026-12-21.json"   # carga el día y lo sube
+node herramientas/firebase/resultados.mjs 2026-12-21 ganado,perdido,...      # marca resultados y los sube
+node herramientas/firebase/subir.mjs                                         # deja Firebase igual a datos/picks.json
+node herramientas/firebase/premium.mjs agregar correo 30 | renovar | quitar | listar | fundadores archivo.txt
+node herramientas/firebase/probar-reglas.mjs                                 # prueba las reglas contra Firebase
+```
+
+La web sale del mismo código de la app (`cd app && npx expo export --platform web`) y se publica en Firebase Hosting (`veredicto-ac70c.web.app`). Los picks ocultos y los días antes del 10/12 no se suben.

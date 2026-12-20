@@ -1,0 +1,63 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { leerArchivo, resumen, picksDelHistorial, diaConOcultos, premiumDelDiaCantidad } from '../src/logica/picks.ts';
+import { HISTORIAL_DESDE, correoTapado, inicioDelDia, juntar, publicoAFirebase, publicoDeFirebase, repartir } from '../src/logica/nube.ts';
+
+const archivo = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
+const dias = repartir(archivo);
+const publicos = Object.fromEntries([...dias].map(([d, { publico }]) => [d, publicoDeFirebase(publicoAFirebase(publico) as unknown as Record<string, unknown>)]));
+const todos = [...dias.values()];
+
+test('no se sube nada anterior al 10/12 ni ningún pick oculto', () => {
+  assert.ok([...dias.keys()].every((d) => d >= HISTORIAL_DESDE));
+  const subidos = todos.flatMap(({ publico, premium }) => [...publico.gratis, ...publico.resultados, ...premium.premium]);
+  assert.ok(subidos.every((p) => !('ocultoEnHistorial' in p)));
+  const ocultos = new Set(archivo.picks.filter((p) => p.ocultoEnHistorial).map((p) => p.id));
+  assert.ok(subidos.every((p) => !ocultos.has(p.id)));
+});
+
+test('el documento público nunca lleva Premium pendientes', () => {
+  for (const { publico } of todos) {
+    assert.ok(publico.gratis.every((p) => p.tipo === 'gratis'));
+    assert.ok(publico.resultados.every((p) => p.tipo === 'premium' && p.estado !== 'pendiente'));
+  }
+});
+
+test('el historial en Firebase da los mismos números que la app hoy', () => {
+  const hoy = '2026-12-31';
+  const antes = resumen(picksDelHistorial(archivo), hoy);
+  const despues = resumen(picksDelHistorial(juntar(publicos, null)), hoy);
+  assert.deepEqual(despues, antes);
+});
+
+test('cada día se publica a las 00:00 de Ecuador', () => {
+  assert.equal(new Date(inicioDelDia('2026-12-21')).toISOString(), '2026-12-21T05:00:00.000Z');
+  for (const [dia, { publico, premium }] of dias) {
+    assert.equal(publico.publicarDesde, inicioDelDia(dia));
+    assert.equal(premium.publicarDesde, inicioDelDia(dia));
+  }
+});
+
+test('sin Premium: se sabe cuántos hay hoy, pero no cuáles', () => {
+  const dia = [...dias.keys()].at(-1)!;
+  const sinPremium = juntar({ [dia]: { ...publicos[dia], resultados: [] } }, null);
+  assert.equal(sinPremium.picks.filter((p) => p.tipo === 'premium').length, 0);
+  assert.equal(premiumDelDiaCantidad(sinPremium, dia), dias.get(dia)!.premium.premium.length);
+});
+
+test('con Premium: los del día se ven una sola vez', () => {
+  const dia = [...dias.keys()].at(-1)!;
+  const conPremium = juntar(publicos, dias.get(dia)!.premium.premium, dia);
+  const ids = conPremium.picks.map((p) => p.id);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
+test('los días con picks retirados siguen marcados', () => {
+  assert.equal(diaConOcultos(juntar(publicos, null), '2026-12-13'), true);
+  assert.equal(diaConOcultos(juntar(publicos, null), '2026-12-16'), false);
+});
+
+test('marca de agua con el correo tapado', () => {
+  assert.equal(correoTapado('ivan@gmail.com'), 'iv***@gmail.com');
+});

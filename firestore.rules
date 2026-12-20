@@ -1,0 +1,37 @@
+rules_version = '2';
+// Reglas de Veredicto. Nadie escribe desde la app ni la web: solo los scripts de administración.
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // Correo verificado, en la lista de Premium y sin vencer.
+    function esPremium() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/premium/$(request.auth.token.email.lower()))
+        && get(/databases/$(db)/documents/premium/$(request.auth.token.email.lower())).data.hasta > request.time;
+    }
+
+    // Gratis y resultados: cualquiera, pero solo desde las 00:00 de ese día.
+    match /picks_publicos/{fecha} {
+      allow read: if resource.data.publicar_desde <= request.time;
+      allow write: if false;
+    }
+
+    // Premium del día: solo Premium vigente, y solo desde las 00:00.
+    match /picks_premium/{fecha} {
+      allow read: if esPremium() && resource.data.publicar_desde <= request.time;
+      allow write: if false;
+    }
+
+    // Cada persona ve solo su propio documento (para saber hasta cuándo tiene Premium).
+    match /premium/{correo} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == correo;
+      allow list, write: if false;
+    }
+
+    // Todo lo demás, cerrado.
+    match /{documento=**} {
+      allow read, write: if false;
+    }
+  }
+}

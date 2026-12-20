@@ -107,3 +107,35 @@ export function FranjaSinConexion({ desde }: { desde: string }) {
     </View>
   );
 }
+
+/** Correo tenue repetido sobre los Premium: si alguien comparte una captura, se sabe de qué cuenta salió. */
+export function MarcaDeAgua({ texto, tinta = 'rgba(242,245,249,0.10)' }: { texto: string; tinta?: string }) {
+  return (
+    <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, overflow: 'hidden', justifyContent: 'space-around', alignItems: 'center' }}>
+      {[0, 1, 2].map((i) => (
+        <Text
+          key={i}
+          selectable={false}
+          style={{ fontFamily: fuente.negrita, fontSize: 15, color: tinta, transform: [{ rotate: '-18deg' }] }}
+        >
+          {texto}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+/** Candado de Premium para quien no lo tiene. */
+export function Candado({ titulo, detalle, boton, alPresionar }: { titulo: string; detalle: string; boton?: string; alPresionar?: () => void }) {
+  return (
+    <View style={[e.tarjeta, { alignItems: 'center', paddingVertical: 28 }]}>
+      <Svg width={40} height={40} viewBox="0 0 24 24">
+        <Path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke={color.lima} strokeWidth={2.2} />
+        <Rect x={4} y={10} width={16} height={11} rx={3} fill={color.lima} />
+      </Svg>
+      <Text style={[e.seccion, { textAlign: 'center' }]}>{titulo}</Text>
+      <Text style={[e.parrafo, { textAlign: 'center' }]}>{detalle}</Text>
+      {boton && alPresionar ? <Boton texto={boton} alPresionar={alPresionar} estilo={{ alignSelf: 'stretch' }} /> : null}
+    </View>
+  );
+}

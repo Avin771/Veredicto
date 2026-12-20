@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-19T23:15:20-05:00",
+  "actualizado": "2026-12-20T12:34:19-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1505,7 +1505,8 @@
         "La cuota de 1.54 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 1-1"
     },
     {
       "id": "2026-12-20-rayo-malaga-ganador",
@@ -1528,7 +1529,8 @@
         "La cuota de 1.60 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 3-2"
     },
     {
       "id": "2026-12-20-hannover-kaiserslautern-goles",
@@ -1551,7 +1553,8 @@
         "La cuota de 1.56 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 3-1 · 4 goles"
     },
     {
       "id": "2026-12-20-freiburg-stuttgart-goles",
@@ -1574,7 +1577,8 @@
         "La cuota de 1.62 es la más baja que leí en Ecuabet y 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 2-1 · 3 goles"
     }
   ],
   "historialDesde": "2026-12-10",

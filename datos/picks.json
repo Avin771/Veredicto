@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-19T14:42:13-05:00",
+  "actualizado": "2026-12-19T23:01:38-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1339,7 +1339,8 @@
         "La cuota de 1.74 es la más baja que leí en 1xBet hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "fallado",
+      "resultado": "Terminó 2-5 · 7 goles"
     },
     {
       "id": "2026-12-19-sevilla-racing-ganador",

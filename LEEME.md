@@ -96,4 +96,4 @@ node herramientas/firebase/premium.mjs agregar correo 30 | renovar | quitar | li
 node herramientas/firebase/probar-reglas.mjs                                 # prueba las reglas contra Firebase
 ```
 
-La web sale del mismo código de la app (`cd app && npx expo export --platform web`) y se publica en Firebase Hosting (`veredicto-ac70c.web.app`). Los picks ocultos y los días antes del 10/12 no se suben.
+La web sale del mismo código de la app (`cd app && npx expo export --platform web`) y se publica en Firebase Hosting (`veredicto.web.app`). Los picks ocultos y los días antes del 10/12 no se suben.

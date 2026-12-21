@@ -65,9 +65,7 @@ export function Marcar({ alCambiar }: { alCambiar?: () => void }) {
   };
 
   return (
-    <View style={[e.tarjeta, { borderColor: color.lima }]}>
-      <Text style={e.etiqueta}>SOLO PARA TI</Text>
-      <Text style={e.seccion}>Marcar resultados</Text>
+    <View style={e.tarjeta}>
       <Text style={e.parrafo}>Lo que marques aquí se ve al instante en la web. A la app de Android llega cuando se suben los picks del día siguiente.</Text>
       {error && <Text style={[e.nota, { color: color.fallo, fontSize: 14 }]}>{error}</Text>}
       {dias === null && !error && <Text style={e.nota}>Cargando picks…</Text>}

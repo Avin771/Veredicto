@@ -38,6 +38,21 @@ async function cambiar(ruta, token, campo) {
   });
   return r.status === 404 ? 403 : r.status;
 }
+/** Activa Premium a un correo como lo haría la web del administrador. */
+async function activar(correo, token, extra = {}) {
+  const fields = { hasta: { timestampValue: '2030-01-01T00:00:00Z' }, tipo: { stringValue: 'privado' }, ...extra };
+  const r = await fetch(`${API}/premium/${correo}?key=${CLAVE_WEB}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ fields }),
+  });
+  return r.status;
+}
+async function borrar(ruta, token) {
+  const r = await fetch(`${API}/${ruta}?key=${CLAVE_WEB}`, { method: 'DELETE', headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  return r.status;
+}
+const OTRO = 'cliente-prueba@veredicto.test';
 const hastaAhora = { fieldFilter: { field: { fieldPath: 'publicar_desde' }, op: 'LESS_THAN_OR_EQUAL', value: { timestampValue: new Date().toISOString() } } };
 
 async function tokenDePrueba() {
@@ -83,6 +98,8 @@ try {
   console.log('\nCon sesión, sin Premium');
   revisar('Premium de hoy', await leer(PRUEBAS[2], token), 'bloqueado');
   revisar('marcar un resultado (sin ser administrador)', await cambiar(PRUEBAS[0], token, 'gratis'), 'bloqueado');
+  revisar('activarse Premium a sí mismo', await activar(CORREO, token), 'bloqueado');
+  revisar('activar Premium a otro', await activar(OTRO, token), 'bloqueado');
 
   console.log('\nCon Premium vencido');
   await doc(`premium/${CORREO}`).set({ hasta: new Date(Date.now() - 60_000), tipo: 'privado' });
@@ -106,15 +123,23 @@ try {
   revisar('cambiar la hora de publicación', await cambiar(PRUEBAS[0], token, 'publicar_desde'), 'bloqueado');
   revisar('crear un día nuevo', await cambiar('picks_publicos/prueba-nuevo', token, 'gratis'), 'bloqueado');
   revisar('lista de administradores', await listar('admins', token), 'bloqueado');
-  revisar('lista completa de Premium', await listar('premium', token), 'bloqueado');
+  revisar('lista completa de Premium', await listar('premium', token), 'permitido');
+  revisar('activar Premium a un correo', await activar(OTRO, token), 'permitido');
+  revisar('ver el Premium de otra persona', await leer(`premium/${OTRO}`, token), 'permitido');
+  revisar('activar Premium con un campo de más', await activar(OTRO, token, { pagado: { booleanValue: true } }), 'bloqueado');
+  revisar('activar Premium con un tipo inventado', await activar(OTRO, token, { tipo: { stringValue: 'gratis' } }), 'bloqueado');
+  revisar('activar Premium a algo que no es correo', await activar('no-es-correo', token), 'bloqueado');
+  revisar('activar Premium a un correo con mayúsculas', await activar('Cliente@veredicto.test', token), 'bloqueado');
+  revisar('quitar el Premium a alguien', await borrar(`premium/${OTRO}`, token), 'permitido');
 
   console.log('\nCorreo sin verificar (aunque esté en la lista)');
   await auth.updateUser(UID, { emailVerified: false });
   const sinVerificar = await tokenDePrueba();
   revisar('Premium de hoy', await leer(PRUEBAS[2], sinVerificar), 'bloqueado');
   revisar('marcar un resultado', await cambiar(PRUEBAS[0], sinVerificar, 'gratis'), 'bloqueado');
+  revisar('activar Premium a otro', await activar(OTRO, sinVerificar), 'bloqueado');
 } finally {
-  await Promise.all([...PRUEBAS, `premium/${CORREO}`, `admins/${CORREO}`, 'picks_publicos/prueba-nuevo'].map((r) => doc(r).delete().catch(() => {})));
+  await Promise.all([...PRUEBAS, `premium/${CORREO}`, `admins/${CORREO}`, 'picks_publicos/prueba-nuevo', `premium/${OTRO}`, 'premium/no-es-correo', 'premium/Cliente@veredicto.test'].map((r) => doc(r).delete().catch(() => {})));
   await auth.deleteUser(UID).catch(() => {});
   console.log('\nDatos y cuenta de prueba borrados.');
 }

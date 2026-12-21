@@ -6,7 +6,8 @@ import {
   onAuthStateChanged, browserPopupRedirectResolver, sendSignInLinkToEmail, signInWithEmailLink, signInWithPopup,
   signInWithRedirect, signOut, type Auth,
 } from 'firebase/auth';
-import { Timestamp, collection, doc, getDoc, getDocs, getFirestore, query, runTransaction, where, type Firestore } from 'firebase/firestore';
+import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, query, runTransaction, setDoc, where, type Firestore } from 'firebase/firestore';
+import type { EntradaPremium } from '../logica/premium';
 import { HISTORIAL_DESDE, inicioDelDia, juntar, marcar, publicoDeFirebase, type DocPublico, type Marca, type PicksDelDia } from '../logica/nube.ts';
 import type { Pick } from '../logica/picks';
 import type { DescargaNube, EnlaceCorreo, EstadoPremium, Usuario } from './tipos';
@@ -203,6 +204,30 @@ export async function guardarMarca(dia: string, id: string, m: Marca): Promise<v
     tx.update(refPub, { gratis: despues.gratis, resultados: despues.resultados });
     if (prem.exists()) tx.update(refPrem, { premium: despues.premium });
   });
+}
+
+// ---- Lista de Premium (solo administradores) ----
+
+export async function listarPremium(): Promise<EntradaPremium[]> {
+  const todos = await getDocs(collection(iniciar().db, 'premium'));
+  return todos.docs
+    .map((d) => {
+      const v = d.data();
+      return { correo: d.id, hasta: (v.hasta as Timestamp).toMillis(), tipo: String(v.tipo ?? 'privado'), nota: typeof v.nota === 'string' ? v.nota : undefined };
+    })
+    .sort((a, b) => a.hasta - b.hasta);
+}
+
+export async function guardarPremium(p: EntradaPremium): Promise<void> {
+  await setDoc(doc(iniciar().db, 'premium', p.correo), {
+    hasta: Timestamp.fromMillis(p.hasta),
+    tipo: p.tipo,
+    ...(p.nota?.trim() ? { nota: p.nota.trim().slice(0, 80) } : {}),
+  });
+}
+
+export async function quitarPremium(correo: string): Promise<void> {
+  await deleteDoc(doc(iniciar().db, 'premium', correo));
 }
 
 /** Vuelve a armar lo guardado en el teléfono (solo la parte pública). */

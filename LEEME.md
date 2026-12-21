@@ -86,7 +86,7 @@ Los picks se reparten en Firebase (proyecto `veredicto-ac70c`):
 - `picks_premium/{día}`: los Premium del día. Solo los ve un correo verificado con Premium vigente.
 - `premium/{correo}`: hasta cuándo tiene Premium cada correo. Cada persona ve solo el suyo.
 
-Las reglas están en `firestore.rules`. Desde la web solo escribe un administrador, y solo para marcar resultados (pestaña Cuenta › Marcar resultados). Todo lo demás lo hacen estos scripts, con la llave de administración guardada **fuera** del proyecto en `C:\Users\Admin\Veredicto-secretos\cuenta-servicio.json` (nunca va a GitHub).
+Las reglas están en `firestore.rules`. Desde la web solo escribe un administrador, y solo para marcar resultados (Cuenta › Opciones de desarrollador: Resultados y Premium). Todo lo demás lo hacen estos scripts, con la llave de administración guardada **fuera** del proyecto en `C:\Users\Admin\Veredicto-secretos\cuenta-servicio.json` (nunca va a GitHub).
 
 ```
 node herramientas/firebase/publicar.mjs "Veredicto picks 2026-12-21.json"   # carga el día y lo sube

@@ -4,7 +4,7 @@ import { Boton } from '../componentes';
 import { momentoLegible } from '../logica/fechas';
 import { mensajeDeError, useSesion } from '../nube/contexto';
 import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esAdministrador, esIphone, instalada } from '../nube/sesion';
-import { Marcar } from './Marcar';
+import { Desarrollador } from './Desarrollador';
 import { color, e, fuente } from '../tema';
 
 const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
@@ -13,6 +13,7 @@ const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
 export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
   const { usuario, premium, enlace, terminarEnlace, error, setError } = useSesion();
   const [admin, setAdmin] = useState(false);
+  const [desarrollador, setDesarrollador] = useState(false);
   useEffect(() => {
     let vivo = true;
     esAdministrador(usuario ?? null).then((a) => vivo && setAdmin(a));
@@ -139,6 +140,8 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
     );
   }
 
+  if (admin && desarrollador) return <Desarrollador alVolver={() => setDesarrollador(false)} alCambiar={alMarcar} />;
+
   const estadoPremium = premium.activo
     ? premium.hasta && premium.hasta >= PERMANENTE_DESDE
       ? 'Premium activo, sin vencimiento.'
@@ -156,7 +159,19 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
         <Text style={[e.parrafo, premium.activo && { color: color.lima }]}>{estadoPremium}</Text>
         {!usuario.verificado && <Text style={e.nota}>Tu correo no está verificado: Premium necesita un correo verificado.</Text>}
       </View>
-      {admin && <Marcar alCambiar={alMarcar} />}
+      {admin && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setDesarrollador(true)}
+          style={({ pressed }) => [e.tarjeta, { flexDirection: 'row', alignItems: 'center', gap: 12, borderColor: color.lima }, pressed && { opacity: 0.8 }]}
+        >
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={e.seccion}>Opciones de desarrollador</Text>
+            <Text style={e.parrafo}>Marcar resultados y activar Premium.</Text>
+          </View>
+          <Text style={{ fontFamily: fuente.titulo, fontSize: 24, color: color.lima }}>›</Text>
+        </Pressable>
+      )}
       {avisoError}
       <Boton texto="Cerrar sesión" alPresionar={() => hacer(cerrarSesion)} contorno />
       {confirmarBorrar ? (

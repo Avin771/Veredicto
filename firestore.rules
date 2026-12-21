@@ -1,6 +1,6 @@
 rules_version = '2';
 // Reglas de Veredicto. Los scripts de administración escriben todo; desde la web, solo un administrador
-// puede marcar resultados (cambiar los picks de un día ya cargado, nada más).
+// puede marcar resultados (cambiar los picks de un día ya cargado) y manejar la lista de Premium.
 service cloud.firestore {
   match /databases/{db}/documents {
 
@@ -41,9 +41,22 @@ service cloud.firestore {
     }
 
     // Cada persona ve solo su propio documento (para saber hasta cuándo tiene Premium).
+    // El administrador ve la lista completa y activa, renueva o quita Premium.
     match /premium/{correo} {
-      allow get: if request.auth != null && request.auth.token.email.lower() == correo;
-      allow list, write: if false;
+      allow get: if (request.auth != null && request.auth.token.email.lower() == correo) || esAdmin();
+      allow list, delete: if esAdmin();
+      allow create, update: if esAdmin() && premiumBienEscrito(correo);
+    }
+
+    // Solo "hasta" (fecha), "tipo" y "nota" (opcional); el correo, en minúsculas.
+    function premiumBienEscrito(correo) {
+      let d = request.resource.data;
+      return correo == correo.lower()
+        && correo.matches('^[^@\\s/]+@[^@\\s/]+\\.[^@\\s/]+$')
+        && d.keys().hasOnly(['hasta', 'tipo', 'nota'])
+        && d.hasta is timestamp
+        && d.tipo in ['privado', 'permanente', 'fundador', 'play']
+        && (!('nota' in d) || (d.nota is string && d.nota.size() <= 80));
     }
 
     // Todo lo demás, cerrado.

@@ -45,8 +45,10 @@ export async function leerPremium(u: Usuario | null): Promise<EstadoPremium> {
   try {
     const d = await getDoc(doc(iniciar().db, 'premium', u.correo));
     if (!d.exists()) return { activo: false, hasta: null };
-    const hasta = (d.data().hasta as Timestamp | undefined)?.toMillis() ?? null;
-    return { activo: hasta !== null && hasta > Date.now(), hasta };
+    const datos = d.data();
+    const hasta = (datos.hasta as Timestamp | undefined)?.toMillis() ?? null;
+    const texto = (v: unknown) => (typeof v === 'string' ? v : undefined);
+    return { activo: hasta !== null && hasta > Date.now(), hasta, tipo: texto(datos.tipo), plan: texto(datos.plan) };
   } catch {
     return { activo: false, hasta: null };
   }

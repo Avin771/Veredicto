@@ -20,7 +20,11 @@ import { Aviso, Inicio } from './src/pantallas/Bienvenida';
 import { Detalle } from './src/pantallas/Detalle';
 import { Compartir } from './src/pantallas/Compartir';
 import { tarjetaDelDia } from './src/logica/compartir';
-import { diaConOcultos } from './src/logica/picks';
+import { diaConOcultos, premiumDelDiaCantidad } from './src/logica/picks';
+import { premiumDeHoy } from './src/logica/picks';
+import { textoDelPlan, textoDesbloqueados, vencioDeVerdad } from './src/logica/activado';
+import { PremiumActivado } from './src/pantallas/PremiumActivado';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Historial } from './src/pantallas/Historial';
 import { Hoy } from './src/pantallas/Hoy';
 import { Premium } from './src/pantallas/Premium';
@@ -154,9 +158,31 @@ function Principal() {
   const [diaCompartir, setDiaCompartir] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
+  // "¡Ya eres Premium!": una sola vez por cuenta en este aparato, al verla con Premium activo
+  // (compra confirmada en Play o activada por la lista). Si vence de verdad, se vuelve a mostrar al renovar.
+  const [celebrar, setCelebrar] = useState(false);
+  const correo = sesion.usuario?.correo;
+  useEffect(() => {
+    if (!correo) return;
+    const clave = `veredicto:premium-celebrado:${correo}`;
+    if (sesion.premium.activo) {
+      AsyncStorage.getItem(clave).then((v) => {
+        if (v === 'si') return;
+        AsyncStorage.setItem(clave, 'si').catch(() => {});
+        setCelebrar(true);
+      }).catch(() => {});
+    } else if (vencioDeVerdad(sesion.premium)) {
+      AsyncStorage.removeItem(clave).catch(() => {});
+    }
+  }, [correo, sesion.premium.activo, sesion.premium.hasta]);
+
   // Botón "atrás" de Android: desde el detalle vuelve a la lista.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (celebrar) {
+        setCelebrar(false);
+        return true;
+      }
       if (pickAbierto) {
         setPickAbierto(null);
         return true;
@@ -172,7 +198,7 @@ function Principal() {
       return false;
     });
     return () => sub.remove();
-  }, [pickAbierto, pestana, diaCompartir]);
+  }, [pickAbierto, pestana, diaCompartir, celebrar]);
 
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -245,6 +271,18 @@ function Principal() {
         {contenido}
       </ScrollView>
       <MenuInferior activa={pickAbierto || diaCompartir ? null : pestana} alElegir={irA} abajo={insets.bottom} />
+      {celebrar && (
+        <PremiumActivado
+          desbloqueados={textoDesbloqueados(carga ? Math.max(premiumDelDiaCantidad(carga.archivo, hoy), premiumDeHoy(carga.archivo.picks, hoy).length) : 0)}
+          plan={textoDelPlan(sesion.premium)}
+          arriba={insets.top}
+          abajo={insets.bottom}
+          alVerPicks={() => {
+            setCelebrar(false);
+            irA('premium');
+          }}
+        />
+      )}
     </View>
   );
 }

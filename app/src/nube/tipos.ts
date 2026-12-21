@@ -10,6 +10,10 @@ export interface EstadoPremium {
   activo: boolean;
   /** Hasta cuándo (milisegundos), si está en la lista. */
   hasta: number | null;
+  /** fundador, privado, permanente o play. */
+  tipo?: string;
+  /** Solo en suscripciones de Play: mensual, trimestral o anual. */
+  plan?: string;
 }
 
 export interface DescargaNube {

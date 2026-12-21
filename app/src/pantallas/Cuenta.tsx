@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, TextInput, View } from 'react-native';
-import { Boton } from '../componentes';
+import { Boton, JuegoResponsable } from '../componentes';
 import { momentoLegible } from '../logica/fechas';
 import { mensajeDeError, useSesion } from '../nube/contexto';
 import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esAdministrador, esIphone, instalada } from '../nube/sesion';
@@ -186,6 +186,7 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
           <Text style={[e.nota, { color: color.fallo, fontSize: 14 }]}>Eliminar cuenta</Text>
         </Pressable>
       )}
+      <JuegoResponsable />
       {privacidad}
     </>
   );

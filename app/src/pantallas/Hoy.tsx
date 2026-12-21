@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
+import { Boton, CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
 import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, premiumDelDiaCantidad, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -10,9 +10,11 @@ interface Props {
   hoy: string;
   alVerPick: (p: Pick) => void;
   alIrPremium: () => void;
+  /** Hay picks terminados hoy: se puede compartir el día. */
+  alCompartir?: () => void;
 }
 
-export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
+export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props) {
   const { futbol, basquet, hockey } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
   // Web sin Premium: los picks no llegan, pero sí cuántos hay hoy.
@@ -95,6 +97,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
         </Pressable>
       )}
 
+      {alCompartir && <Boton texto="Compartir el día" contorno alPresionar={alCompartir} />}
       <CuentaRegresiva />
     </>
   );

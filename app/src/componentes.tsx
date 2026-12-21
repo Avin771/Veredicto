@@ -341,3 +341,51 @@ export function CuentaRegresiva() {
     </View>
   );
 }
+
+/** Juego responsable: va en Premium, Cuenta y Compartir. */
+export function JuegoResponsable() {
+  return (
+    <View style={e.tarjeta}>
+      <Text style={e.seccion} accessibilityRole="header">Juego responsable</Text>
+      <Text style={e.parrafo}>Veredicto da análisis informativos, no garantías. Ningún pick es seguro.</Text>
+      <Text style={e.parrafo}>
+        • Pon un límite de dinero y de tiempo, y respétalo.{'\n'}• No intentes recuperar lo perdido.{'\n'}• Si deja de ser diversión, para y busca ayuda.
+      </Text>
+      <Text style={[e.nota, { color: color.texto }]}>Solo para mayores de 18 años.</Text>
+    </View>
+  );
+}
+
+function Visto({ texto }: { texto: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <Svg width={18} height={18} viewBox="0 0 24 24">
+        <Path d="M5 12l5 5L20 7" fill="none" stroke={color.lima} strokeWidth={3} />
+      </Svg>
+      <Text style={{ fontFamily: fuente.texto, fontSize: 15, lineHeight: 21, color: color.texto, flex: 1 }}>{texto}</Text>
+    </View>
+  );
+}
+
+/** Qué trae cada plan. Los precios son informativos: Premium se activa por privado. */
+export function Planes() {
+  return (
+    <>
+      <View style={e.tarjeta}>
+        <Text style={{ fontFamily: fuente.negrita, fontSize: 18, color: color.texto }}>Gratis</Text>
+        <Visto texto="Picks gratis cada día" />
+        <Visto texto="Detalle de cada pick" />
+        <Visto texto="Historial y rendimiento completos" />
+      </View>
+      <View style={[e.tarjeta, e.tarjetaDestacada]}>
+        <Text style={{ fontFamily: fuente.negrita, fontSize: 18, color: color.lima }}>Premium</Text>
+        <Visto texto="Hasta 4 picks más al día" />
+        <Visto texto="El más probable del día, destacado" />
+        <Visto texto="El mismo análisis en cada pick" />
+        <Text style={{ fontFamily: fuente.negrita, fontSize: 22, lineHeight: 30, color: color.texto, marginTop: 4 }}>11.99 USD al mes</Text>
+        <Text style={e.nota}>o 24.99 USD cada 3 meses · 69.99 USD al año</Text>
+      </View>
+      <Text style={e.nota}>Premium da más picks, no garantiza ganancias. Solo mayores de 18 años.</Text>
+    </>
+  );
+}

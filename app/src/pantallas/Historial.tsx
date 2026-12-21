@@ -13,7 +13,7 @@ function marcadorDelDia(picks: Pick[], hayOcultos: boolean): string {
   return terminados > 0 ? ` · ${acertados} de ${terminados}` : '';
 }
 
-export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; hoy: string; alVerPick: (p: Pick) => void }) {
+export function Historial({ archivo, hoy, alVerPick, alCompartir }: { archivo: ArchivoPicks; hoy: string; alVerPick: (p: Pick) => void; alCompartir: (dia: string) => (() => void) | undefined }) {
   // Solo desde historialDesde: los días anteriores siguen guardados en el archivo, pero no se muestran.
   const lista = picksDelHistorial(archivo);
   const r = resumen(lista, hoy);
@@ -41,9 +41,19 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
       ) : (
         dias.map(({ dia, picks }) => (
           <View key={dia}>
-            <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: color.texto, marginBottom: 2 }}>
-              {nombreDia(dia)}{marcadorDelDia(picks, diaConOcultos(archivo, dia))}
-            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
+              <Text style={{ flex: 1, fontFamily: fuente.negrita, fontSize: 13, color: color.texto }}>
+                {nombreDia(dia)}{marcadorDelDia(picks, diaConOcultos(archivo, dia))}
+              </Text>
+              {(() => {
+                const f = alCompartir(dia);
+                return f ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={`Compartir el ${nombreDia(dia)}`} onPress={f} hitSlop={10} style={{ minHeight: 32, justifyContent: 'center', paddingLeft: 12 }}>
+                    <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: color.lima }}>Compartir</Text>
+                  </Pressable>
+                ) : null;
+              })()}
+            </View>
             {picks.map((p) => (
               <Pressable
                 key={p.id}

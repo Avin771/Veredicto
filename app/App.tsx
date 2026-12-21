@@ -18,6 +18,9 @@ import { nubeDisponible } from './src/nube/sesion';
 import { Cuenta } from './src/pantallas/Cuenta';
 import { Aviso, Inicio } from './src/pantallas/Bienvenida';
 import { Detalle } from './src/pantallas/Detalle';
+import { Compartir } from './src/pantallas/Compartir';
+import { tarjetaDelDia } from './src/logica/compartir';
+import { diaConOcultos } from './src/logica/picks';
 import { Historial } from './src/pantallas/Historial';
 import { Hoy } from './src/pantallas/Hoy';
 import { Premium } from './src/pantallas/Premium';
@@ -148,6 +151,7 @@ function Principal() {
   }, [sesion.enlace]);
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [pickAbierto, setPickAbierto] = useState<Pick | null>(null);
+  const [diaCompartir, setDiaCompartir] = useState<string | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
 
   // Botón "atrás" de Android: desde el detalle vuelve a la lista.
@@ -157,6 +161,10 @@ function Principal() {
         setPickAbierto(null);
         return true;
       }
+      if (diaCompartir) {
+        setDiaCompartir(null);
+        return true;
+      }
       if (pestana !== 'hoy') {
         setPestana('hoy');
         return true;
@@ -164,11 +172,11 @@ function Principal() {
       return false;
     });
     return () => sub.remove();
-  }, [pickAbierto, pestana]);
+  }, [pickAbierto, pestana, diaCompartir]);
 
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [pestana, pickAbierto]);
+  }, [pestana, pickAbierto, diaCompartir]);
 
   // Si el pick abierto se actualizó (por ejemplo, ya tiene resultado), mostrar la versión nueva.
   const pickVisible = pickAbierto ? carga?.archivo.picks.find((p) => p.id === pickAbierto.id) ?? pickAbierto : null;
@@ -180,8 +188,12 @@ function Principal() {
 
   const irA = (p: Pestana) => {
     setPickAbierto(null);
+    setDiaCompartir(null);
     setPestana(p);
   };
+
+  // Quien no tiene Premium solo comparte los picks gratis.
+  const tarjetaDe = (dia: string) => (carga ? tarjetaDelDia(carga.archivo.picks, dia, carga.archivo.premiumDesbloqueado, diaConOcultos(carga.archivo, dia)) : null);
 
   let contenido: React.ReactNode;
   if (pestana === 'cuenta' && !pickAbierto) {
@@ -201,12 +213,14 @@ function Principal() {
         <Boton texto={buscando ? 'Buscando…' : 'Intentar de nuevo'} alPresionar={actualizar} />
       </>
     );
+  } else if (diaCompartir && tarjetaDe(diaCompartir)) {
+    contenido = <Compartir tarjeta={tarjetaDe(diaCompartir)!} alVolver={() => setDiaCompartir(null)} />;
   } else if (pickVisible) {
     contenido = <Detalle pick={pickVisible} alVolver={() => setPickAbierto(null)} marca={pickVisible.tipo === 'premium' ? marca : undefined} />;
   } else if (pestana === 'hoy') {
-    contenido = <Hoy archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alIrPremium={() => irA('premium')} />;
+    contenido = <Hoy archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alIrPremium={() => irA('premium')} alCompartir={tarjetaDe(hoy) ? () => setDiaCompartir(hoy) : undefined} />;
   } else if (pestana === 'historial') {
-    contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} />;
+    contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alCompartir={(d) => (tarjetaDe(d) ? () => setDiaCompartir(d) : undefined)} />;
   } else {
     contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} marca={marca} candado={candadoPremium(sesion, () => irA('cuenta'))} />;
   }
@@ -230,7 +244,7 @@ function Principal() {
         {carga && sinConexion && <FranjaSinConexion desde={momentoLegible(carga.guardadoEn)} />}
         {contenido}
       </ScrollView>
-      <MenuInferior activa={pickAbierto ? null : pestana} alElegir={irA} abajo={insets.bottom} />
+      <MenuInferior activa={pickAbierto || diaCompartir ? null : pestana} alElegir={irA} abajo={insets.bottom} />
     </View>
   );
 }

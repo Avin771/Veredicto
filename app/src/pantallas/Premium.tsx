@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo } from '../componentes';
+import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo, Planes, JuegoResponsable } from '../componentes';
 import { horaDe } from '../logica/fechas';
 import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -21,7 +21,10 @@ export function Premium({ archivo, hoy, alVerPick, candado, marca }: Props) {
     return (
       <>
         <Text style={e.h1} accessibilityRole="header">Premium</Text>
+        <Text style={e.sub}>Más picks del día, con el mismo análisis.</Text>
         {candado}
+        <Planes />
+        <JuegoResponsable />
       </>
     );
   }
@@ -61,6 +64,7 @@ export function Premium({ archivo, hoy, alVerPick, candado, marca }: Props) {
       )}
       {mismoPartido && <Text style={e.nota}>Los 2 picks de hoy son del mismo partido: pueden fallar juntos.</Text>}
       {enLaManana && picks.length > 0 && <Text style={e.nota}>Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores.</Text>}
+      <JuegoResponsable />
     </>
   );
 }

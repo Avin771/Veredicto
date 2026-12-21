@@ -9,7 +9,7 @@
     "backgroundColor": "#0F1722",
     "android": {
       "package": "com.veredicto.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#C6F24E",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -19,7 +19,10 @@
       "predictiveBackGestureEnabled": false,
       "runtimeVersion": {
         "policy": "appVersion"
-      }
+      },
+      "permissions": [
+        "com.google.android.gms.permission.AD_ID"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"

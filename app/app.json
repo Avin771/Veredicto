@@ -2,14 +2,14 @@
   "expo": {
     "name": "Veredicto",
     "slug": "veredicto",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0F1722",
     "android": {
       "package": "com.avinova.veredicto",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#C6F24E",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -21,7 +21,8 @@
         "policy": "appVersion"
       },
       "permissions": [
-        "com.google.android.gms.permission.AD_ID"
+        "com.google.android.gms.permission.AD_ID",
+        "com.android.vending.BILLING"
       ]
     },
     "web": {

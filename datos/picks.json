@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-20T19:27:49-05:00",
+  "actualizado": "2026-12-20T22:38:04-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1483,7 +1483,12 @@
         "La cuota de 1.71 es la más baja que leí en las casas de apuestas hoy en la noche y puede moverse: confírmala en tu casa. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente"
+      "estado": "acertado",
+      "resultado": "Terminó 3-2 · 5 goles",
+      "marcador": {
+        "local": 3,
+        "visita": 2
+      }
     },
     {
       "id": "2026-12-20-nacional-moreirense-goles",
@@ -1580,6 +1585,357 @@
       "cuotaMinima": 1.5,
       "estado": "acertado",
       "resultado": "Terminó 2-1 · 3 goles"
+    },
+    {
+      "id": "2026-12-21-florida-louis-goles",
+      "inicio": "2026-12-21T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Florida Panthers vs St. Louis Blues",
+      "pick": "Más de 5.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 57,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "4 de los últimos 5 partidos de St. Louis terminaron con 6 goles o más.",
+        "6 de los últimos 10 de Florida también tuvieron 6 goles o más.",
+        "St. Louis recibe 3.4 goles por partido en sus últimos 10."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que haya 5 goles o menos: el último duelo entre ellos terminó 4-1.",
+        "Florida ganó 2-0 a Pittsburgh y 4-1 a Calgary en sus últimos partidos en casa.",
+        "Este pick y el de Florida gana son del mismo partido: si el partido sale cerrado, pueden fallar los dos."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Florida Panthers",
+      "visita": "St. Louis Blues",
+      "siglas": {
+        "local": "FLA",
+        "visita": "STL"
+      },
+      "ligaEspn": "nhl",
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 5.5,
+        "lado": "mas",
+        "incluye_prorroga": true
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/5",
+          "etiqueta": "partidos",
+          "texto": "de St. Louis con 6 goles o más"
+        },
+        {
+          "numero": "6/10",
+          "etiqueta": "partidos",
+          "texto": "de Florida con 6 goles o más"
+        },
+        {
+          "numero": "3.4",
+          "etiqueta": "goles en contra",
+          "texto": "de St. Louis por partido (últimos 10)"
+        }
+      ],
+      "ultimos": {
+        "de": "St. Louis",
+        "goles": [
+          4,
+          12,
+          9,
+          3,
+          8,
+          7
+        ],
+        "texto": "terminaron con 6 goles o más"
+      },
+      "forma": {
+        "local": "GGPPG",
+        "visita": "PPPGG"
+      }
+    },
+    {
+      "id": "2026-12-21-imisli-sabah-goles",
+      "inicio": "2026-12-21T05:30",
+      "deporte": "futbol",
+      "competicion": "Azerbaiyán",
+      "partido": "İmişli vs Sabah",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 57,
+      "cuotaVista": 1.58,
+      "porQue": [
+        "Sabah ganó 5-0 en su último partido de liga.",
+        "Sabah marcó 21 goles en sus últimos 10 de liga: 2.1 por partido.",
+        "El último duelo de liga entre ellos terminó 3-1 para Sabah."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que se queden en 2 goles o menos: Sabah empató 0-0 en 3 de sus últimos 10 de liga.",
+        "En la copa, el 1 de diciembre, empataron 1-1.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "İmişli",
+      "visita": "Sabah",
+      "siglas": {
+        "local": "IMI",
+        "visita": "SAB"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5-0",
+          "etiqueta": "último",
+          "texto": "ganó Sabah en su último de liga"
+        },
+        {
+          "numero": "2.1",
+          "etiqueta": "goles/partido",
+          "texto": "de Sabah en sus últimos 10 de liga"
+        },
+        {
+          "numero": "3-1",
+          "etiqueta": "último duelo",
+          "texto": "de liga entre ellos"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-21-florida-louis-ganador",
+      "inicio": "2026-12-21T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Florida Panthers vs St. Louis Blues",
+      "pick": "Florida gana (incluye prórroga)",
+      "tipo": "premium",
+      "probabilidad": 63,
+      "cuotaVista": 1.52,
+      "porQue": [
+        "Florida ganó 6 de sus últimos 8 partidos en casa.",
+        "St. Louis perdió 3 de sus últimos 5 partidos.",
+        "Florida ganó 4-1 el último duelo entre ellos, en noviembre."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 37% de que no gane Florida: St. Louis viene de ganar 5-3 y 5-2 fuera de casa.",
+        "Florida perdió 2 de sus últimos 4 partidos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Florida Panthers",
+      "visita": "St. Louis Blues",
+      "siglas": {
+        "local": "FLA",
+        "visita": "STL"
+      },
+      "ligaEspn": "nhl",
+      "regla": {
+        "tipo": "ganador",
+        "equipo": "local",
+        "incluye_prorroga": true
+      },
+      "porQueVisual": [
+        {
+          "numero": "6/8",
+          "etiqueta": "en casa",
+          "texto": "partidos ganados por Florida en casa"
+        },
+        {
+          "numero": "3/5",
+          "etiqueta": "derrotas",
+          "texto": "de St. Louis en sus últimos 5 partidos"
+        },
+        {
+          "numero": "4-1",
+          "etiqueta": "último duelo",
+          "texto": "ganó Florida en noviembre"
+        }
+      ],
+      "forma": {
+        "local": "GGPPG",
+        "visita": "PPPGG"
+      }
+    },
+    {
+      "id": "2026-12-21-chelsea-aston-goles",
+      "inicio": "2026-12-21T15:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Chelsea vs Aston Villa",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "cuotaVista": 1.52,
+      "porQue": [
+        "5 de los últimos 6 partidos de liga de Chelsea terminaron con 3 goles o más.",
+        "5 de los últimos 6 de liga de Aston Villa, también.",
+        "Aston Villa marca 2.6 goles por partido en sus últimos 5 de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que se queden en 2 goles o menos: Chelsea perdió 1-0 en Sunderland y Villa empató 0-0 con Sunderland.",
+        "Chelsea recibió solo 1 gol en sus 2 últimos partidos en casa.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Chelsea",
+      "visita": "Aston Villa",
+      "siglas": {
+        "local": "CHE",
+        "visita": "AVL"
+      },
+      "ligaEspn": "eng.1",
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/6",
+          "etiqueta": "partidos",
+          "texto": "de Chelsea con 3 goles o más"
+        },
+        {
+          "numero": "5/6",
+          "etiqueta": "partidos",
+          "texto": "de Aston Villa con 3 goles o más"
+        },
+        {
+          "numero": "2.6",
+          "etiqueta": "goles/partido",
+          "texto": "de Villa en sus últimos 5 de liga"
+        }
+      ],
+      "ultimos": {
+        "de": "Chelsea",
+        "goles": [
+          1,
+          5,
+          5,
+          3,
+          3,
+          6
+        ],
+        "texto": "terminaron con 3 goles o más"
+      },
+      "forma": {
+        "local": "PPGGE",
+        "visita": "EEGEG"
+      }
+    },
+    {
+      "id": "2026-12-21-riyadh-hilal-goles",
+      "inicio": "2026-12-21T09:45",
+      "deporte": "futbol",
+      "competicion": "Liga Saudí",
+      "partido": "Al Riyadh vs Al Hilal",
+      "pick": "Al Hilal marca más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.5,
+      "porQue": [
+        "Al Hilal marcó 3 goles o más en 9 de sus 15 partidos de liga.",
+        "Al Hilal promedia 2.7 goles por partido en la liga.",
+        "Al Riyadh recibió 6 goles de Al Hazm el 5 de diciembre."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que Al Hilal marque 2 o menos: en sus 2 últimos de liga marcó 2 y 1 gol.",
+        "Al Riyadh empató 0-0 con Abha el 10 de diciembre.",
+        "La cuota de 1.50 está justo en el mínimo: si tu casa paga menos, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Al Riyadh",
+      "visita": "Al Hilal",
+      "siglas": {
+        "local": "RIY",
+        "visita": "HIL"
+      },
+      "ligaEspn": "ksa.1",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "9/15",
+          "etiqueta": "partidos",
+          "texto": "de liga con 3 goles o más de Al Hilal"
+        },
+        {
+          "numero": "2.7",
+          "etiqueta": "goles/partido",
+          "texto": "de Al Hilal en la liga"
+        },
+        {
+          "numero": "6",
+          "etiqueta": "goles recibidos",
+          "texto": "por Al Riyadh ante Al Hazm el 5 dic"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-21-toronto-washington-goles",
+      "inicio": "2026-12-21T14:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Toronto Maple Leafs vs Washington Capitals",
+      "pick": "Más de 5.5 goles",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Washington tuvo 6 goles o más en 13 de sus últimos 20 partidos.",
+        "Toronto recibe 3.3 goles por partido en sus últimos 6.",
+        "Washington perdió 2-5 con St. Louis en su último partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que haya 5 goles o menos: Toronto marca solo 1.8 goles por partido en sus últimos 6.",
+        "En 2 de los 3 últimos partidos de Toronto hubo 5 goles o menos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Toronto Maple Leafs",
+      "visita": "Washington Capitals",
+      "siglas": {
+        "local": "TOR",
+        "visita": "WSH"
+      },
+      "ligaEspn": "nhl",
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 5.5,
+        "lado": "mas",
+        "incluye_prorroga": true
+      },
+      "porQueVisual": [
+        {
+          "numero": "13/20",
+          "etiqueta": "partidos",
+          "texto": "de Washington con 6 goles o más"
+        },
+        {
+          "numero": "3.3",
+          "etiqueta": "goles en contra",
+          "texto": "de Toronto por partido (últimos 6)"
+        },
+        {
+          "numero": "2-5",
+          "etiqueta": "último",
+          "texto": "de Washington ante St. Louis"
+        }
+      ],
+      "forma": {
+        "local": "GPPPP",
+        "visita": "GGGPP"
+      }
     }
   ],
   "historialDesde": "2026-12-10",

@@ -27,8 +27,65 @@ export interface Pick {
   resultado?: string;
   /** Goles (o puntos) de cada equipo al terminar, en el orden del partido: local y visitante. */
   marcador?: Marcador;
+  // ---- Datos nuevos del JSON diario (desde el 21/12). Todos opcionales: si falta uno, esa parte no se muestra. ----
+  local?: string;
+  visita?: string;
+  /** Iniciales para los círculos de cada equipo: { local: "FLA", visita: "STL" }. */
+  siglas?: { local: string; visita: string };
+  /** Liga en ESPN (para resultados en vivo): "eng.1", "nhl"… */
+  ligaEspn?: string;
+  /** Cómo se decide el pick: sirve para "Cómo se decidió" y para Rendimiento por mercado. */
+  regla?: Regla;
+  porQueVisual?: { numero: string; etiqueta: string; texto: string }[];
+  /** Goles de los últimos partidos de un equipo y qué se cuenta: "terminaron con 6 goles o más". */
+  ultimos?: { de: string; goles: number[]; texto: string };
+  /** Últimos 5 de cada equipo, con G, E o P: "GGPPG". */
+  forma?: { local?: string; visita?: string };
   /** Etapa de prueba: sigue en el archivo, pero la app no lo muestra ni lo cuenta en el Historial. */
   ocultoEnHistorial?: boolean;
+}
+
+export interface Regla {
+  tipo: 'total_goles' | 'ganador' | 'otro' | string;
+  linea?: number;
+  lado?: 'mas' | 'menos' | string;
+  equipo?: 'local' | 'visita' | string;
+  incluye_prorroga?: boolean;
+}
+
+const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+const texto = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined);
+
+function leerNuevos(o: Record<string, unknown>): Partial<Pick> {
+  const r: Partial<Pick> = {};
+  if (texto(o.local)) r.local = o.local as string;
+  if (texto(o.visita)) r.visita = o.visita as string;
+  if (esObjeto(o.siglas) && texto(o.siglas.local) && texto(o.siglas.visita)) r.siglas = { local: String(o.siglas.local).slice(0, 4), visita: String(o.siglas.visita).slice(0, 4) };
+  if (texto(o.ligaEspn)) r.ligaEspn = o.ligaEspn as string;
+  if (esObjeto(o.regla) && texto(o.regla.tipo)) {
+    const g = o.regla;
+    r.regla = {
+      tipo: g.tipo as string,
+      ...(typeof g.linea === 'number' ? { linea: g.linea } : {}),
+      ...(texto(g.lado) ? { lado: g.lado as string } : {}),
+      ...(texto(g.equipo) ? { equipo: g.equipo as string } : {}),
+      ...(typeof g.incluye_prorroga === 'boolean' ? { incluye_prorroga: g.incluye_prorroga } : {}),
+    };
+  }
+  if (Array.isArray(o.porQueVisual)) {
+    const b = o.porQueVisual.filter((x): x is Record<string, unknown> => esObjeto(x) && !!texto(x.numero) && !!texto(x.texto));
+    if (b.length) r.porQueVisual = b.map((x) => ({ numero: String(x.numero), etiqueta: String(x.etiqueta ?? ''), texto: String(x.texto) }));
+  }
+  if (esObjeto(o.ultimos) && Array.isArray(o.ultimos.goles) && o.ultimos.goles.every((n) => typeof n === 'number') && o.ultimos.goles.length) {
+    r.ultimos = { de: String(o.ultimos.de ?? ''), goles: o.ultimos.goles as number[], texto: String(o.ultimos.texto ?? '') };
+  }
+  if (esObjeto(o.forma)) {
+    const f = (v: unknown) => (typeof v === 'string' && /^[GEP]{1,10}$/.test(v) ? v : undefined);
+    const l = f(o.forma.local), v = f(o.forma.visita);
+    // Sin "undefined" adentro: Firebase no los acepta.
+    if (l || v) r.forma = { ...(l ? { local: l } : {}), ...(v ? { visita: v } : {}) };
+  }
+  return r;
 }
 
 export interface Marcador {
@@ -122,6 +179,7 @@ function leerPick(p: unknown): Pick | null {
     resultado: esTexto(o.resultado) ? o.resultado : undefined,
     marcador: leerMarcador(o.marcador),
     ocultoEnHistorial: o.ocultoEnHistorial === true ? true : undefined,
+    ...leerNuevos(o),
   };
 }
 

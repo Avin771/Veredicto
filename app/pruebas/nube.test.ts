@@ -26,7 +26,9 @@ test('el documento público nunca lleva Premium pendientes', () => {
 
 test('el historial en Firebase da los mismos números que la app hoy', () => {
   const hoy = '2026-12-31';
-  const antes = resumen(picksDelHistorial(archivo), hoy);
+  // Los Premium pendientes no son públicos (no se revelan antes de jugarse): se comparan sin ellos.
+  const sinPremiumPendientes = { ...archivo, picks: archivo.picks.filter((p) => !(p.tipo === 'premium' && p.estado === 'pendiente')) };
+  const antes = resumen(picksDelHistorial(sinPremiumPendientes), hoy);
   const despues = resumen(picksDelHistorial(juntar(publicos, null)), hoy);
   assert.deepEqual(despues, antes);
 });

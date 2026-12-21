@@ -11,7 +11,7 @@ const configuracion = {
   projectId: 'veredicto-ac70c',
   storageBucket: 'veredicto-ac70c.firebasestorage.app',
   messagingSenderId: '562300331434',
-  appId: '1:562300331434:android:acb60f48fba6a6e10337d3',
+  appId: '1:562300331434:android:51ebbd69c32365e40337d3',
 };
 
 let auth: Auth;

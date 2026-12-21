@@ -8,7 +8,7 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0F1722",
     "android": {
-      "package": "com.veredicto.app",
+      "package": "com.avinova.veredicto",
       "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#C6F24E",

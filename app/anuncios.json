@@ -1,5 +1,5 @@
 {
   "_nota": "IDs REALES de AdMob de Iván. Solo se usan en la versión de producción (perfil y canal 'produccion'). Las pruebas usan los IDs de prueba de Google.",
-  "appAndroid": "",
-  "bonificado": ""
+  "appAndroid": "ca-app-pub-4120598288592797~5534082913",
+  "bonificado": "ca-app-pub-4120598288592797/5881567277"
 }

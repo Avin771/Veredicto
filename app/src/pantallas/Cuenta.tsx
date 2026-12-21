@@ -5,6 +5,8 @@ import { momentoLegible } from '../logica/fechas';
 import { mensajeDeError, useSesion } from '../nube/contexto';
 import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esAdministrador, esIphone, instalada } from '../nube/sesion';
 import { Desarrollador } from './Desarrollador';
+import { administrar, comprasDisponibles } from '../compras';
+import { textoDelPlan } from '../logica/activado';
 import { color, e, fuente } from '../tema';
 
 const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
@@ -156,7 +158,11 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
         <Text style={e.nota}>Correo</Text>
         <Text style={e.seccion}>{usuario.correo}</Text>
         <Text style={[e.parrafo, premium.activo && { color: color.lima }]}>{estadoPremium}</Text>
+        {premium.activo && premium.tipo === 'play' && <Text style={e.nota}>{textoDelPlan(premium)}</Text>}
         {!usuario.verificado && <Text style={e.nota}>Tu correo no está verificado: Premium necesita un correo verificado.</Text>}
+        {comprasDisponibles && premium.tipo === 'play' && (
+          <Boton texto="Administrar suscripción en Google Play" alPresionar={administrar} contorno />
+        )}
       </View>
       {admin && (
         <Pressable
@@ -178,6 +184,7 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
           <Text style={e.seccion}>¿Borrar tu cuenta?</Text>
           <Text style={e.parrafo}>
             Se borran tu cuenta de Veredicto y tu registro de Premium.{premium.activo ? ' Perderás el Premium que tienes ahora.' : ''} No se puede deshacer.
+            {premium.tipo === 'play' ? ' Borrar la cuenta no cancela el cobro: cancela también la suscripción en Google Play.' : ''}
           </Text>
           <Boton texto={ocupado ? 'Borrando…' : 'Sí, borrar mi cuenta'} alPresionar={() => hacer(eliminarCuenta)} estilo={{ backgroundColor: color.fallo }} />
           <Boton texto="No, volver" alPresionar={() => setConfirmarBorrar(false)} contorno />

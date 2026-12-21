@@ -24,6 +24,8 @@ import { diaConOcultos, premiumDelDiaCantidad } from './src/logica/picks';
 import { premiumDeHoy } from './src/logica/picks';
 import { textoDelPlan, textoDesbloqueados, vencioDeVerdad } from './src/logica/activado';
 import { PremiumActivado } from './src/pantallas/PremiumActivado';
+import { PlanesCompra } from './src/pantallas/PlanesCompra';
+import { comprasDisponibles } from './src/compras';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Historial } from './src/pantallas/Historial';
 import { Hoy } from './src/pantallas/Hoy';
@@ -248,7 +250,9 @@ function Principal() {
   } else if (pestana === 'historial') {
     contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alCompartir={(d) => (tarjetaDe(d) ? () => setDiaCompartir(d) : undefined)} />;
   } else {
-    contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} marca={marca} candado={candadoPremium(sesion, () => irA('cuenta'))} />;
+    contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} marca={marca} candado={candadoPremium(sesion, () => irA('cuenta'))}
+        compra={comprasDisponibles ? <PlanesCompra usuario={sesion.usuario ?? null} alEntrar={() => irA('cuenta')} /> : undefined}
+      />;
   }
 
   return (
@@ -296,7 +300,11 @@ function candadoPremium(sesion: ReturnType<typeof useSesion>, alIrCuenta: () => 
   return (
     <Candado
       titulo={sesion.premium.hasta ? 'Tu Premium venció' : 'Tu cuenta no tiene Premium'}
-      detalle={`Entraste como ${sesion.usuario.correo}. Si ya pagaste o te invitaron, avisa con este mismo correo.`}
+      detalle={
+        comprasDisponibles
+          ? `Entraste como ${sesion.usuario.correo}. Elige un plan abajo para suscribirte con Google Play.`
+          : `Entraste como ${sesion.usuario.correo}. Si ya pagaste o te invitaron, avisa con este mismo correo.`
+      }
       boton="Ver mi cuenta"
       alPresionar={alIrCuenta}
     />

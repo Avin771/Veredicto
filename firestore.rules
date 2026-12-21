@@ -56,12 +56,13 @@ service cloud.firestore {
       allow create, update: if esAdmin() && premiumBienEscrito(correo);
     }
 
-    // Solo "hasta" (fecha), "tipo" y "nota" (opcional); el correo, en minúsculas.
+    // Solo "hasta" (fecha), "tipo", "nota" y "plan" (opcionales; "plan" lo pone el servidor de compras); el correo, en minúsculas.
     function premiumBienEscrito(correo) {
       let d = request.resource.data;
       return correo == correo.lower()
         && correo.matches('^[^@\\s/]+@[^@\\s/]+\\.[^@\\s/]+$')
-        && d.keys().hasOnly(['hasta', 'tipo', 'nota'])
+        && d.keys().hasOnly(['hasta', 'tipo', 'nota', 'plan'])
+        && (!('plan' in d) || d.plan in ['mensual', 'trimestral', 'anual'])
         && d.hasta is timestamp
         && d.tipo in ['privado', 'permanente', 'fundador', 'play']
         && (!('nota' in d) || (d.nota is string && d.nota.size() <= 80));

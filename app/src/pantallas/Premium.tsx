@@ -12,18 +12,20 @@ interface Props {
   alVerPick: (p: Pick) => void;
   /** Web sin Premium: lo que se muestra en lugar de los picks. */
   candado?: ReactNode;
+  /** Android: planes de Google Play para suscribirse. */
+  compra?: ReactNode;
   /** Web con Premium: el correo tapado que va de marca de agua. */
   marca?: string;
 }
 
-export function Premium({ archivo, hoy, alVerPick, candado, marca }: Props) {
+export function Premium({ archivo, hoy, alVerPick, candado, marca, compra }: Props) {
   if (candado) {
     return (
       <>
         <Text style={e.h1} accessibilityRole="header">Premium</Text>
         <Text style={e.sub}>Más picks del día, con el mismo análisis.</Text>
         {candado}
-        <Planes />
+        <Planes compra={compra} />
         <JuegoResponsable />
       </>
     );

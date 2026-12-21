@@ -1,0 +1,13 @@
+{
+  "name": "veredicto-funciones",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "scripts": { "test": "node --test pruebas/" },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1",
+    "google-auth-library": "^11.4.1"
+  }
+}

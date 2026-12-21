@@ -1,5 +1,6 @@
 // La cuenta de la persona (web): quién entró y si tiene Premium vigente.
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { comprasDisponibles, prepararCompras, restaurar } from '../compras';
 import { completarEnlace, escucharSesion, leerPremium, nubeDisponible } from './sesion';
 import type { EnlaceCorreo, EstadoPremium, Usuario } from './tipos';
 
@@ -13,11 +14,13 @@ interface Sesion {
   terminarEnlace: (correo: string, enlace?: string) => Promise<void>;
   error: string | null;
   setError: (t: string | null) => void;
+  /** Vuelve a leer el Premium (por ejemplo, justo después de una compra). */
+  recargarPremium: () => Promise<void>;
 }
 
 const SIN_PREMIUM: EstadoPremium = { activo: false, hasta: null };
 const Contexto = createContext<Sesion>({
-  usuario: null, premium: SIN_PREMIUM, enlace: null, terminarEnlace: async () => {}, error: null, setError: () => {},
+  usuario: null, premium: SIN_PREMIUM, enlace: null, terminarEnlace: async () => {}, error: null, setError: () => {}, recargarPremium: async () => {},
 });
 
 export function useSesion() {
@@ -59,6 +62,29 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     return () => clearInterval(reloj);
   }, [usuario]);
 
+  const usuarioActual = useRef(usuario);
+  usuarioActual.current = usuario;
+  const recargarPremium = useCallback(async () => {
+    const u = usuarioActual.current;
+    if (u) setPremium(await leerPremium(u));
+  }, []);
+
+  // Android: se escuchan las compras de Google Play desde que abre la app.
+  useEffect(() => {
+    if (comprasDisponibles) prepararCompras(recargarPremium);
+  }, [recargarPremium]);
+
+  // Android: al entrar, se revisa en silencio si esta cuenta de Google Play ya tiene una suscripción
+  // (teléfono nuevo, o un aviso de renovación que no llegó). No se hace si tiene un Premium de la lista.
+  const correo = usuario?.correo;
+  const revisado = useRef<string | null>(null);
+  useEffect(() => {
+    if (!comprasDisponibles || !correo || revisado.current === correo) return;
+    if (premium.activo && premium.tipo !== 'play') return;
+    revisado.current = correo;
+    restaurar().catch(() => {});
+  }, [correo, premium.activo, premium.tipo]);
+
   const terminarEnlace = useCallback(async (correo: string, enlacePegado?: string) => {
     try {
       setEnlace(await completarEnlace(correo, enlacePegado));
@@ -68,5 +94,5 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  return <Contexto.Provider value={{ usuario, premium, enlace, terminarEnlace, error, setError }}>{children}</Contexto.Provider>;
+  return <Contexto.Provider value={{ usuario, premium, enlace, terminarEnlace, error, setError, recargarPremium }}>{children}</Contexto.Provider>;
 }

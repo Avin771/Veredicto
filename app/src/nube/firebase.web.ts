@@ -1,6 +1,6 @@
 // Firebase en la web: la sesión queda guardada en el navegador.
 // La configuración de Firebase es pública por diseño: lo que protege los Premium son las reglas.
-import { getApps, initializeApp } from 'firebase/app';
+import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { browserLocalPersistence, browserPopupRedirectResolver, initializeAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
@@ -20,12 +20,13 @@ const configuracion = {
 
 let auth: Auth;
 let db: Firestore;
+let app: FirebaseApp;
 export function iniciar() {
   if (!auth) {
-    const app = getApps()[0] ?? initializeApp(configuracion);
+    app = getApps()[0] ?? initializeApp(configuracion);
     auth = initializeAuth(app, { persistence: browserLocalPersistence, popupRedirectResolver: browserPopupRedirectResolver });
     auth.languageCode = 'es';
     db = getFirestore(app);
   }
-  return { auth, db };
+  return { auth, db, app };
 }

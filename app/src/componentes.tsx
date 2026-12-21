@@ -379,22 +379,42 @@ function Visto({ texto }: { texto: string }) {
 }
 
 /** Qué trae cada plan. Los precios son informativos: Premium se activa por privado. */
-export function Planes() {
+/** Gratis y Premium. En Android, "compra" trae los planes de Google Play y el botón para suscribirse. */
+export function Planes({ compra }: { compra?: React.ReactNode }) {
   return (
     <>
       <View style={e.tarjeta}>
         <Text style={{ fontFamily: fuente.negrita, fontSize: 18, color: color.texto }}>Gratis</Text>
-        <Visto texto="Picks gratis cada día" />
-        <Visto texto="Detalle de cada pick" />
-        <Visto texto="Historial y rendimiento completos" />
+        {compra ? (
+          <>
+            <Visto texto="Picks gratis cada día" />
+            <Visto texto="1 pick extra al día viendo un video" />
+            <Visto texto="Historial completo" />
+          </>
+        ) : (
+          <>
+            <Visto texto="Picks gratis cada día" />
+            <Visto texto="Detalle de cada pick" />
+            <Visto texto="Historial y rendimiento completos" />
+          </>
+        )}
       </View>
       <View style={[e.tarjeta, e.tarjetaDestacada]}>
         <Text style={{ fontFamily: fuente.negrita, fontSize: 18, color: color.lima }}>Premium</Text>
         <Visto texto="Hasta 4 picks más al día" />
         <Visto texto="El más probable del día, destacado" />
         <Visto texto="El mismo análisis en cada pick" />
-        <Text style={{ fontFamily: fuente.negrita, fontSize: 22, lineHeight: 30, color: color.texto, marginTop: 4 }}>11.99 USD al mes</Text>
-        <Text style={e.nota}>o 24.99 USD cada 3 meses · 69.99 USD al año</Text>
+        {compra ? (
+          <>
+            <Visto texto="Sin anuncios" />
+            {compra}
+          </>
+        ) : (
+          <>
+            <Text style={{ fontFamily: fuente.negrita, fontSize: 22, lineHeight: 30, color: color.texto, marginTop: 4 }}>11.99 USD al mes</Text>
+            <Text style={e.nota}>o 24.99 USD cada 3 meses · 69.99 USD al año</Text>
+          </>
+        )}
       </View>
       <Text style={e.nota}>Premium da más picks, no garantiza ganancias. Solo mayores de 18 años.</Text>
     </>

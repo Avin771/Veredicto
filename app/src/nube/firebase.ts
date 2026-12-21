@@ -1,6 +1,6 @@
 // Firebase en Android: la sesión queda guardada en el teléfono (AsyncStorage).
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getApps, initializeApp } from 'firebase/app';
+import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 // @ts-expect-error: getReactNativePersistence solo existe en la versión de Firebase para React Native.
 import { getReactNativePersistence, initializeAuth, type Auth } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
@@ -16,12 +16,13 @@ const configuracion = {
 
 let auth: Auth;
 let db: Firestore;
+let app: FirebaseApp;
 export function iniciar() {
   if (!auth) {
-    const app = getApps()[0] ?? initializeApp(configuracion);
+    app = getApps()[0] ?? initializeApp(configuracion);
     auth = initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
     auth.languageCode = 'es';
     db = getFirestore(app);
   }
-  return { auth, db };
+  return { auth, db, app };
 }

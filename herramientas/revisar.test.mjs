@@ -17,6 +17,14 @@ test('el archivo real publicado pasa', () => {
   assert.deepEqual(revisar(real, null, '2099-01-01T00:00').errores, []);
 });
 
+test('no deja nombrar casas de apuestas', () => {
+  const d = copia();
+  d.picks[0].aTenerEnCuenta = ['La cuota es la más baja que leí en Ecuabet y 1xBet.'];
+  assert.ok(revisar(d, null, AHORA).errores.some((e) => e.includes('casa de apuestas')));
+  d.picks[0].aTenerEnCuenta = ['La cuota es la más baja que leí en las casas de apuestas.'];
+  assert.deepEqual(revisar(d, null, AHORA).errores, []);
+});
+
 test('avisa cuando la cuota vista está bajo la mínima', () => {
   const { avisos } = revisar(copia(), null, AHORA);
   assert.ok(avisos.some((a) => a.includes('arsenal-real-madrid')));

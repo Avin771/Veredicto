@@ -2,6 +2,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { RAIZ } from './comun.mjs';
+import { sinCasas } from '../casas.mjs';
 
 const RUTA = new URL('datos/picks.json', RAIZ);
 export const leerPicks = () => JSON.parse(readFileSync(RUTA, 'utf8'));
@@ -31,6 +32,14 @@ function tipoDePick(pick) {
   return 'pick';
 }
 
+const EXTRAS = { local: 'local', visita: 'visita', siglas: 'siglas', liga_espn: 'ligaEspn', regla: 'regla', por_que_visual: 'porQueVisual', ultimos: 'ultimos', forma: 'forma' };
+function extras(p) {
+  const o = {};
+  for (const [desde, hacia] of Object.entries(EXTRAS)) if (p[desde] !== undefined && p[desde] !== null) o[hacia] = p[desde];
+  if (o.porQueVisual) o.porQueVisual = o.porQueVisual.map((b) => ({ ...b, texto: sinCasas(String(b.texto ?? '')) }));
+  return o;
+}
+
 /** Convierte el JSON diario (formato de Claude) en picks del archivo. */
 export function picksDelJson(dia, existentes) {
   const usados = new Set(existentes.map((p) => p.id));
@@ -44,8 +53,10 @@ export function picksDelJson(dia, existentes) {
     const deporte = /^NHL\b/.test(liga) ? 'hockey' : /^NBA\b/.test(liga) ? 'basquet' : 'futbol';
     return {
       id, inicio: `${dia.fecha}T${hora}`, deporte, competicion: liga, partido: p.partido, pick: p.pick, tipo: p.nivel,
-      probabilidad: p.probabilidad, cuotaVista: p.cuota, porQue: p.por_que, aTenerEnCuenta: p.a_tener_en_cuenta,
+      probabilidad: p.probabilidad, cuotaVista: p.cuota, porQue: p.por_que.map(sinCasas), aTenerEnCuenta: p.a_tener_en_cuenta.map(sinCasas),
       cuotaMinima: p.cuota_minima ?? 1.5, estado: 'pendiente',
+      // Campos nuevos del JSON diario (desde el 21/12): se guardan tal como vienen; si falta alguno, no pasa nada.
+      ...extras(p),
     };
   });
 }

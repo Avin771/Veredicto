@@ -10,6 +10,7 @@
 
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { nombraCasa } from './casas.mjs';
 
 const DEPORTES = ['futbol', 'basquet', 'hockey'];
 const TIPOS = ['gratis', 'premium'];
@@ -128,6 +129,8 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       const re = new RegExp(`(^|[^a-záéíóúñ])${palabra.replace(/[%]/g, '\\%')}($|[^a-záéíóúñ])`, 'i');
       if (re.test(todo)) err(`${q}: usa "${palabra}". La app nunca debe dar a entender que algo es seguro.`);
     }
+    // Sin nombres de casas de apuestas: cada persona apuesta donde quiere.
+    if (nombraCasa(todo)) err(`${q}: nombra una casa de apuestas. Escribe "las casas de apuestas" en general.`);
     // Sin excusas: no se nombran fuentes ni se dice que faltan datos.
     for (const frase of FRASES_EXCUSA) {
       const re = new RegExp(`(^|[^a-záéíóúñ])${frase}($|[^a-záéíóúñ])`, 'i');

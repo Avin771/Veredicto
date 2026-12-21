@@ -18,7 +18,7 @@ const CLAVE_CORREO_ENLACE = 'veredicto:correo-enlace';
 
 // El inicio de sesión usa el mismo dominio de la página (así funciona en iPhone), pero solo en los
 // dominios que Google ya autorizó. Al autorizar uno nuevo en Google Cloud, se agrega aquí.
-const DOMINIOS_AUTORIZADOS = ['veredicto-ac70c.web.app', 'veredicto-ac70c.firebaseapp.com'];
+const DOMINIOS_AUTORIZADOS = ['veredicto.web.app', 'veredicto-ac70c.web.app', 'veredicto-ac70c.firebaseapp.com'];
 const enHosting = typeof location !== 'undefined' && DOMINIOS_AUTORIZADOS.includes(location.hostname);
 const configuracion = {
   apiKey: 'AIzaSyBlY6xlWEtVdjT_KBSgZ2yPrRTrKsjHjBs',

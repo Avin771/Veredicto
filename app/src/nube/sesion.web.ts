@@ -114,9 +114,18 @@ export async function cerrarSesion(): Promise<void> {
   await signOut(iniciar().auth);
 }
 
+/**
+ * Borra la cuenta: primero su registro de Premium en Firestore y luego el usuario de Firebase Auth.
+ * Firebase solo deja borrar un usuario que entró hace poco; si no, se avisa antes de tocar nada.
+ */
 export async function eliminarCuenta(): Promise<void> {
-  const u = iniciar().auth.currentUser;
-  if (u) await deleteUser(u);
+  const { auth, db } = iniciar();
+  const u = auth.currentUser;
+  if (!u) return;
+  const entro = Date.parse(u.metadata.lastSignInTime ?? '');
+  if (!(Date.now() - entro < 4 * 60_000)) throw { code: 'auth/requires-recent-login' };
+  if (u.email && u.emailVerified) await deleteDoc(doc(db, 'premium', u.email.toLowerCase()));
+  await deleteUser(u);
 }
 
 export async function leerPremium(u: Usuario | null): Promise<EstadoPremium> {

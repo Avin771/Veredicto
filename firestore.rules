@@ -44,7 +44,9 @@ service cloud.firestore {
     // El administrador ve la lista completa y activa, renueva o quita Premium.
     match /premium/{correo} {
       allow get: if (request.auth != null && request.auth.token.email.lower() == correo) || esAdmin();
-      allow list, delete: if esAdmin();
+      allow list: if esAdmin();
+      // Al borrar su cuenta, cada persona borra su propio registro de Premium (con el correo verificado).
+      allow delete: if esAdmin() || (request.auth != null && request.auth.token.email_verified == true && request.auth.token.email.lower() == correo);
       allow create, update: if esAdmin() && premiumBienEscrito(correo);
     }
 

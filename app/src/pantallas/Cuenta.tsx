@@ -9,7 +9,7 @@ import { color, e, fuente } from '../tema';
 
 const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
 
-/** Entrar, ver el estado del Premium, cerrar sesión o eliminar la cuenta. */
+/** Entrar, ver el estado del Premium, cerrar sesión o borrar la cuenta. */
 export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
   const { usuario, premium, enlace, terminarEnlace, error, setError } = useSesion();
   const [admin, setAdmin] = useState(false);
@@ -176,18 +176,19 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
       <Boton texto="Cerrar sesión" alPresionar={() => hacer(cerrarSesion)} contorno />
       {confirmarBorrar ? (
         <View style={[e.tarjeta, { borderColor: color.fallo }]}>
-          <Text style={e.seccion}>¿Eliminar tu cuenta?</Text>
-          <Text style={e.parrafo}>Se borra tu cuenta de Veredicto. No se puede deshacer.</Text>
-          <Boton texto={ocupado ? 'Eliminando…' : 'Sí, eliminar mi cuenta'} alPresionar={() => hacer(eliminarCuenta)} estilo={{ backgroundColor: color.fallo }} />
+          <Text style={e.seccion}>¿Borrar tu cuenta?</Text>
+          <Text style={e.parrafo}>
+            Se borran tu cuenta de Veredicto y tu registro de Premium.{premium.activo ? ' Perderás el Premium que tienes ahora.' : ''} No se puede deshacer.
+          </Text>
+          <Boton texto={ocupado ? 'Borrando…' : 'Sí, borrar mi cuenta'} alPresionar={() => hacer(eliminarCuenta)} estilo={{ backgroundColor: color.fallo }} />
           <Boton texto="No, volver" alPresionar={() => setConfirmarBorrar(false)} contorno />
         </View>
       ) : (
         <Pressable accessibilityRole="button" onPress={() => setConfirmarBorrar(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={[e.nota, { color: color.fallo, fontSize: 14 }]}>Eliminar cuenta</Text>
+          <Text style={[e.nota, { color: color.fallo, fontSize: 14 }]}>Borrar mi cuenta</Text>
         </Pressable>
       )}
       <JuegoResponsable />
-      {privacidad}
     </>
   );
 }

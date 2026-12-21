@@ -112,6 +112,10 @@ try {
   revisar('su propio documento de Premium', await leer(`premium/${CORREO}`, token), 'permitido');
   revisar('el documento de otra persona', await leer(PRUEBAS[4], token), 'bloqueado');
   revisar('lista completa de Premium', await listar('premium', token), 'bloqueado');
+  await doc(PRUEBAS[4]).set({ hasta: new Date(Date.now() + 864e5), tipo: 'privado' });
+  revisar('borrar el Premium de otra persona', await borrar(PRUEBAS[4], token), 'bloqueado');
+  revisar('borrar su propio Premium (al borrar la cuenta)', await borrar(`premium/${CORREO}`, token), 'permitido');
+  await doc(`premium/${CORREO}`).set({ hasta: new Date(Date.now() + 864e5), tipo: 'privado' });
 
   console.log('\nAdministrador');
   await doc(`admins/${CORREO}`).set({ desde: new Date() });

@@ -30,7 +30,7 @@ export function mensajeDeError(e: unknown): string {
   if (codigo.includes('invalid-email')) return 'Ese correo no es válido.';
   if (codigo.includes('invalid-action-code') || codigo.includes('expired-action-code')) return 'El enlace ya venció o ya se usó. Pide uno nuevo.';
   if (codigo.includes('network')) return 'Sin conexión. Inténtalo de nuevo.';
-  if (codigo.includes('requires-recent-login')) return 'Por seguridad, cierra sesión, vuelve a entrar y elimina la cuenta enseguida.';
+  if (codigo.includes('requires-recent-login')) return 'Por seguridad, cierra sesión, vuelve a entrar y borra la cuenta enseguida.';
   if (codigo.includes('too-many-requests') || codigo.includes('quota')) return 'Demasiados intentos. Espera unos minutos.';
   if (codigo.includes('unauthorized-domain') || codigo.includes('operation-not-allowed')) return 'Este modo de entrar todavía no está activado.';
   return 'No se pudo completar. Inténtalo de nuevo.';

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Linking, Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { color, e, fuente } from './tema';
 import type { Estado, Pick } from './logica/picks';
@@ -352,7 +352,18 @@ export function JuegoResponsable() {
         • Pon un límite de dinero y de tiempo, y respétalo.{'\n'}• No intentes recuperar lo perdido.{'\n'}• Si deja de ser diversión, para y busca ayuda.
       </Text>
       <Text style={[e.nota, { color: color.texto }]}>Solo para mayores de 18 años.</Text>
+      <EnlacePrivacidad />
     </View>
+  );
+}
+
+/** "Política de privacidad": en la web abre /privacidad; en Android, la misma página en el navegador. */
+export function EnlacePrivacidad() {
+  const url = Platform.OS === 'web' ? '/privacidad' : 'https://veredicto.web.app/privacidad';
+  return (
+    <Pressable accessibilityRole="link" onPress={() => Linking.openURL(url)} hitSlop={8} style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}>
+      <Text style={[e.nota, { textDecorationLine: 'underline' }]}>Política de privacidad</Text>
+    </Pressable>
   );
 }
 

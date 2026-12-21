@@ -141,6 +141,11 @@ function Principal() {
   // En la web se espera a saber quién entró antes de pedir los picks.
   const { carga, sinConexion, buscando, primeraVez, actualizar } = usePicks(hoy, sesion.premium.activo, sesion.usuario !== undefined);
   const marca = nubeDisponible && sesion.premium.activo && sesion.usuario ? correoTapado(sesion.usuario.correo) : undefined;
+
+  // El enlace del correo se abrió en un navegador que no lo pidió: se pide el correo en Cuenta.
+  useEffect(() => {
+    if (sesion.enlace === 'pide-correo') setPestana('cuenta');
+  }, [sesion.enlace]);
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [pickAbierto, setPickAbierto] = useState<Pick | null>(null);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);

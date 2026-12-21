@@ -53,12 +53,22 @@
     },
     {
       "site": "veredicto-ac70c",
-      "public": "app/dist",
-      "redirects": [
+      "public": "herramientas/web-vieja",
+      "headers": [
         {
           "source": "**",
-          "destination": "https://veredicto.web.app",
-          "type": 301
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
         }
       ]
     }

@@ -10,8 +10,14 @@ export function escucharSesion(_alCambiar: (u: Usuario | null) => void): () => v
 }
 export async function entrarConGoogle(): Promise<void> {}
 export async function enviarEnlace(_correo: string): Promise<void> {}
-export async function completarEnlace(_correo?: string): Promise<EnlaceCorreo> {
+export async function completarEnlace(_correo?: string, _enlace?: string): Promise<EnlaceCorreo> {
   return null;
+}
+export function esIphone(): boolean {
+  return false;
+}
+export function instalada(): boolean {
+  return false;
 }
 export async function cerrarSesion(): Promise<void> {}
 export async function eliminarCuenta(): Promise<void> {}

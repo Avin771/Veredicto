@@ -9,7 +9,8 @@ interface Sesion {
   premium: EstadoPremium;
   /** El enlace del correo se abrió en otro navegador: hay que pedir el correo. */
   enlace: EnlaceCorreo;
-  terminarEnlace: (correo: string) => Promise<void>;
+  /** Termina de entrar con el enlace: el de la página, o uno pegado. */
+  terminarEnlace: (correo: string, enlace?: string) => Promise<void>;
   error: string | null;
   setError: (t: string | null) => void;
 }
@@ -57,9 +58,9 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
     return () => clearInterval(reloj);
   }, [usuario]);
 
-  const terminarEnlace = useCallback(async (correo: string) => {
+  const terminarEnlace = useCallback(async (correo: string, enlacePegado?: string) => {
     try {
-      setEnlace(await completarEnlace(correo));
+      setEnlace(await completarEnlace(correo, enlacePegado));
       setError(null);
     } catch (e) {
       setError(mensajeDeError(e));

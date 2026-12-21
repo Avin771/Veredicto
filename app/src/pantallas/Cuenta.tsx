@@ -3,7 +3,7 @@ import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Boton } from '../componentes';
 import { momentoLegible } from '../logica/fechas';
 import { mensajeDeError, useSesion } from '../nube/contexto';
-import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace } from '../nube/sesion';
+import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esIphone, instalada } from '../nube/sesion';
 import { color, e, fuente } from '../tema';
 
 const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
@@ -15,6 +15,11 @@ export function Cuenta() {
   const [enviado, setEnviado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
+  const [pegado, setPegado] = useState('');
+  const [copiado, setCopiado] = useState(false);
+  // En iPhone, el ícono del inicio y Safari guardan la sesión por separado.
+  const enIphone = enlaceCorreoDisponible && esIphone();
+  const iphoneSafari = enlaceCorreoDisponible && esIphone() && !instalada();
 
   const hacer = async (accion: () => Promise<void>) => {
     setOcupado(true);
@@ -64,6 +69,20 @@ export function Cuenta() {
             <Text style={e.parrafo}>Abriste el enlace en otro navegador. Escribe el mismo correo para terminar de entrar.</Text>
             {campo}
             <Boton texto={ocupado ? 'Entrando…' : 'Entrar'} alPresionar={() => hacer(() => terminarEnlace(correo))} />
+            {iphoneSafari && (
+              <View style={{ gap: 8, paddingTop: 6 }}>
+                <Text style={e.seccion}>¿Usas Veredicto desde el ícono del inicio?</Text>
+                <Text style={e.parrafo}>No entres aquí: copia el enlace, abre Veredicto desde el ícono y pégalo en Cuenta. Así la sesión queda guardada en el ícono.</Text>
+                <Boton
+                  contorno
+                  texto={copiado ? 'Enlace copiado ✓' : 'Copiar enlace'}
+                  alPresionar={() => hacer(async () => {
+                    await navigator.clipboard.writeText(location.href);
+                    setCopiado(true);
+                  })}
+                />
+              </View>
+            )}
           </View>
         ) : (
           <>
@@ -74,7 +93,23 @@ export function Cuenta() {
                 <Text style={e.parrafo}>Te mandamos un enlace a tu correo. Ábrelo en este mismo aparato y entras sin contraseña.</Text>
                 {enviado ? (
                   <Text style={[e.parrafo, { color: color.lima }]}>Listo: revisa {enviado} (y la carpeta de spam).</Text>
-                ) : (
+                ) : null}
+                {enIphone ? (
+                  <>
+                    <Text style={e.parrafo}>¿Ya te llegó? En el iPhone, el enlace puede abrirse en otro navegador (el de Gmail, por ejemplo) y la sesión queda allá. Para entrar aquí: en el correo, mantén presionado el enlace, toca Copiar y pégalo abajo.</Text>
+                    <TextInput
+                      value={pegado}
+                      onChangeText={setPegado}
+                      placeholder="Pega aquí el enlace"
+                      placeholderTextColor={color.secundario}
+                      autoCapitalize="none"
+                      accessibilityLabel="Enlace del correo"
+                      style={{ minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: color.borde, paddingHorizontal: 14, color: color.texto, fontFamily: fuente.texto, fontSize: 16 }}
+                    />
+                    <Boton texto={ocupado ? 'Entrando…' : 'Entrar con el enlace'} alPresionar={() => hacer(() => terminarEnlace('', pegado))} />
+                  </>
+                ) : null}
+                {enviado ? null : (
                   <>
                     {campo}
                     <Boton

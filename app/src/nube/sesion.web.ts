@@ -79,16 +79,34 @@ export async function enviarEnlace(correo: string): Promise<void> {
   localStorage.setItem(CLAVE_CORREO_ENLACE, limpio);
 }
 
-/** Si la página se abrió desde el enlace del correo, termina de entrar. */
-export async function completarEnlace(correo?: string): Promise<EnlaceCorreo> {
+/**
+ * Termina de entrar con el enlace del correo: el de esta página o uno pegado.
+ * En iPhone el enlace se abre en Safari, que guarda la sesión aparte del ícono del inicio;
+ * por eso desde el ícono se puede pegar el enlace copiado del correo.
+ */
+export async function completarEnlace(correo?: string, enlace?: string): Promise<EnlaceCorreo> {
   const { auth } = iniciar();
-  if (!isSignInWithEmailLink(auth, location.href)) return null;
+  const url = (enlace ?? location.href).trim();
+  if (!isSignInWithEmailLink(auth, url)) {
+    if (enlace) throw Object.assign(new Error('enlace'), { code: 'auth/invalid-action-code' });
+    return null;
+  }
   const guardado = correo?.trim().toLowerCase() || localStorage.getItem(CLAVE_CORREO_ENLACE);
   if (!guardado) return 'pide-correo';
-  await signInWithEmailLink(auth, guardado, location.href);
+  await signInWithEmailLink(auth, guardado, url);
   localStorage.removeItem(CLAVE_CORREO_ENLACE);
-  history.replaceState(null, '', '/');
+  if (!enlace) history.replaceState(null, '', '/');
   return 'listo';
+}
+
+/** ¿Es un iPhone o iPad? */
+export function esIphone(): boolean {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+/** ¿Está abierta desde el ícono del inicio (instalada)? */
+export function instalada(): boolean {
+  return (navigator as { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches === true;
 }
 
 export async function cerrarSesion(): Promise<void> {

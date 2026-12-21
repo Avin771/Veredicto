@@ -1,9 +1,109 @@
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AccessibilityInfo, Animated, Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { color, e, fuente } from './tema';
 import type { Estado, Pick } from './logica/picks';
 import { cuotaBajoMinima } from './logica/picks';
 import { horaDe } from './logica/fechas';
+import { comoSeDecidio, marcadorDe, siglasDe } from './logica/decision';
+import { equipos } from './logica/picks';
+
+/** Un pick ya decidido (acertado o fallado): la tarjeta y el detalle muestran el resumen. */
+export const estaCerrado = (p: Pick) => p.estado === 'acertado' || p.estado === 'fallado';
+
+/** ¿El teléfono tiene "reducir movimiento"? */
+export function useMenosMovimiento(): boolean {
+  const [menos, setMenos] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceMotionEnabled?.().then(setMenos).catch(() => {});
+    const s = AccessibilityInfo.addEventListener?.('reduceMotionChanged', setMenos);
+    return () => s?.remove?.();
+  }, []);
+  return menos;
+}
+
+/** Sello ACERTADO / FALLADO, girado, con un golpe corto al aparecer (sin animación si se pidió menos movimiento). */
+export function Sello({ estado, grande = false, tinta }: { estado: Estado; grande?: boolean; tinta?: string }) {
+  const menos = useMenosMovimiento();
+  const golpe = useRef(new Animated.Value(menos ? 1 : 0)).current;
+  useEffect(() => {
+    if (menos) {
+      golpe.setValue(1);
+      return;
+    }
+    golpe.setValue(0);
+    Animated.timing(golpe, { toValue: 1, duration: 420, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [estado, menos, golpe]);
+  if (estado !== 'acertado' && estado !== 'fallado') return null;
+  const c = tinta ?? (estado === 'acertado' ? color.lima : color.fallo);
+  const texto = estado === 'acertado' ? 'ACERTADO' : 'FALLADO';
+  return (
+    <Animated.View
+      accessible
+      accessibilityLabel={texto}
+      style={{
+        alignSelf: 'center',
+        borderWidth: grande ? 4 : 2.5,
+        borderColor: c,
+        borderRadius: grande ? 12 : 8,
+        paddingHorizontal: grande ? 22 : 10,
+        paddingVertical: grande ? 8 : 3,
+        opacity: golpe,
+        transform: [{ rotate: '-14deg' }, { scale: golpe.interpolate({ inputRange: [0, 1], outputRange: [1.6, 1] }) }],
+      }}
+    >
+      <Text style={{ fontFamily: fuente.titulo, fontSize: grande ? 34 : 15, letterSpacing: grande ? 3 : 1.5, color: c }}>{texto}</Text>
+    </Animated.View>
+  );
+}
+
+/** Círculo con las iniciales de un equipo (nunca escudos ni logos). */
+export function Iniciales({ texto, lado, tamano = 34 }: { texto: string; lado: 'local' | 'visita'; tamano?: number }) {
+  return (
+    <View
+      style={{ width: tamano, height: tamano, borderRadius: tamano / 2, backgroundColor: lado === 'local' ? color.texto : '#7AB8FF', alignItems: 'center', justifyContent: 'center' }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Text style={{ fontFamily: fuente.negrita, fontSize: tamano * 0.34, color: color.fondo }}>{texto}</Text>
+    </View>
+  );
+}
+
+/** Marcador final: "NAC 1 - 1 MOR" con los círculos de iniciales. Sin goles, el texto del resultado. */
+export function MarcadorFinal({ pick, grande = false, tinta = color.texto }: { pick: Pick; grande?: boolean; tinta?: string }) {
+  const m = marcadorDe(pick);
+  if (!m) return pick.resultado ? <Text style={[e.parrafo, { color: tinta }]}>{pick.resultado}</Text> : null;
+  const s = siglasDe(pick);
+  const [l, v] = equipos(pick.partido);
+  return (
+    <View
+      accessible
+      accessibilityLabel={`Final: ${l} ${m.local}, ${v} ${m.visita}`}
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: grande ? 14 : 10 }}
+    >
+      <Iniciales texto={s.local} lado="local" tamano={grande ? 44 : 34} />
+      <Text style={{ fontFamily: fuente.titulo, fontSize: grande ? 40 : 30, color: tinta }}>
+        {m.local} - {m.visita}
+      </Text>
+      <Iniciales texto={s.visita} lado="visita" tamano={grande ? 44 : 34} />
+    </View>
+  );
+}
+
+/** Lo que muestra una tarjeta cuando el pick ya se decidió: sello, marcador y cómo se decidió. */
+export function ResumenCerrado({ pick, tinta }: { pick: Pick; tinta?: string }) {
+  const frase = comoSeDecidio(pick);
+  return (
+    <View style={{ gap: 10, paddingVertical: 4 }}>
+      <Sello estado={pick.estado} tinta={tinta} />
+      <MarcadorFinal pick={pick} tinta={tinta} />
+      {frase ? (
+        <Text style={[e.parrafo, { textAlign: 'center', color: tinta ?? (pick.estado === 'acertado' ? color.lima : color.fallo) }]}>{frase}</Text>
+      ) : null}
+    </View>
+  );
+}
 
 /** Visto bueno oscuro sobre cuadrado lima. */
 export function Logo({ tamano = 96 }: { tamano?: number }) {
@@ -75,17 +175,23 @@ export function TarjetaPick({ pick, alVerPorQue }: { pick: Pick; alVerPorQue: ()
         <Text style={[e.etiqueta, { flex: 1 }]}>
           {DEPORTE[pick.deporte]} · {pick.competicion} · {horaDe(pick.inicio)} · GRATIS
         </Text>
-        {pick.estado !== 'pendiente' && <EtiquetaEstado estado={pick.estado} />}
+        {pick.estado === 'anulado' && <EtiquetaEstado estado={pick.estado} />}
       </View>
       <Text style={e.partido}>{pick.partido}</Text>
       <Text style={e.pick}>{pick.pick}</Text>
-      <View style={e.fila}>
-        <Cifra valor={`${pick.probabilidad}%`} texto="Probabilidad" destacada />
-        <Cifra valor={pick.cuotaVista.toFixed(2)} texto="Cuota vista" />
-        <Cifra valor={pick.cuotaMinima.toFixed(2)} texto="Cuota mínima" />
-      </View>
-      <AvisoCuota pick={pick} />
-      <Boton texto="Ver por qué" alPresionar={alVerPorQue} />
+      {estaCerrado(pick) ? (
+        <ResumenCerrado pick={pick} />
+      ) : (
+        <>
+          <View style={e.fila}>
+            <Cifra valor={`${pick.probabilidad}%`} texto="Probabilidad" destacada />
+            <Cifra valor={pick.cuotaVista.toFixed(2)} texto="Cuota vista" />
+            <Cifra valor={pick.cuotaMinima.toFixed(2)} texto="Cuota mínima" />
+          </View>
+          <AvisoCuota pick={pick} />
+        </>
+      )}
+      <Boton texto={estaCerrado(pick) ? 'Ver resumen' : 'Ver por qué'} alPresionar={alVerPorQue} contorno={estaCerrado(pick)} />
     </View>
   );
 }

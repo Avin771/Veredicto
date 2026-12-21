@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick } from '../componentes';
+import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado } from '../componentes';
 import { horaDe } from '../logica/fechas';
 import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -72,17 +72,23 @@ function TarjetaPremium({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQ
       {marca ? <MarcaDeAgua texto={marca} /> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={[e.etiqueta, { flex: 1 }]}>{p.competicion} · {horaDe(p.inicio)}</Text>
-        {p.estado !== 'pendiente' && <EtiquetaEstado estado={p.estado} />}
+        {p.estado === 'anulado' && <EtiquetaEstado estado={p.estado} />}
       </View>
       <Text style={{ fontFamily: fuente.negrita, fontSize: 19, lineHeight: 27, color: color.texto }}>{p.pick}</Text>
       <Text style={[e.nota, { fontSize: 13 }]}>{p.partido}</Text>
-      <View style={e.fila}>
-        <Cifra valor={`${p.probabilidad}%`} texto="Probabilidad" destacada />
-        <Cifra valor={p.cuotaVista.toFixed(2)} texto="Cuota vista" />
-        <Cifra valor={p.cuotaMinima.toFixed(2)} texto="Cuota mínima" />
-      </View>
-      <AvisoCuota pick={p} />
-      <Boton texto="Ver por qué" alPresionar={alVerPorQue} />
+      {estaCerrado(p) ? (
+        <ResumenCerrado pick={p} />
+      ) : (
+        <>
+          <View style={e.fila}>
+            <Cifra valor={`${p.probabilidad}%`} texto="Probabilidad" destacada />
+            <Cifra valor={p.cuotaVista.toFixed(2)} texto="Cuota vista" />
+            <Cifra valor={p.cuotaMinima.toFixed(2)} texto="Cuota mínima" />
+          </View>
+          <AvisoCuota pick={p} />
+        </>
+      )}
+      <Boton texto={estaCerrado(p) ? 'Ver resumen' : 'Ver por qué'} alPresionar={alVerPorQue} contorno={estaCerrado(p)} />
     </View>
   );
 }
@@ -112,22 +118,28 @@ function TarjetaDestacada({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPo
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={[e.etiqueta, { flex: 1, color: oscuro }]}>{p.competicion} · {horaDe(p.inicio)}</Text>
-        {p.estado !== 'pendiente' && <EtiquetaEstado estado={p.estado} tinta={oscuro} />}
+        {p.estado === 'anulado' && <EtiquetaEstado estado={p.estado} tinta={oscuro} />}
       </View>
       <Text style={{ fontFamily: fuente.negrita, fontSize: 22, lineHeight: 30, color: oscuro }}>{p.pick}</Text>
       <Text style={[e.nota, { fontSize: 13, color: oscuro }]}>{p.partido}</Text>
-      <View style={e.fila}>
-        {cifra(`${p.probabilidad}%`, 'Probabilidad')}
-        {cifra(p.cuotaVista.toFixed(2), 'Cuota vista')}
-        {cifra(p.cuotaMinima.toFixed(2), 'Cuota mínima')}
-      </View>
-      <AvisoCuota pick={p} tinta={oscuro} />
+      {estaCerrado(p) ? (
+        <ResumenCerrado pick={p} tinta={oscuro} />
+      ) : (
+        <>
+          <View style={e.fila}>
+            {cifra(`${p.probabilidad}%`, 'Probabilidad')}
+            {cifra(p.cuotaVista.toFixed(2), 'Cuota vista')}
+            {cifra(p.cuotaMinima.toFixed(2), 'Cuota mínima')}
+          </View>
+          <AvisoCuota pick={p} tinta={oscuro} />
+        </>
+      )}
       <Pressable
         accessibilityRole="button"
         onPress={alVerPorQue}
         style={({ pressed }) => [e.boton, { minHeight: 44, backgroundColor: color.fondo }, pressed && e.presionado]}
       >
-        <Text style={[e.botonTexto, { color: color.lima }]}>Ver por qué</Text>
+        <Text style={[e.botonTexto, { color: color.lima }]}>{estaCerrado(p) ? 'Ver resumen' : 'Ver por qué'}</Text>
       </Pressable>
     </View>
   );

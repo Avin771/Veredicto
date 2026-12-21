@@ -26,14 +26,15 @@ export function useSesion() {
 
 /** Mensajes de Firebase en palabras simples. */
 export function mensajeDeError(e: unknown): string {
-  const codigo = (e as { code?: string })?.code ?? '';
+  const codigo = String((e as { code?: string | number })?.code ?? '');
   if (codigo.includes('invalid-email')) return 'Ese correo no es válido.';
   if (codigo.includes('invalid-action-code') || codigo.includes('expired-action-code')) return 'El enlace ya venció o ya se usó. Pide uno nuevo.';
   if (codigo.includes('network')) return 'Sin conexión. Inténtalo de nuevo.';
   if (codigo.includes('requires-recent-login')) return 'Por seguridad, cierra sesión, vuelve a entrar y borra la cuenta enseguida.';
   if (codigo.includes('too-many-requests') || codigo.includes('quota')) return 'Demasiados intentos. Espera unos minutos.';
   if (codigo.includes('unauthorized-domain') || codigo.includes('operation-not-allowed')) return 'Este modo de entrar todavía no está activado.';
-  return 'No se pudo completar. Inténtalo de nuevo.';
+  // El código va al final para poder saber qué pasó si alguien manda una captura.
+  return `No se pudo completar. Inténtalo de nuevo.${codigo ? ` (código: ${codigo})` : ''}`;
 }
 
 export function ProveedorSesion({ children }: { children: ReactNode }) {

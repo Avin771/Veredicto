@@ -32,6 +32,9 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props
       <Text style={e.h1} accessibilityRole="header">Picks de hoy</Text>
       <Text style={e.sub}>{nombreDia(hoy)} · {soloHockey ? 'hockey de hoy' : 'publicados a las 00:00'}</Text>
 
+      {/* Lo único que se puede desbloquear en la pantalla: va primero. */}
+      {extra && <PickExtra archivo={archivo} hoy={hoy} alVerPick={alVerPick} />}
+
       {ninguno ? (
         <SinPick
           texto="Hoy no hay picks"
@@ -49,8 +52,6 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props
           {futbol.length === 0 && <SinPick texto="Hoy no hay pick de fútbol" />}
         </>
       )}
-
-      {extra && <PickExtra archivo={archivo} hoy={hoy} alVerPick={alVerPick} />}
 
       {bloqueados > 0 && (
         <Pressable

@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
-import { Cifra, EtiquetaEstado, SinPick } from '../componentes';
+import { EtiquetaEstado, SinPick } from '../componentes';
+import { Rendimiento } from './Rendimiento';
 import { nombreDia } from '../logica/fechas';
 import { diaConOcultos, historialPorDia, picksDelHistorial, resumen, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -18,7 +19,6 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
   const r = resumen(lista, hoy);
   const dias = historialPorDia(lista, hoy);
   const desde = archivo.historialDesde ? nombreDia(archivo.historialDesde).split(' ').slice(1).join(' ') : null;
-  const cerrados = r.acertados + r.fallados;
 
   return (
     <>
@@ -27,20 +27,15 @@ export function Historial({ archivo, hoy, alVerPick }: { archivo: ArchivoPicks; 
         {desde ? `Registro de picks desde el ${desde}, aciertos y fallos.` : 'Todos los picks quedan registrados, aciertos y fallos.'}
       </Text>
 
-      <View style={e.tarjeta}>
-        <View style={e.fila}>
-          <Cifra valor={String(r.acertados)} texto="Acertados" />
-          <Cifra valor={String(r.fallados)} texto="Fallados" />
-          <Cifra valor={String(r.pendientes)} texto="Pendientes" destacada />
-        </View>
-        {r.porcentaje !== null && (
-          <Text style={e.nota}>
-            Acierto: {r.porcentaje}% ({r.acertados} de {cerrados} {cerrados === 1 ? 'terminado' : 'terminados'}).
-            {r.anulados > 0 ? ` ${r.anulados} ${r.anulados === 1 ? 'anulado no cuenta' : 'anulados no cuentan'}.` : ''}
-          </Text>
-        )}
-      </View>
+      <Rendimiento lista={lista} hoy={hoy} desde={desde} diasConOcultos={(d) => diaConOcultos(archivo, d)} />
+      {r.pendientes > 0 || r.anulados > 0 ? (
+        <Text style={e.nota}>
+          {r.pendientes > 0 ? `${r.pendientes} ${r.pendientes === 1 ? 'pick pendiente' : 'picks pendientes'}.` : ''}
+          {r.anulados > 0 ? ` ${r.anulados} ${r.anulados === 1 ? 'anulado no cuenta' : 'anulados no cuentan'}.` : ''}
+        </Text>
+      ) : null}
 
+      <Text style={[e.seccion, { marginTop: 6 }]}>Día por día</Text>
       {dias.length === 0 ? (
         <SinPick texto="Todavía no hay picks" detalle="Aquí irán quedando todos, los acertados y los fallados." />
       ) : (

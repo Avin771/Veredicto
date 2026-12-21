@@ -25,8 +25,34 @@ export interface Pick {
   aTenerEnCuenta: string[];
   estado: Estado;
   resultado?: string;
+  /** Goles (o puntos) de cada equipo al terminar, en el orden del partido: local y visitante. */
+  marcador?: Marcador;
   /** Etapa de prueba: sigue en el archivo, pero la app no lo muestra ni lo cuenta en el Historial. */
   ocultoEnHistorial?: boolean;
+}
+
+export interface Marcador {
+  local: number;
+  visita: number;
+}
+
+function leerMarcador(v: unknown): Marcador | undefined {
+  if (typeof v !== 'object' || v === null) return undefined;
+  const o = v as Record<string, unknown>;
+  const bien = (n: unknown) => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 1000;
+  return bien(o.local) && bien(o.visita) ? { local: o.local as number, visita: o.visita as number } : undefined;
+}
+
+/** "Rayo Vallecano vs Málaga" → ["Rayo Vallecano", "Málaga"]. */
+export function equipos(partido: string): [string, string] {
+  const [a, ...resto] = partido.split(/\s+vs\.?\s+/i);
+  return [a.trim(), resto.join(' vs ').trim()];
+}
+
+/** El texto corto del resultado: "Terminó 3-1", y en mercados de goles, "Terminó 3-1 · 4 goles". */
+export function textoDelMarcador(pick: string, m: Marcador): string {
+  const base = `Terminó ${m.local}-${m.visita}`;
+  return /goles/i.test(pick) ? `${base} · ${m.local + m.visita} goles` : base;
 }
 
 /** Datos de un día que llegan de Firebase además de los picks. */
@@ -94,6 +120,7 @@ function leerPick(p: unknown): Pick | null {
     aTenerEnCuenta: esListaTextos(o.aTenerEnCuenta) ? o.aTenerEnCuenta : [],
     estado: o.estado,
     resultado: esTexto(o.resultado) ? o.resultado : undefined,
+    marcador: leerMarcador(o.marcador),
     ocultoEnHistorial: o.ocultoEnHistorial === true ? true : undefined,
   };
 }

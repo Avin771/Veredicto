@@ -21,11 +21,14 @@ export async function traer() {
   const cambios = [];
   for (const p of archivo.picks) {
     const m = marcas.get(p.id);
-    if (!m || (m.estado === p.estado && (m.resultado ?? '') === (p.resultado ?? ''))) continue;
+    const igual = m && m.estado === p.estado && (m.resultado ?? '') === (p.resultado ?? '') && JSON.stringify(m.marcador ?? null) === JSON.stringify(p.marcador ?? null);
+    if (!m || igual) continue;
     cambios.push(`${p.id}: ${p.estado} → ${m.estado}${m.resultado ? ` (${m.resultado})` : ''}`);
     p.estado = m.estado;
     if (m.resultado) p.resultado = m.resultado;
     else delete p.resultado;
+    if (m.marcador) p.marcador = { local: m.marcador.local, visita: m.marcador.visita };
+    else delete p.marcador;
   }
   if (cambios.length) guardarPicks(archivo);
   return cambios;

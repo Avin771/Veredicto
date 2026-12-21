@@ -67,9 +67,10 @@ test('marcar un gratis cambia solo ese pick', async () => {
   const [dia, { publico, premium }] = [...dias].at(-1)!;
   const pendiente = { ...publico.gratis[0], estado: 'pendiente' as const, resultado: undefined };
   const antes = { gratis: [pendiente, ...publico.gratis.slice(1)], resultados: publico.resultados, premium: premium.premium };
-  const despues = marcar(antes, pendiente.id, { estado: 'acertado', resultado: ' Terminó 2-1 ' }, 5);
+  const despues = marcar(antes, pendiente.id, { estado: 'acertado', marcador: { local: 2, visita: 1 } }, 5);
   assert.equal(despues.gratis[0].estado, 'acertado');
-  assert.equal(despues.gratis[0].resultado, 'Terminó 2-1');
+  assert.equal(despues.gratis[0].resultado, pendiente.pick.includes('goles') ? 'Terminó 2-1 · 3 goles' : 'Terminó 2-1');
+  assert.deepEqual(despues.gratis[0].marcador, { local: 2, visita: 1 });
   assert.equal((despues.gratis[0] as unknown as { marcadoEn: number }).marcadoEn, 5);
   assert.deepEqual(despues.resultados, antes.resultados);
   assert.deepEqual(despues.premium, antes.premium);
@@ -80,15 +81,24 @@ test('un Premium marcado pasa al Historial público, y sale si vuelve a pendient
   const { marcar } = await import('../src/logica/nube.ts');
   const p = { ...todos.find((d) => d.premium.premium.length > 0)!.premium.premium[0], estado: 'pendiente' as const };
   const base = { gratis: [], resultados: [], premium: [p] };
-  const fallado = marcar(base, p.id, { estado: 'fallado', resultado: 'Terminó 1-1' });
+  const fallado = marcar(base, p.id, { estado: 'fallado', marcador: { local: 1, visita: 1 } });
   assert.equal(fallado.resultados.length, 1);
   assert.equal(fallado.resultados[0].estado, 'fallado');
   assert.equal(fallado.premium[0].estado, 'fallado');
+  // Sin goles, se queda el resultado que ya tenía.
   const otraVez = marcar(fallado, p.id, { estado: 'acertado' });
   assert.equal(otraVez.resultados.length, 1);
-  assert.equal(otraVez.resultados[0].resultado, undefined);
-  const deshecho = marcar(otraVez, p.id, { estado: 'pendiente', resultado: 'algo' });
+  assert.equal(otraVez.resultados[0].resultado, fallado.resultados[0].resultado);
+  const deshecho = marcar(otraVez, p.id, { estado: 'pendiente', marcador: { local: 3, visita: 0 } });
   assert.equal(deshecho.resultados.length, 0);
   assert.equal(deshecho.premium[0].resultado, undefined);
+  assert.equal(deshecho.premium[0].marcador, undefined);
   assert.throws(() => marcar(base, 'no-existe', { estado: 'acertado' }));
+});
+
+test('el texto del marcador y los equipos', async () => {
+  const { textoDelMarcador, equipos } = await import('../src/logica/picks.ts');
+  assert.equal(textoDelMarcador('Más de 2.5 goles', { local: 3, visita: 1 }), 'Terminó 3-1 · 4 goles');
+  assert.equal(textoDelMarcador('Rayo gana', { local: 3, visita: 2 }), 'Terminó 3-2');
+  assert.deepEqual(equipos('Rayo Vallecano vs Málaga'), ['Rayo Vallecano', 'Málaga']);
 });

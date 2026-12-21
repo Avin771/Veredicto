@@ -5,7 +5,7 @@
 //                           los gratis y los Premium que ya terminaron (para el Historial).
 //   picks_premium/{dia}   → solo para correos Premium vigentes: los Premium del día.
 
-import { leerArchivo, type ArchivoPicks, type Estado, type ExtrasDelDia, type Pick } from './picks.ts';
+import { leerArchivo, textoDelMarcador, type ArchivoPicks, type Estado, type ExtrasDelDia, type Marcador, type Pick } from './picks.ts';
 
 /** Primer día del Historial. Los días anteriores no se suben. */
 export const HISTORIAL_DESDE = '2026-12-10';
@@ -97,10 +97,10 @@ export function juntar(publicos: Record<string, Partial<DocPublico>>, premiumDeH
 
 // ---- Marcar resultados desde la web (solo administradores) ----
 
-/** Lo que el administrador marca en un pick. "resultado" es el marcador, por ejemplo "Terminó 2-1 · 3 goles". */
+/** Lo que el administrador marca en un pick: el estado y, si los pone, los goles de cada equipo. */
 export interface Marca {
   estado: Estado;
-  resultado?: string;
+  marcador?: Marcador;
 }
 
 /** Los picks de un día tal como se guardan: gratis y Premium terminados (públicos) y todos los Premium. */
@@ -110,11 +110,16 @@ export interface PicksDelDia {
   premium: Pick[];
 }
 
+/** Con goles, el resultado se escribe solo ("Terminó 2-1 · 3 goles"). Sin goles, queda el texto que ya tenía. */
 function conMarca(p: Pick, m: Marca, cuando: number): Pick {
   const o = { ...p, estado: m.estado, marcadoEn: cuando } as Pick & { marcadoEn: number };
-  const texto = m.resultado?.trim();
-  if (m.estado === 'pendiente' || !texto) delete o.resultado;
-  else o.resultado = texto;
+  if (m.estado === 'pendiente') {
+    delete o.resultado;
+    delete o.marcador;
+  } else if (m.marcador) {
+    o.marcador = m.marcador;
+    o.resultado = textoDelMarcador(p.pick, m.marcador);
+  }
   return limpio(o);
 }
 

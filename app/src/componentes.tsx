@@ -25,14 +25,15 @@ export function Cifra({ valor, texto, destacada = false }: { valor: string; text
   );
 }
 
-export function Boton({ texto, alPresionar, estilo }: { texto: string; alPresionar: () => void; estilo?: ViewStyle }) {
+/** Botón lleno en lima. Con "contorno": fondo oscuro, borde y letras lima (para acciones secundarias). */
+export function Boton({ texto, alPresionar, estilo, contorno = false }: { texto: string; alPresionar: () => void; estilo?: ViewStyle; contorno?: boolean }) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={alPresionar}
-      style={({ pressed }) => [e.boton, estilo, pressed && e.presionado]}
+      style={({ pressed }) => [e.boton, contorno && { backgroundColor: 'transparent', borderWidth: 2, borderColor: color.lima }, estilo, pressed && e.presionado]}
     >
-      <Text style={e.botonTexto}>{texto}</Text>
+      <Text style={[e.botonTexto, contorno && { color: color.lima }]}>{texto}</Text>
     </Pressable>
   );
 }

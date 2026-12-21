@@ -113,13 +113,13 @@ export function Cuenta() {
         {!usuario.verificado && <Text style={e.nota}>Tu correo no está verificado: Premium necesita un correo verificado.</Text>}
       </View>
       {avisoError}
-      <Boton texto="Cerrar sesión" alPresionar={() => hacer(cerrarSesion)} estilo={{ backgroundColor: color.tarjeta, borderWidth: 1, borderColor: color.borde }} />
+      <Boton texto="Cerrar sesión" alPresionar={() => hacer(cerrarSesion)} contorno />
       {confirmarBorrar ? (
         <View style={[e.tarjeta, { borderColor: color.fallo }]}>
           <Text style={e.seccion}>¿Eliminar tu cuenta?</Text>
           <Text style={e.parrafo}>Se borra tu cuenta de Veredicto. No se puede deshacer.</Text>
           <Boton texto={ocupado ? 'Eliminando…' : 'Sí, eliminar mi cuenta'} alPresionar={() => hacer(eliminarCuenta)} estilo={{ backgroundColor: color.fallo }} />
-          <Boton texto="No, volver" alPresionar={() => setConfirmarBorrar(false)} estilo={{ backgroundColor: color.tarjeta, borderWidth: 1, borderColor: color.borde }} />
+          <Boton texto="No, volver" alPresionar={() => setConfirmarBorrar(false)} contorno />
         </View>
       ) : (
         <Pressable accessibilityRole="button" onPress={() => setConfirmarBorrar(true)} style={{ minHeight: 44, justifyContent: 'center' }}>

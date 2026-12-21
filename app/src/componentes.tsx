@@ -7,6 +7,7 @@ import { cuotaBajoMinima } from './logica/picks';
 import { horaDe } from './logica/fechas';
 import { comoSeDecidio, marcadorDe, siglasDe } from './logica/decision';
 import { equipos } from './logica/picks';
+import { buscarEnVivo, comoVa, faltaParaMedianoche, inicioMs, tocaSeguir, type EnVivo } from './logica/envivo';
 
 /** Un pick ya decidido (acertado o fallado): la tarjeta y el detalle muestran el resumen. */
 export const estaCerrado = (p: Pick) => p.estado === 'acertado' || p.estado === 'fallado';
@@ -183,6 +184,7 @@ export function TarjetaPick({ pick, alVerPorQue }: { pick: Pick; alVerPorQue: ()
         <ResumenCerrado pick={pick} />
       ) : (
         <>
+          <MarcadorEnVivo pick={pick} />
           <View style={e.fila}>
             <Cifra valor={`${pick.probabilidad}%`} texto="Probabilidad" destacada />
             <Cifra valor={pick.cuotaVista.toFixed(2)} texto="Cuota vista" />
@@ -243,6 +245,99 @@ export function Candado({ titulo, detalle, boton, alPresionar }: { titulo: strin
       <Text style={[e.seccion, { textAlign: 'center' }]}>{titulo}</Text>
       <Text style={[e.parrafo, { textAlign: 'center' }]}>{detalle}</Text>
       {boton && alPresionar ? <Boton texto={boton} alPresionar={alPresionar} estilo={{ alignSelf: 'stretch' }} /> : null}
+    </View>
+  );
+}
+
+/** Sigue el marcador en vivo del pick (cada minuto, solo mientras se juega). */
+export function useEnVivo(pick: Pick): EnVivo | null {
+  const [vivo, setVivo] = useState<EnVivo | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    const mirar = async () => {
+      if (!tocaSeguir(pick, Date.now())) {
+        setVivo(null);
+        // Si aún no empieza, se vuelve a mirar más tarde.
+        if (pick.estado === 'pendiente' && Date.now() < inicioMs(pick)) reloj = setTimeout(mirar, 60_000);
+        return;
+      }
+      const r = await buscarEnVivo(pick);
+      if (!vigente) return;
+      setVivo(r);
+      if (r?.fase !== 'final') reloj = setTimeout(mirar, 60_000);
+    };
+    mirar();
+    return () => {
+      vigente = false;
+      if (reloj) clearTimeout(reloj);
+    };
+  }, [pick.id, pick.estado, pick.inicio]);
+  return vivo;
+}
+
+/** Bloque "EN VIVO · 67'" con el marcador y cómo va el pick. No se muestra si no hay datos. */
+export function MarcadorEnVivo({ pick, tinta }: { pick: Pick; tinta?: string }) {
+  const vivo = useEnVivo(pick);
+  if (!vivo || vivo.fase === 'antes') return null;
+  const avance = comoVa(pick, vivo.marcador, vivo.fase);
+  const texto = tinta ?? color.texto;
+  const rojo = tinta ?? color.fallo;
+  const verde = tinta ?? color.lima;
+  const s = siglasDe(pick);
+  const [l, v] = equipos(pick.partido);
+  return (
+    <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: tinta ? 'rgba(15,23,34,0.08)' : '#202C3B' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {vivo.fase === 'jugando' && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: rojo }} />}
+        <Text style={{ fontFamily: fuente.negrita, fontSize: 12, color: vivo.fase === 'jugando' ? rojo : texto }} accessibilityLiveRegion="polite">
+          {vivo.fase === 'jugando' ? `EN VIVO · ${vivo.reloj}` : `${vivo.reloj.toUpperCase()} · falta confirmar el resultado`}
+        </Text>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }} accessible accessibilityLabel={`${l} ${vivo.marcador.local}, ${v} ${vivo.marcador.visita}`}>
+        <Iniciales texto={s.local} lado="local" />
+        <Text style={{ fontFamily: fuente.titulo, fontSize: 28, color: texto }}>
+          {vivo.marcador.local} - {vivo.marcador.visita}
+        </Text>
+        <Iniciales texto={s.visita} lado="visita" />
+      </View>
+      {avance && (
+        <>
+          <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: avance.bien ? verde : texto, textAlign: 'center' }}>{avance.texto}</Text>
+          {avance.barra !== undefined && (
+            <View style={{ height: 6, borderRadius: 99, backgroundColor: tinta ? 'rgba(15,23,34,0.15)' : color.fondo }}>
+              <View style={{ width: `${Math.round(avance.barra * 100)}%`, height: 6, borderRadius: 99, backgroundColor: verde }} />
+            </View>
+          )}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** "Próximos picks en 05 : 23 : 10", hasta las 00:00 de Ecuador. */
+export function CuentaRegresiva() {
+  const [ahora, setAhora] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setAhora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const [h, m, s] = faltaParaMedianoche(ahora);
+  const caja = (n: number, texto: string) => (
+    <View style={{ flex: 1, backgroundColor: '#202C3B', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
+      <Text style={{ fontFamily: fuente.titulo, fontSize: 26, color: color.texto, fontVariant: ['tabular-nums'] }}>{String(n).padStart(2, '0')}</Text>
+      <Text style={[e.nota, { fontSize: 11 }]}>{texto}</Text>
+    </View>
+  );
+  return (
+    <View style={e.tarjeta} accessible accessibilityLabel={`Próximos picks en ${h} horas y ${m} minutos`}>
+      <Text style={e.seccion}>Próximos picks en</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {caja(h, 'horas')}
+        {caja(m, 'min')}
+        {caja(s, 'seg')}
+      </View>
+      <Text style={e.nota}>Se publican cada día a las 00:00.</Text>
     </View>
   );
 }

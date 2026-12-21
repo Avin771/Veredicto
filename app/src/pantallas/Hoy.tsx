@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { SinPick, TarjetaPick } from '../componentes';
+import { CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
 import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, premiumDelDiaCantidad, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -94,6 +94,8 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium }: Props) {
           </Svg>
         </Pressable>
       )}
+
+      <CuentaRegresiva />
     </>
   );
 }

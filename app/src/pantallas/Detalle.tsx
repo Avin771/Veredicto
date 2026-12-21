@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { AvisoCuota, EtiquetaEstado, Iniciales, MarcaDeAgua, MarcadorFinal, Sello, estaCerrado } from '../componentes';
+import { AvisoCuota, EtiquetaEstado, Iniciales, MarcaDeAgua, MarcadorEnVivo, MarcadorFinal, Sello, estaCerrado } from '../componentes';
 import { comoSeDecidio, cumpleLinea, reglaDe, siglasDe } from '../logica/decision';
 import { horaDe } from '../logica/fechas';
 import { equipos, type Pick } from '../logica/picks';
@@ -55,6 +55,7 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
               <EtiquetaEstado estado={pick.estado} />
             </View>
           )}
+          <MarcadorEnVivo pick={pick} />
           <Analisis pick={pick} marca={marca} local={local} visita={visita} />
         </>
       )}

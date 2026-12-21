@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado } from '../componentes';
+import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo } from '../componentes';
 import { horaDe } from '../logica/fechas';
 import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -80,6 +80,7 @@ function TarjetaPremium({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQ
         <ResumenCerrado pick={p} />
       ) : (
         <>
+          <MarcadorEnVivo pick={p} />
           <View style={e.fila}>
             <Cifra valor={`${p.probabilidad}%`} texto="Probabilidad" destacada />
             <Cifra valor={p.cuotaVista.toFixed(2)} texto="Cuota vista" />
@@ -126,6 +127,7 @@ function TarjetaDestacada({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPo
         <ResumenCerrado pick={p} tinta={oscuro} />
       ) : (
         <>
+          <MarcadorEnVivo pick={p} tinta={oscuro} />
           <View style={e.fila}>
             {cifra(`${p.probabilidad}%`, 'Probabilidad')}
             {cifra(p.cuotaVista.toFixed(2), 'Cuota vista')}

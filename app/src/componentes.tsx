@@ -169,12 +169,12 @@ export function AvisoCuota({ pick, tinta = color.texto }: { pick: Pick; tinta?: 
 const DEPORTE = { futbol: 'FÚTBOL', basquet: 'BÁSQUET', hockey: 'HOCKEY' } as const;
 
 /** Tarjeta de un pick gratis en la pantalla Hoy. */
-export function TarjetaPick({ pick, alVerPorQue }: { pick: Pick; alVerPorQue: () => void }) {
+export function TarjetaPick({ pick, alVerPorQue, etiqueta = 'GRATIS' }: { pick: Pick; alVerPorQue: () => void; etiqueta?: string }) {
   return (
     <View style={[e.tarjeta, e.tarjetaDestacada]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text style={[e.etiqueta, { flex: 1 }]}>
-          {DEPORTE[pick.deporte]} · {pick.competicion} · {horaDe(pick.inicio)} · GRATIS
+          {DEPORTE[pick.deporte]} · {pick.competicion} · {horaDe(pick.inicio)} · {etiqueta}
         </Text>
         {pick.estado === 'anulado' && <EtiquetaEstado estado={pick.estado} />}
       </View>

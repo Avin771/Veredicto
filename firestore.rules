@@ -34,6 +34,12 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
+    // Pick extra (el 2.º Premium) para quien ve el video en Android: legible desde las 00:00 del día.
+    match /picks_extra/{fecha} {
+      allow read: if resource.data.publicar_desde <= request.time || esAdmin();
+      allow write: if false;
+    }
+
     // Lista de administradores: cada uno puede ver solo el suyo (para que la web sepa si mostrar la pantalla).
     match /admins/{correo} {
       allow get: if request.auth != null && request.auth.token.email.lower() == correo;

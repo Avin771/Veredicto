@@ -4,6 +4,7 @@ import { Boton, CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
 import { nombreDia } from '../logica/fechas';
 import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, premiumDelDiaCantidad, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
+import { PickExtra, hayPickExtra } from './PickExtra';
 
 interface Props {
   archivo: ArchivoPicks;
@@ -17,8 +18,9 @@ interface Props {
 export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props) {
   const { futbol, basquet, hockey } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
-  // Web sin Premium: los picks no llegan, pero sí cuántos hay hoy.
+  // Sin Premium: los picks no llegan, pero sí cuántos hay hoy.
   const bloqueados = archivo.premiumDesbloqueado ? 0 : premiumDelDiaCantidad(archivo, hoy);
+  const extra = hayPickExtra(archivo.premiumDesbloqueado, bloqueados);
   const enLaManana = basquetEnLaManana(archivo, hoy);
   const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && bloqueados === 0 && !enLaManana;
   // Día de solo hockey: el subtítulo lo dice.
@@ -47,6 +49,8 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props
           {futbol.length === 0 && <SinPick texto="Hoy no hay pick de fútbol" />}
         </>
       )}
+
+      {extra && <PickExtra archivo={archivo} hoy={hoy} alVerPick={alVerPick} />}
 
       {bloqueados > 0 && (
         <Pressable

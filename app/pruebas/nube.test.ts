@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { leerArchivo, resumen, picksDelHistorial, diaConOcultos, premiumDelDiaCantidad } from '../src/logica/picks.ts';
-import { HISTORIAL_DESDE, correoTapado, inicioDelDia, juntar, publicoAFirebase, publicoDeFirebase, repartir } from '../src/logica/nube.ts';
+import { HISTORIAL_DESDE, correoTapado, extraAFirebase, inicioDelDia, juntar, pickExtra, publicoAFirebase, publicoDeFirebase, repartir } from '../src/logica/nube.ts';
 
 const archivo = leerArchivo(readFileSync(new URL('../../datos/picks.json', import.meta.url), 'utf8'))!;
 const dias = repartir(archivo);
@@ -103,4 +103,18 @@ test('el texto del marcador y los equipos', async () => {
   assert.equal(textoDelMarcador('Más de 2.5 goles', { local: 3, visita: 1 }), 'Terminó 3-1 · 4 goles');
   assert.equal(textoDelMarcador('Rayo gana', { local: 3, visita: 2 }), 'Terminó 3-2');
   assert.deepEqual(equipos('Rayo Vallecano vs Málaga'), ['Rayo Vallecano', 'Málaga']);
+});
+
+test('pick extra: el 2.º Premium más probable del día, nunca el destacado', () => {
+  for (const [dia, { premium }] of dias) {
+    const extra = pickExtra(premium);
+    if (premium.premium.length < 2) assert.equal(extra, null, dia);
+    else {
+      assert.equal(extra!.id, premium.premium[1].id, dia);
+      assert.ok(premium.premium[0].probabilidad >= extra!.probabilidad, dia);
+    }
+    assert.equal(extraAFirebase(premium).publicar_desde.getTime(), premium.publicarDesde);
+  }
+  const d21 = dias.get('2026-12-21')!;
+  assert.equal(pickExtra(d21.premium)?.id, '2026-12-21-chelsea-aston-goles');
 });

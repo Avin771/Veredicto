@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, Text, TextInput, View } from 'react-native';
-import { Boton, JuegoResponsable } from '../componentes';
+import { Pressable, Text, TextInput, View } from 'react-native';
+import { Boton, EnlacePrivacidad, JuegoResponsable } from '../componentes';
 import { momentoLegible } from '../logica/fechas';
 import { mensajeDeError, useSesion } from '../nube/contexto';
 import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esAdministrador, esIphone, instalada } from '../nube/sesion';
@@ -57,11 +57,7 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
     />
   );
   const avisoError = error ? <Text style={[e.nota, { color: color.fallo, fontSize: 14 }]}>{error}</Text> : null;
-  const privacidad = (
-    <Pressable accessibilityRole="link" onPress={() => Linking.openURL('/privacidad')} style={{ minHeight: 44, justifyContent: 'center' }}>
-      <Text style={[e.nota, { textDecorationLine: 'underline' }]}>Política de privacidad</Text>
-    </Pressable>
-  );
+  const privacidad = <EnlacePrivacidad />;
 
   if (usuario === undefined) {
     return <Text style={e.sub}>Cargando…</Text>;
@@ -97,6 +93,9 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
         ) : (
           <>
             <Boton texto={ocupado ? 'Abriendo…' : 'Entrar con Google'} alPresionar={() => hacer(entrarConGoogle)} />
+            {!enlaceCorreoDisponible && (
+              <Text style={e.nota}>¿Tu Premium está en un correo que no es de Google? Entra en veredicto.web.app con el enlace al correo.</Text>
+            )}
             {enlaceCorreoDisponible && (
               <View style={e.tarjeta}>
                 <Text style={e.seccion}>¿No usas Gmail?</Text>

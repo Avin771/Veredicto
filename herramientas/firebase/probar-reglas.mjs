@@ -72,7 +72,7 @@ function revisar(nombre, estado, esperado) {
   console.log(`${bien ? '✓' : '✖'} ${nombre}: ${estado === 200 ? 'permitido' : estado === 403 ? 'bloqueado' : 'respuesta ' + estado}`);
 }
 
-const PRUEBAS = [`picks_publicos/prueba-${PASADO}`, `picks_publicos/prueba-${FUTURO}`, `picks_premium/prueba-${PASADO}`, `picks_premium/prueba-${FUTURO}`, `premium/otra-persona@veredicto.test`];
+const PRUEBAS = [`picks_publicos/prueba-${PASADO}`, `picks_publicos/prueba-${FUTURO}`, `picks_premium/prueba-${PASADO}`, `picks_premium/prueba-${FUTURO}`, `premium/otra-persona@veredicto.test`, `picks_extra/prueba-${PASADO}`, `picks_extra/prueba-${FUTURO}`];
 try {
   // Datos de prueba
   await Promise.all([
@@ -81,6 +81,8 @@ try {
     doc(PRUEBAS[2]).set({ publicar_desde: new Date(`${PASADO}T00:00:00-05:00`), premium: [] }),
     doc(PRUEBAS[3]).set({ publicar_desde: new Date(`${FUTURO}T00:00:00-05:00`), premium: [] }),
     doc(PRUEBAS[4]).set({ hasta: new Date('2100-01-01'), tipo: 'privado' }),
+    doc(PRUEBAS[5]).set({ publicar_desde: new Date(`${PASADO}T00:00:00-05:00`), pick: null }),
+    doc(PRUEBAS[6]).set({ publicar_desde: new Date(`${FUTURO}T00:00:00-05:00`), pick: null }),
   ]);
   await auth.deleteUser(UID).catch(() => {});
   await auth.createUser({ uid: UID, email: CORREO, emailVerified: true });
@@ -92,6 +94,9 @@ try {
   revisar('gratis de un día futuro (antes de las 00:00)', await leer(PRUEBAS[1]), 'bloqueado');
   revisar('Premium de hoy', await leer(PRUEBAS[2]), 'bloqueado');
   revisar('lista completa de Premium', await listar('premium', null), 'bloqueado');
+  revisar('pick extra de un día ya publicado', await leer(PRUEBAS[5]), 'permitido');
+  revisar('pick extra de un día futuro (antes de las 00:00)', await leer(PRUEBAS[6]), 'bloqueado');
+  revisar('cambiar el pick extra', await cambiar(PRUEBAS[5], token, 'pick'), 'bloqueado');
 
   revisar('marcar un resultado', await cambiar(PRUEBAS[0], null, 'gratis'), 'bloqueado');
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-20T22:38:04-05:00",
+  "actualizado": "2026-12-21T13:27:20-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1676,7 +1676,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "İmişli",
       "visita": "Sabah",
       "siglas": {
@@ -1704,7 +1704,12 @@
           "etiqueta": "último duelo",
           "texto": "de liga entre ellos"
         }
-      ]
+      ],
+      "resultado": "Terminó 0-5 · 5 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 5
+      }
     },
     {
       "id": "2026-12-21-florida-louis-ganador",
@@ -1851,7 +1856,7 @@
         "La cuota de 1.50 está justo en el mínimo: si tu casa paga menos, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Al Riyadh",
       "visita": "Al Hilal",
       "siglas": {
@@ -1878,7 +1883,12 @@
           "etiqueta": "goles recibidos",
           "texto": "por Al Riyadh ante Al Hazm el 5 dic"
         }
-      ]
+      ],
+      "resultado": "Terminó 0-3 · 3 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 3
+      }
     },
     {
       "id": "2026-12-21-toronto-washington-goles",

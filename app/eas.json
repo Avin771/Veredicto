@@ -11,6 +11,12 @@
       },
       "channel": "apk"
     },
+    "prueba": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "channel": "prueba"
+    },
     "produccion": {
       "android": {
         "buildType": "app-bundle"

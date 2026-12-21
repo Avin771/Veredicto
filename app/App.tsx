@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, Platform, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -240,7 +240,7 @@ function Principal() {
           />
         }
       >
-        {nubeDisponible && pestana === 'hoy' && !pickAbierto && <AvisoIphone />}
+        {Platform.OS === 'web' && pestana === 'hoy' && !pickAbierto && <AvisoIphone />}
         {carga && sinConexion && <FranjaSinConexion desde={momentoLegible(carga.guardadoEn)} />}
         {contenido}
       </ScrollView>

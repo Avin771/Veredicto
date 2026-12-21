@@ -5,7 +5,7 @@
 //   node herramientas/firebase/subir.mjs 2026-12-21 → solo ese día
 import { readFileSync } from 'node:fs';
 import { leerArchivo } from '../../app/src/logica/picks.ts';
-import { repartir, publicoAFirebase, premiumAFirebase } from '../../app/src/logica/nube.ts';
+import { repartir, publicoAFirebase, premiumAFirebase, extraAFirebase } from '../../app/src/logica/nube.ts';
 import { baseDeDatos, RAIZ } from './comun.mjs';
 import { traer } from './traer.mjs';
 
@@ -22,6 +22,7 @@ export async function subir(soloDia) {
     if (soloDia && dia !== soloDia) continue;
     lote.set(db.doc(`picks_publicos/${dia}`), publicoAFirebase(publico));
     lote.set(db.doc(`picks_premium/${dia}`), premiumAFirebase(premium));
+    lote.set(db.doc(`picks_extra/${dia}`), extraAFirebase(premium));
     n++;
   }
   if (soloDia && n === 0) throw new Error(`No hay picks del ${soloDia} en datos/picks.json.`);

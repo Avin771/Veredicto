@@ -1,47 +1,59 @@
-// Android: todavía lee el archivo público de picks (hasta la APK nueva con Firebase).
-// Estas funciones existen para que el código sea el mismo; en Android no hacen nada.
-import type { Marca } from '../logica/nube.ts';
-import type { EntradaPremium } from '../logica/premium';
-import type { Pick } from '../logica/picks';
-import type { DescargaNube, EnlaceCorreo, EstadoPremium, Usuario } from './tipos';
+// Android: entrar con Google usando el selector de cuentas del teléfono. Lo demás está en sesion.comun.ts.
+// El enlace al correo solo existe en la web.
+import { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
+import { GoogleAuthProvider, signInWithCredential, signOut } from 'firebase/auth';
+import { iniciar } from './firebase';
+import { escucharCambios } from './sesion.comun';
+import type { EnlaceCorreo, Usuario } from './tipos';
 
-export const nubeDisponible = false;
+export * from './sesion.comun';
+
+export const nubeDisponible = true;
 export const enlaceCorreoDisponible = false;
 
-export function escucharSesion(_alCambiar: (u: Usuario | null) => void): () => void {
-  return () => {};
+// Cliente web de Google del proyecto de Firebase: con él, Google entrega el token que Firebase acepta.
+const CLIENTE_WEB = '562300331434-sn6sqnaar6aseflkbspv8lkjlj3uvkb7.apps.googleusercontent.com';
+let configurado = false;
+function google() {
+  if (!configurado) {
+    GoogleSignin.configure({ webClientId: CLIENTE_WEB });
+    configurado = true;
+  }
+  return GoogleSignin;
 }
-export async function entrarConGoogle(): Promise<void> {}
+
+export function escucharSesion(alCambiar: (u: Usuario | null) => void): () => void {
+  return escucharCambios(alCambiar);
+}
+
+export async function entrarConGoogle(): Promise<void> {
+  const g = google();
+  try {
+    await g.hasPlayServices({ showPlayServicesUpdateDialog: true });
+    const r = await g.signIn();
+    if (!isSuccessResponse(r)) return; // cerró el selector
+    const token = r.data.idToken;
+    if (!token) throw Object.assign(new Error('sin token'), { code: 'auth/internal-error' });
+    await signInWithCredential(iniciar().auth, GoogleAuthProvider.credential(token));
+  } catch (e) {
+    if (isErrorWithCode(e) && (e.code === statusCodes.SIGN_IN_CANCELLED || e.code === statusCodes.IN_PROGRESS)) return;
+    throw e;
+  }
+}
+
+export async function cerrarSesion(): Promise<void> {
+  await signOut(iniciar().auth);
+  // Así la próxima vez vuelve a preguntar con qué cuenta entrar.
+  await google().signOut().catch(() => {});
+}
+
 export async function enviarEnlace(_correo: string): Promise<void> {}
 export async function completarEnlace(_correo?: string, _enlace?: string): Promise<EnlaceCorreo> {
   return null;
 }
-export async function esAdministrador(_u: Usuario | null): Promise<boolean> {
-  return false;
-}
-export async function picksParaMarcar(_dias: string[]): Promise<{ dia: string; picks: Pick[] }[]> {
-  return [];
-}
-export async function guardarMarca(_dia: string, _id: string, _m: Marca): Promise<void> {}
-export async function listarPremium(): Promise<EntradaPremium[]> {
-  return [];
-}
-export async function guardarPremium(_p: EntradaPremium): Promise<void> {}
-export async function quitarPremium(_correo: string): Promise<void> {}
 export function esIphone(): boolean {
   return false;
 }
 export function instalada(): boolean {
-  return false;
-}
-export async function cerrarSesion(): Promise<void> {}
-export async function eliminarCuenta(): Promise<void> {}
-export async function leerPremium(_u: Usuario | null): Promise<EstadoPremium> {
-  return { activo: false, hasta: null };
-}
-export async function descargarNube(_hoy: string, _premium: boolean): Promise<DescargaNube> {
-  throw new Error('Firebase no está disponible en esta versión.');
-}
-export function armarGuardado(_texto: string): null {
-  return null;
+  return true;
 }

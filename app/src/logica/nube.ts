@@ -161,6 +161,19 @@ export function publicoAFirebase(d: DocPublico) {
   };
 }
 
+/**
+ * El pick extra del día (para quien ve el video en Android): el 2.º Premium más probable.
+ * El destacado (el 1.º) queda solo para Premium. Con menos de 2 Premium, ese día no hay pick extra.
+ */
+export function pickExtra(d: DocPremium): Pick | null {
+  return d.premium[1] ?? null;
+}
+
+/** Documento del pick extra tal como se guarda en Firebase. */
+export function extraAFirebase(d: DocPremium) {
+  return { publicar_desde: new Date(d.publicarDesde), pick: pickExtra(d) };
+}
+
 /** Documento Premium tal como se guarda en Firebase. */
 export function premiumAFirebase(d: DocPremium) {
   return { publicar_desde: new Date(d.publicarDesde), premium: d.premium };

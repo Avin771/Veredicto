@@ -143,7 +143,7 @@ function leerEsperado(v: unknown): Pick['esperado'] {
   return esTexto(o.valor) && esTexto(o.texto) ? { valor: o.valor, texto: o.texto } : undefined;
 }
 
-function leerPick(p: unknown): Pick | null {
+export function leerPick(p: unknown): Pick | null {
   if (typeof p !== 'object' || p === null) return null;
   const o = p as Record<string, unknown>;
   if (

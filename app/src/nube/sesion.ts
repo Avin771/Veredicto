@@ -1,5 +1,7 @@
 // Android: todavía lee el archivo público de picks (hasta la APK nueva con Firebase).
 // Estas funciones existen para que el código sea el mismo; en Android no hacen nada.
+import type { Marca } from '../logica/nube.ts';
+import type { Pick } from '../logica/picks';
 import type { DescargaNube, EnlaceCorreo, EstadoPremium, Usuario } from './tipos';
 
 export const nubeDisponible = false;
@@ -13,6 +15,13 @@ export async function enviarEnlace(_correo: string): Promise<void> {}
 export async function completarEnlace(_correo?: string, _enlace?: string): Promise<EnlaceCorreo> {
   return null;
 }
+export async function esAdministrador(_u: Usuario | null): Promise<boolean> {
+  return false;
+}
+export async function picksParaMarcar(_dias: string[]): Promise<{ dia: string; picks: Pick[] }[]> {
+  return [];
+}
+export async function guardarMarca(_dia: string, _id: string, _m: Marca): Promise<void> {}
 export function esIphone(): boolean {
   return false;
 }

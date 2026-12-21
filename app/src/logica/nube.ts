@@ -5,7 +5,7 @@
 //                           los gratis y los Premium que ya terminaron (para el Historial).
 //   picks_premium/{dia}   → solo para correos Premium vigentes: los Premium del día.
 
-import { leerArchivo, type ArchivoPicks, type ExtrasDelDia, type Pick } from './picks.ts';
+import { leerArchivo, type ArchivoPicks, type Estado, type ExtrasDelDia, type Pick } from './picks.ts';
 
 /** Primer día del Historial. Los días anteriores no se suben. */
 export const HISTORIAL_DESDE = '2026-12-10';
@@ -93,6 +93,46 @@ export function juntar(publicos: Record<string, Partial<DocPublico>>, premiumDeH
   // Se pasa por el mismo lector del archivo: un pick mal escrito se ignora y la app sigue.
   const archivo = leerArchivo(JSON.stringify({ premiumDesbloqueado: true, historialDesde: HISTORIAL_DESDE, basquetEnLaManana: basquet, picks }))!;
   return { ...archivo, extras };
+}
+
+// ---- Marcar resultados desde la web (solo administradores) ----
+
+/** Lo que el administrador marca en un pick. "resultado" es el marcador, por ejemplo "Terminó 2-1 · 3 goles". */
+export interface Marca {
+  estado: Estado;
+  resultado?: string;
+}
+
+/** Los picks de un día tal como se guardan: gratis y Premium terminados (públicos) y todos los Premium. */
+export interface PicksDelDia {
+  gratis: Pick[];
+  resultados: Pick[];
+  premium: Pick[];
+}
+
+function conMarca(p: Pick, m: Marca, cuando: number): Pick {
+  const o = { ...p, estado: m.estado, marcadoEn: cuando } as Pick & { marcadoEn: number };
+  const texto = m.resultado?.trim();
+  if (m.estado === 'pendiente' || !texto) delete o.resultado;
+  else o.resultado = texto;
+  return limpio(o);
+}
+
+/**
+ * Marca un pick y devuelve el día como debe quedar.
+ * Un Premium que termina pasa también a "resultados", para que salga en el Historial de todos;
+ * si vuelve a "pendiente", sale de ahí.
+ * "marcadoEn" queda en el pick para que el script de la noche sepa que esta marca viene de la web.
+ */
+export function marcar(dia: PicksDelDia, id: string, m: Marca, cuando = Date.now()): PicksDelDia {
+  const enGratis = dia.gratis.some((p) => p.id === id);
+  const enPremium = dia.premium.some((p) => p.id === id);
+  if (!enGratis && !enPremium) throw new Error(`No encontré el pick ${id}.`);
+  const gratis = dia.gratis.map((p) => (p.id === id ? conMarca(p, m, cuando) : p));
+  const premium = dia.premium.map((p) => (p.id === id ? conMarca(p, m, cuando) : p));
+  let resultados = dia.resultados.filter((p) => p.id !== id);
+  if (enPremium && m.estado !== 'pendiente') resultados = [...resultados, premium.find((p) => p.id === id)!];
+  return { gratis, resultados, premium };
 }
 
 /** "ivan@gmail.com" → "iv***@gmail.com", para la marca de agua. */

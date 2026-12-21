@@ -1,5 +1,6 @@
 rules_version = '2';
-// Reglas de Veredicto. Nadie escribe desde la app ni la web: solo los scripts de administración.
+// Reglas de Veredicto. Los scripts de administración escriben todo; desde la web, solo un administrador
+// puede marcar resultados (cambiar los picks de un día ya cargado, nada más).
 service cloud.firestore {
   match /databases/{db}/documents {
 
@@ -11,16 +12,32 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/premium/$(request.auth.token.email.lower())).data.hasta > request.time;
     }
 
-    // Gratis y resultados: cualquiera, pero solo desde las 00:00 de ese día.
-    match /picks_publicos/{fecha} {
-      allow read: if resource.data.publicar_desde <= request.time;
-      allow write: if false;
+    // Administrador: correo verificado y en la lista "admins".
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/admins/$(request.auth.token.email.lower()));
     }
 
-    // Premium del día: solo Premium vigente, y solo desde las 00:00.
+    // Gratis y resultados: cualquiera, pero solo desde las 00:00 de ese día.
+    // El administrador marca resultados: solo puede cambiar "gratis" y "resultados" de un día que ya existe.
+    match /picks_publicos/{fecha} {
+      allow read: if resource.data.publicar_desde <= request.time || esAdmin();
+      allow update: if esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['gratis', 'resultados']);
+      allow create, delete: if false;
+    }
+
+    // Premium del día: solo Premium vigente, y solo desde las 00:00. El administrador puede marcarlos.
     match /picks_premium/{fecha} {
-      allow read: if esPremium() && resource.data.publicar_desde <= request.time;
-      allow write: if false;
+      allow read: if (esPremium() && resource.data.publicar_desde <= request.time) || esAdmin();
+      allow update: if esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['premium']);
+      allow create, delete: if false;
+    }
+
+    // Lista de administradores: cada uno puede ver solo el suyo (para que la web sepa si mostrar la pantalla).
+    match /admins/{correo} {
+      allow get: if request.auth != null && request.auth.token.email.lower() == correo;
+      allow list, write: if false;
     }
 
     // Cada persona ve solo su propio documento (para saber hasta cuándo tiene Premium).

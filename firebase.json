@@ -28,12 +28,7 @@
             {
               "key": "Referrer-Policy",
               "value": "strict-origin-when-cross-origin"
-            }
-          ]
-        },
-        {
-          "source": "/@(index.html|sw.js|manifest.json)",
-          "headers": [
+            },
             {
               "key": "Cache-Control",
               "value": "no-cache"

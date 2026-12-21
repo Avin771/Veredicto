@@ -61,3 +61,34 @@ test('los días con picks retirados siguen marcados', () => {
 test('marca de agua con el correo tapado', () => {
   assert.equal(correoTapado('ivan@gmail.com'), 'iv***@gmail.com');
 });
+
+test('marcar un gratis cambia solo ese pick', async () => {
+  const { marcar } = await import('../src/logica/nube.ts');
+  const [dia, { publico, premium }] = [...dias].at(-1)!;
+  const pendiente = { ...publico.gratis[0], estado: 'pendiente' as const, resultado: undefined };
+  const antes = { gratis: [pendiente, ...publico.gratis.slice(1)], resultados: publico.resultados, premium: premium.premium };
+  const despues = marcar(antes, pendiente.id, { estado: 'acertado', resultado: ' Terminó 2-1 ' }, 5);
+  assert.equal(despues.gratis[0].estado, 'acertado');
+  assert.equal(despues.gratis[0].resultado, 'Terminó 2-1');
+  assert.equal((despues.gratis[0] as unknown as { marcadoEn: number }).marcadoEn, 5);
+  assert.deepEqual(despues.resultados, antes.resultados);
+  assert.deepEqual(despues.premium, antes.premium);
+  assert.ok(dia);
+});
+
+test('un Premium marcado pasa al Historial público, y sale si vuelve a pendiente', async () => {
+  const { marcar } = await import('../src/logica/nube.ts');
+  const p = { ...todos.find((d) => d.premium.premium.length > 0)!.premium.premium[0], estado: 'pendiente' as const };
+  const base = { gratis: [], resultados: [], premium: [p] };
+  const fallado = marcar(base, p.id, { estado: 'fallado', resultado: 'Terminó 1-1' });
+  assert.equal(fallado.resultados.length, 1);
+  assert.equal(fallado.resultados[0].estado, 'fallado');
+  assert.equal(fallado.premium[0].estado, 'fallado');
+  const otraVez = marcar(fallado, p.id, { estado: 'acertado' });
+  assert.equal(otraVez.resultados.length, 1);
+  assert.equal(otraVez.resultados[0].resultado, undefined);
+  const deshecho = marcar(otraVez, p.id, { estado: 'pendiente', resultado: 'algo' });
+  assert.equal(deshecho.resultados.length, 0);
+  assert.equal(deshecho.premium[0].resultado, undefined);
+  assert.throws(() => marcar(base, 'no-existe', { estado: 'acertado' }));
+});

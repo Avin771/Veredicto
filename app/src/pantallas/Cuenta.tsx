@@ -1,16 +1,25 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import { Boton } from '../componentes';
 import { momentoLegible } from '../logica/fechas';
 import { mensajeDeError, useSesion } from '../nube/contexto';
-import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esIphone, instalada } from '../nube/sesion';
+import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, enviarEnlace, esAdministrador, esIphone, instalada } from '../nube/sesion';
+import { Marcar } from './Marcar';
 import { color, e, fuente } from '../tema';
 
 const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
 
 /** Entrar, ver el estado del Premium, cerrar sesión o eliminar la cuenta. */
-export function Cuenta() {
+export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
   const { usuario, premium, enlace, terminarEnlace, error, setError } = useSesion();
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    esAdministrador(usuario ?? null).then((a) => vivo && setAdmin(a));
+    return () => {
+      vivo = false;
+    };
+  }, [usuario]);
   const [correo, setCorreo] = useState('');
   const [enviado, setEnviado] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
@@ -147,6 +156,7 @@ export function Cuenta() {
         <Text style={[e.parrafo, premium.activo && { color: color.lima }]}>{estadoPremium}</Text>
         {!usuario.verificado && <Text style={e.nota}>Tu correo no está verificado: Premium necesita un correo verificado.</Text>}
       </View>
+      {admin && <Marcar alCambiar={alMarcar} />}
       {avisoError}
       <Boton texto="Cerrar sesión" alPresionar={() => hacer(cerrarSesion)} contorno />
       {confirmarBorrar ? (

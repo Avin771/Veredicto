@@ -185,7 +185,7 @@ function Principal() {
 
   let contenido: React.ReactNode;
   if (pestana === 'cuenta' && !pickAbierto) {
-    contenido = <Cuenta />;
+    contenido = <Cuenta alMarcar={actualizar} />;
   } else if (!carga) {
     contenido = primeraVez ? (
       <View style={{ paddingTop: 120, alignItems: 'center' }}>

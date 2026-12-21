@@ -6,8 +6,8 @@ import {
   onAuthStateChanged, browserPopupRedirectResolver, sendSignInLinkToEmail, signInWithEmailLink, signInWithPopup,
   signInWithRedirect, signOut, type Auth,
 } from 'firebase/auth';
-import { Timestamp, collection, doc, getDoc, getDocs, getFirestore, query, where, type Firestore } from 'firebase/firestore';
-import { HISTORIAL_DESDE, inicioDelDia, juntar, publicoDeFirebase, type DocPublico } from '../logica/nube.ts';
+import { Timestamp, collection, doc, getDoc, getDocs, getFirestore, query, runTransaction, where, type Firestore } from 'firebase/firestore';
+import { HISTORIAL_DESDE, inicioDelDia, juntar, marcar, publicoDeFirebase, type DocPublico, type Marca, type PicksDelDia } from '../logica/nube.ts';
 import type { Pick } from '../logica/picks';
 import type { DescargaNube, EnlaceCorreo, EstadoPremium, Usuario } from './tipos';
 
@@ -162,6 +162,47 @@ export async function descargarNube(hoy: string, premium: boolean): Promise<Desc
   const archivo = juntar(publicos, premiumHoy, hoy);
   archivo.premiumDesbloqueado = premium;
   return { archivo, publicosTexto: JSON.stringify(publicos) };
+}
+
+// ---- Marcar resultados (solo administradores; las reglas de Firebase lo exigen) ----
+
+export async function esAdministrador(u: Usuario | null): Promise<boolean> {
+  if (!u || !u.verificado) return false;
+  try {
+    return (await getDoc(doc(iniciar().db, 'admins', u.correo))).exists();
+  } catch {
+    return false;
+  }
+}
+
+const lista = (v: unknown) => (Array.isArray(v) ? (v as Pick[]) : []);
+
+/** Los picks de esos días, para marcarlos. Un día sin picks no aparece. */
+export async function picksParaMarcar(dias: string[]): Promise<{ dia: string; picks: Pick[] }[]> {
+  const { db } = iniciar();
+  const salida = await Promise.all(
+    dias.map(async (dia) => {
+      const [pub, prem] = await Promise.all([getDoc(doc(db, 'picks_publicos', dia)), getDoc(doc(db, 'picks_premium', dia))]);
+      const picks = [...lista(prem.data()?.premium), ...lista(pub.data()?.gratis)];
+      return { dia, picks };
+    }),
+  );
+  return salida.filter((d) => d.picks.length > 0);
+}
+
+/** Guarda una marca: cambia el día completo de una vez (público y Premium juntos). */
+export async function guardarMarca(dia: string, id: string, m: Marca): Promise<void> {
+  const { db } = iniciar();
+  const refPub = doc(db, 'picks_publicos', dia);
+  const refPrem = doc(db, 'picks_premium', dia);
+  await runTransaction(db, async (tx) => {
+    const [pub, prem] = [await tx.get(refPub), await tx.get(refPrem)];
+    if (!pub.exists()) throw new Error(`No hay picks del ${dia}.`);
+    const antes: PicksDelDia = { gratis: lista(pub.data().gratis), resultados: lista(pub.data().resultados), premium: lista(prem.data()?.premium) };
+    const despues = marcar(antes, id, m);
+    tx.update(refPub, { gratis: despues.gratis, resultados: despues.resultados });
+    if (prem.exists()) tx.update(refPrem, { premium: despues.premium });
+  });
 }
 
 /** Vuelve a armar lo guardado en el teléfono (solo la parte pública). */

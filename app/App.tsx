@@ -14,7 +14,7 @@ import { hoyEcuador, momentoLegible } from './src/logica/fechas';
 import { correoTapado } from './src/logica/nube';
 import type { Pick } from './src/logica/picks';
 import { ProveedorSesion, useSesion } from './src/nube/contexto';
-import { nubeDisponible } from './src/nube/sesion';
+import { escucharDias, nubeDisponible } from './src/nube/sesion';
 import { Cuenta } from './src/pantallas/Cuenta';
 import { Aviso, Inicio } from './src/pantallas/Bienvenida';
 import { Detalle } from './src/pantallas/Detalle';
@@ -85,9 +85,10 @@ function usePicks(hoy: string, premium: boolean, listo: boolean) {
   const [buscando, setBuscando] = useState(true);
   const [primeraVez, setPrimeraVez] = useState(true);
 
-  const actualizar = useCallback(async () => {
+  // "callado": se actualiza sin mostrar la rueda de carga.
+  const traer = useCallback(async (callado: boolean) => {
     if (!listo) return;
-    setBuscando(true);
+    if (!callado) setBuscando(true);
     try {
       setCarga(await (nubeDisponible ? descargarDeNube(hoyEcuador(), premium) : descargar()));
       setSinConexion(false);
@@ -98,6 +99,14 @@ function usePicks(hoy: string, premium: boolean, listo: boolean) {
       setPrimeraVez(false);
     }
   }, [premium, listo]);
+  const actualizar = useCallback(() => traer(false), [traer]);
+
+  // Un resultado recién marcado aparece al momento, sin cerrar la app. Ayer también, por los partidos que pasan de las 00:00.
+  useEffect(() => {
+    if (!nubeDisponible || !listo) return;
+    const ayer = new Date(Date.parse(`${hoy}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    return escucharDias([hoy, ayer], () => traer(true));
+  }, [hoy, listo, traer]);
 
   useEffect(() => {
     (nubeDisponible ? cargarGuardadoNube() : cargarGuardado()).then((guardado) => {

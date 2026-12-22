@@ -1,7 +1,7 @@
 // Servidor de compras de Veredicto (Firebase Functions).
 // - verificarCompra: la app manda la compra; se comprueba con Google Play y se activa el Premium.
 // - avisoPlay: Google avisa renovaciones, cancelaciones y reembolsos; se actualiza el Premium.
-// - seguirPartidos: cada 2 minutos sigue los partidos de los picks en ESPN, los marca solos
+// - seguirPartidos: cada 20 segundos (con partidos en juego) sigue los picks en ESPN, los marca solos
 //   y manda los avisos (picks del día, inicio, goles de fútbol y NHL, resultado).
 // Corre con la cuenta de servicio que Iván autorizó en Play Console.
 import { createHash } from 'node:crypto';
@@ -178,7 +178,7 @@ async function marcarEnFirestore(dia, id, marca) {
     const actual = [...antes.gratis, ...antes.premium].find((p) => p.id === id);
     if (!actual) return false;
     // Si Iván ya lo marcó (o lo cambió) a mano, manda lo suyo.
-    if (marca.soloMarcador ? actual.estado !== marca.estado : actual.estado !== 'pendiente') return false;
+    if (actual.estado !== (marca.soloMarcador ? marca.estado : marca.antes ?? 'pendiente')) return false;
     const despues = marcar(antes, id, { estado: marca.estado, marcador: marca.marcador });
     tx.update(refPub, { gratis: despues.gratis, resultados: despues.resultados });
     if (prem.exists) tx.update(refPrem, { premium: despues.premium });
@@ -208,62 +208,78 @@ async function avisarPicksDelDia(hoy, d, ahora) {
 }
 
 export const seguirPartidos = onSchedule(
-  { schedule: 'every 2 minutes', timeZone: 'America/Guayaquil', timeoutSeconds: 110, maxInstances: 1, retryCount: 0, memory: '256MiB' },
+  // Procesador pequeño: pasa casi todo el tiempo esperando, y así no sale de lo gratuito.
+  { schedule: 'every 1 minutes', timeZone: 'America/Guayaquil', timeoutSeconds: 110, maxInstances: 1, concurrency: 1, cpu: 'gcf_gen1', retryCount: 0, memory: '256MiB' },
   async () => {
-    const ahora = Date.now();
-    const hoy = diaEcuador(ahora);
-    const lista = [];
-    const dias = {};
-    for (const dia of [diaEcuador(ahora - 86_400_000), hoy]) {
-      const [pub, prem] = await Promise.all([db.doc(`picks_publicos/${dia}`).get(), db.doc(`picks_premium/${dia}`).get()]);
-      if (!pub.exists || pub.get('publicar_desde').toMillis() > ahora) continue;
-      const gratis = pub.get('gratis') ?? [];
-      const premium = prem.exists ? prem.get('premium') ?? [] : [];
-      dias[dia] = { gratis, premium };
-      for (const p of gratis) lista.push({ p, dia, tipo: 'gratis', esExtra: false });
-      premium.forEach((p, i) => lista.push({ p, dia, tipo: 'premium', esExtra: i === 1 }));
+    // Con partidos en juego se mira 3 veces por minuto; si no, una.
+    const inicio = Date.now();
+    for (const espera of [0, 20_000, 40_000]) {
+      const falta = inicio + espera - Date.now();
+      if (falta < -10_000) break; // la revisión anterior tardó demasiado: sigue la próxima vez
+      if (falta > 0) await new Promise((r) => setTimeout(r, falta));
+      if (!(await revisar())) break;
     }
-
-    await avisarPicksDelDia(hoy, dias[hoy], ahora);
-
-    const seguir = lista.filter((x) => !x.p.ocultoEnHistorial && enVentana(x.p, ahora) && rutaEspn(x.p));
-    if (!seguir.length) return;
-    const segs = await db.getAll(...seguir.map((x) => db.doc(`seguimiento/${x.p.id}`)));
-    const marcadores = new Map();
-    const porAvisar = [];
-    for (const [k, x] of seguir.entries()) {
-      const seg = segs[k].exists ? segs[k].data() : {};
-      if (x.p.estado !== 'pendiente' && !(seg.adelantado && !seg.cerrado)) continue;
-      const ruta = rutaEspn(x.p);
-      const clave = `${ruta}|${fechaEspn(x.p)}`;
-      if (!marcadores.has(clave)) marcadores.set(clave, espn(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard?dates=${fechaEspn(x.p)}`));
-      const j = await marcadores.get(clave);
-      const vivo = j ? leerEvento(x.p, j.events ?? []) : null;
-      if (!vivo) continue;
-      if (necesitaEstadisticas(x.p) && vivo.fase !== 'antes') Object.assign(vivo, await estadisticas(ruta, vivo));
-      const r = paso(x.p, vivo, seg);
-      let avisos = r.avisos;
-      if (r.marca) {
-        const hecho = await marcarEnFirestore(x.dia, x.p.id, r.marca).catch((err) => {
-          logger.error(`No se pudo marcar ${x.p.id}`, err);
-          return false;
-        });
-        if (hecho) logger.info(`Marcado solo: ${x.p.id} → ${r.marca.estado} (${r.marca.marcador.local}-${r.marca.marcador.visita})${r.marca.soloMarcador ? ', marcador final' : ''}.`);
-        else avisos = avisos.filter((a) => a.tipo !== 'resultado');
-      }
-      await segs[k].ref.set({ ...r.seg, actualizado: Timestamp.now() });
-      for (const a of avisos) porAvisar.push({ a, x, vivo });
-    }
-    if (!porAvisar.length) return;
-    const gente = await personas();
-    const mensajes = [];
-    for (const { a, x, vivo } of porAvisar) {
-      const t = textoDelAviso(a, x.p, vivo);
-      if (!t) continue;
-      for (const persona of gente) {
-        if (persona.tipos[a.tipo] && loVe({ tipo: x.tipo, dia: x.dia, esExtra: x.esExtra }, persona)) mensajes.push({ persona, ...t, etiqueta: `${x.p.id}-${a.tipo}` });
-      }
-    }
-    await enviar(mensajes);
   },
 );
+
+/** Una revisión de todos los partidos. Devuelve si hay alguno en juego. */
+async function revisar() {
+  const ahora = Date.now();
+  const hoy = diaEcuador(ahora);
+  const lista = [];
+  const dias = {};
+  for (const dia of [diaEcuador(ahora - 86_400_000), hoy]) {
+    const [pub, prem] = await Promise.all([db.doc(`picks_publicos/${dia}`).get(), db.doc(`picks_premium/${dia}`).get()]);
+    if (!pub.exists || pub.get('publicar_desde').toMillis() > ahora) continue;
+    const gratis = pub.get('gratis') ?? [];
+    const premium = prem.exists ? prem.get('premium') ?? [] : [];
+    dias[dia] = { gratis, premium };
+    for (const p of gratis) lista.push({ p, dia, tipo: 'gratis', esExtra: false });
+    premium.forEach((p, i) => lista.push({ p, dia, tipo: 'premium', esExtra: i === 1 }));
+  }
+
+  await avisarPicksDelDia(hoy, dias[hoy], ahora);
+
+  const seguir = lista.filter((x) => !x.p.ocultoEnHistorial && enVentana(x.p, ahora) && rutaEspn(x.p));
+  if (!seguir.length) return false;
+  let enJuego = false;
+  const segs = await db.getAll(...seguir.map((x) => db.doc(`seguimiento/${x.p.id}`)));
+  const marcadores = new Map();
+  const porAvisar = [];
+  for (const [k, x] of seguir.entries()) {
+    const seg = segs[k].exists ? segs[k].data() : {};
+    if (x.p.estado !== 'pendiente' && !(seg.adelantado && !seg.cerrado)) continue;
+    const ruta = rutaEspn(x.p);
+    const clave = `${ruta}|${fechaEspn(x.p)}`;
+    if (!marcadores.has(clave)) marcadores.set(clave, espn(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard?dates=${fechaEspn(x.p)}`));
+    const j = await marcadores.get(clave);
+    const vivo = j ? leerEvento(x.p, j.events ?? []) : null;
+    if (!vivo) continue;
+    if (vivo.fase === 'jugando') enJuego = true;
+    if (necesitaEstadisticas(x.p) && vivo.fase !== 'antes') Object.assign(vivo, await estadisticas(ruta, vivo));
+    const r = paso(x.p, vivo, seg);
+    let avisos = r.avisos;
+    if (r.marca) {
+      const hecho = await marcarEnFirestore(x.dia, x.p.id, r.marca).catch((err) => {
+        logger.error(`No se pudo marcar ${x.p.id}`, err);
+        return false;
+      });
+      if (hecho) logger.info(`Marcado solo: ${x.p.id} → ${r.marca.estado} (${vivo.marcador.local}-${vivo.marcador.visita})${r.marca.soloMarcador ? ', marcador final' : ''}.`);
+      else avisos = avisos.filter((a) => a.tipo !== 'resultado');
+    }
+    await segs[k].ref.set({ ...r.seg, actualizado: Timestamp.now() });
+    for (const a of avisos) porAvisar.push({ a, x, vivo });
+  }
+  if (!porAvisar.length) return enJuego;
+  const gente = await personas();
+  const mensajes = [];
+  for (const { a, x, vivo } of porAvisar) {
+    const t = textoDelAviso(a, x.p, vivo);
+    if (!t) continue;
+    for (const persona of gente) {
+      if (persona.tipos[a.tipo] && loVe({ tipo: x.tipo, dia: x.dia, esExtra: x.esExtra }, persona)) mensajes.push({ persona, ...t, etiqueta: `${x.p.id}-${a.tipo}` });
+    }
+  }
+  await enviar(mensajes);
+  return enJuego;
+}

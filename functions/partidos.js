@@ -1,6 +1,9 @@
-// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (cada 2 minutos).
+// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (cada 20 segundos con partidos en juego).
 // Todo aquí es "puro" (sin internet ni base de datos) para poder probarlo.
 import { comoVa, decidir, equipos } from './app-logica.js';
+
+/** Antes del final, un pick se marca si lleva este tiempo decidido (por si el VAR anula el gol). */
+export const CONFIRMA_MS = 35_000;
 
 /** Día de hoy en Ecuador (UTC-5): "2026-12-21". */
 export const diaEcuador = (ms) => new Date(ms - 5 * 3600_000).toISOString().slice(0, 10);
@@ -20,7 +23,7 @@ export const necesitaEstadisticas = (p) => /c[oó]rner|remate/i.test(p.pick);
  * - vivo: lo que dice ESPN ahora (fase, marcador, reloj, ...), más córners/remates si hacen falta.
  * Devuelve { seg, avisos: [{ tipo, ... }], marca: { estado, marcador } | null }.
  */
-export function paso(p, vivo, seg = {}) {
+export function paso(p, vivo, seg = {}, ahora = Date.now()) {
   const nuevo = { ...seg, fase: vivo.fase, marcador: vivo.marcador };
   const avisos = [];
   let marca = null;
@@ -35,18 +38,38 @@ export function paso(p, vivo, seg = {}) {
   // Gol (fútbol y NHL): el marcador subió respecto a la revisión anterior.
   if (deGoles && seg.marcador && vivo.fase !== 'antes') {
     const antes = seg.marcador.local + seg.marcador.visita;
-    const ahora = vivo.marcador.local + vivo.marcador.visita;
-    if (ahora > antes) {
+    const total = vivo.marcador.local + vivo.marcador.visita;
+    if (total > antes) {
       const quien = vivo.marcador.local > seg.marcador.local && vivo.marcador.visita > seg.marcador.visita ? null : vivo.marcador.local > seg.marcador.local ? 'local' : 'visita';
       avisos.push({ tipo: 'gol', quien });
     }
   }
 
-  // Ya marcado antes del final (por ejemplo, el 3.er gol en "Más de 2.5"): al terminar, se pone el marcador final.
+  // Ya marcado antes del final (por ejemplo, el 3.er gol en "Más de 2.5").
   if (p.estado !== 'pendiente') {
-    if (seg.adelantado && !seg.cerrado && vivo.fase === 'final' && !vivo.suspendido) {
-      marca = { estado: p.estado, marcador: vivo.marcador, soloMarcador: true };
-      nuevo.cerrado = true;
+    if (seg.adelantado && !seg.cerrado && !vivo.suspendido) {
+      const d = decidir({ ...p, estado: 'pendiente' }, vivo);
+      const cambio = d?.estado !== p.estado;
+      // Solo se corrige si el marcador bajó (gol anulado), no porque falte un dato.
+      const con = seg.marcadoCon;
+      const anulado = Boolean(con) && (vivo.marcador.local < con.local || vivo.marcador.visita < con.visita);
+      if (vivo.fase === 'final') {
+        // Al terminar, se pone el marcador final (y el resultado correcto, si un gol se anuló al final).
+        const corrige = anulado && cambio && d;
+        marca = corrige ? { estado: d.estado, marcador: d.marcador, antes: p.estado } : { estado: p.estado, marcador: vivo.marcador, soloMarcador: true };
+        if (corrige) avisos.push({ tipo: 'resultado', estado: d.estado });
+        nuevo.cerrado = true;
+      } else if (anulado && cambio) {
+        const desde = seg.anuladoDesde ?? ahora;
+        nuevo.anuladoDesde = desde;
+        if (ahora - desde >= CONFIRMA_MS) {
+          marca = { estado: 'pendiente', antes: p.estado };
+          Object.assign(nuevo, { adelantado: false, marcadoCon: null, anuladoDesde: null, pendiente: null });
+          avisos.push({ tipo: 'resultado', estado: 'pendiente' });
+        }
+      } else {
+        nuevo.anuladoDesde = null;
+      }
     }
     return { seg: nuevo, avisos, marca };
   }
@@ -55,15 +78,16 @@ export function paso(p, vivo, seg = {}) {
   const d = decidir(p, vivo);
   if (!d) {
     nuevo.pendiente = null;
-  } else if (!d.adelantado || seg.pendiente?.estado === d.estado) {
-    // Al final se marca enseguida; antes del final, solo si la revisión anterior decía lo mismo (por el VAR).
+  } else if (!d.adelantado || (seg.pendiente?.estado === d.estado && ahora - (seg.pendiente.desde ?? ahora) >= CONFIRMA_MS)) {
+    // Al final se marca enseguida; antes del final, solo si lleva un rato decidido (por el VAR).
     marca = { estado: d.estado, marcador: d.marcador };
     nuevo.pendiente = null;
     nuevo.adelantado = d.adelantado;
+    nuevo.marcadoCon = vivo.marcador;
     nuevo.cerrado = !d.adelantado;
     avisos.push({ tipo: 'resultado', estado: d.estado });
   } else {
-    nuevo.pendiente = { estado: d.estado };
+    nuevo.pendiente = { estado: d.estado, desde: seg.pendiente?.estado === d.estado ? seg.pendiente.desde ?? ahora : ahora };
   }
   return { seg: nuevo, avisos, marca };
 }
@@ -86,6 +110,7 @@ export function textoDelAviso(aviso, p, vivo) {
     };
   }
   if (aviso.tipo === 'resultado') {
+    if (aviso.estado === 'pendiente') return { titulo: `Gol anulado: ${marcador}`, cuerpo: `Tu pick sigue en juego: ${p.pick}` };
     return aviso.estado === 'acertado'
       ? { titulo: 'Tu pick acertó ✅', cuerpo: `${l} vs ${v} · ${p.pick} · ${m.local}-${m.visita}` }
       : { titulo: 'Tu pick falló', cuerpo: `${l} vs ${v} · ${p.pick} · ${m.local}-${m.visita}` };

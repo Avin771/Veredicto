@@ -1,7 +1,7 @@
 // Lo que hacen igual la web y Android: Premium, picks desde Firestore, administración y borrar la cuenta.
 // Cada plataforma pone su propia forma de entrar (sesion.web.ts y sesion.ts).
 import { deleteUser, onAuthStateChanged } from 'firebase/auth';
-import { Timestamp, collection, deleteDoc, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from 'firebase/firestore';
+import { Timestamp, collection, deleteDoc, onSnapshot, doc, getDoc, getDocs, query, runTransaction, setDoc, where } from 'firebase/firestore';
 import type { EntradaPremium } from '../logica/premium';
 import { HISTORIAL_DESDE, inicioDelDia, juntar, marcar, publicoDeFirebase, type DocPublico, type Marca, type PicksDelDia } from '../logica/nube.ts';
 import { leerPick, type Pick } from '../logica/picks';
@@ -13,6 +13,37 @@ export const aUsuario = (u: { email: string | null; emailVerified: boolean } | n
 
 export function escucharCambios(alCambiar: (u: Usuario | null) => void): () => void {
   return onAuthStateChanged(iniciar().auth, (u) => alCambiar(aUsuario(u)));
+}
+
+/** Avisa cuando cambian los picks de esos días (por ejemplo, al marcarse un resultado). Solo gasta una lectura por cambio. */
+export function escucharDias(dias: string[], alCambiar: () => void): () => void {
+  const { db } = iniciar();
+  const quitar = dias.map((dia) => {
+    let antes: string | null = null;
+    let cortar = () => {};
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    const escuchar = () => {
+      cortar = onSnapshot(
+        doc(db, 'picks_publicos', dia),
+        (d) => {
+          if (d.metadata.fromCache) return;
+          const ahora = JSON.stringify([d.data()?.gratis, d.data()?.resultados]);
+          if (antes !== null && antes !== ahora) alCambiar();
+          antes = ahora;
+        },
+        // El día aún no está abierto, o se cortó: se intenta de nuevo en un minuto.
+        () => {
+          reloj = setTimeout(escuchar, 60_000);
+        },
+      );
+    };
+    escuchar();
+    return () => {
+      if (reloj) clearTimeout(reloj);
+      cortar();
+    };
+  });
+  return () => quitar.forEach((q) => q());
 }
 
 /** El pick extra del día (el 2.º Premium), para quien vio el video. null si ese día no hay. */

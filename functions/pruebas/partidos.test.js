@@ -24,10 +24,12 @@ test('gol: avisa quién marcó; no en básquet', () => {
 
 test('más de 2.5: el 3.er gol se confirma en la revisión siguiente (por el VAR)', () => {
   const seg = { fase: 'jugando', marcador: { local: 2, visita: 0 }, inicioAvisado: true };
-  const r1 = paso(pick(), vivo('jugando', 2, 1), seg);
+  const r1 = paso(pick(), vivo('jugando', 2, 1), seg, 1000);
   assert.equal(r1.marca, null);
-  assert.deepEqual(r1.seg.pendiente, { estado: 'acertado' });
-  const r2 = paso(pick(), vivo('jugando', 2, 1), r1.seg);
+  assert.deepEqual(r1.seg.pendiente, { estado: 'acertado', desde: 1000 });
+  const medio = paso(pick(), vivo('jugando', 2, 1), r1.seg, 21_000);
+  assert.equal(medio.marca, null);
+  const r2 = paso(pick(), vivo('jugando', 2, 1), medio.seg, 41_000);
   assert.deepEqual(r2.marca, { estado: 'acertado', marcador: { local: 2, visita: 1 } });
   assert.deepEqual(r2.avisos, [{ tipo: 'resultado', estado: 'acertado' }]);
   // Gol anulado entre las dos revisiones: no se marca.
@@ -39,6 +41,22 @@ test('más de 2.5: el 3.er gol se confirma en la revisión siguiente (por el VAR
   assert.deepEqual(r4.marca, { estado: 'acertado', marcador: { local: 3, visita: 1 }, soloMarcador: true });
   assert.deepEqual(r4.avisos, [{ tipo: 'gol', quien: 'local' }]); // el gol final sí se avisa, el resultado no se repite
   assert.equal(paso(pick({ estado: 'acertado' }), vivo('final', 3, 1), r4.seg).marca, null);
+});
+
+test('gol anulado después de marcar: vuelve a quedar en juego', () => {
+  const ya = pick({ estado: 'acertado' });
+  const seg = { fase: 'jugando', marcador: { local: 2, visita: 1 }, marcadoCon: { local: 2, visita: 1 }, inicioAvisado: true, adelantado: true, cerrado: false };
+  const r1 = paso(ya, vivo('jugando', 2, 0), seg, 1000);
+  assert.equal(r1.marca, null); // puede ser un error de un momento
+  assert.equal(paso(ya, vivo('jugando', 2, 1), r1.seg, 21_000).seg.anuladoDesde, null);
+  const r2 = paso(ya, vivo('jugando', 2, 0), r1.seg, 41_000);
+  assert.deepEqual(r2.marca, { estado: 'pendiente', antes: 'acertado' });
+  assert.equal(textoDelAviso(r2.avisos[0], ya, vivo('jugando', 2, 0)).titulo, 'Gol anulado: Chelsea 2-0 Aston Villa');
+  // Se anuló y terminó enseguida: queda el resultado correcto.
+  const fin = paso(ya, vivo('final', 2, 0), seg, 1000);
+  assert.deepEqual(fin.marca, { estado: 'fallado', marcador: { local: 2, visita: 0 }, antes: 'acertado' });
+  // Marcado a mano por Iván: no se toca.
+  assert.equal(paso(ya, vivo('jugando', 2, 0), { marcador: { local: 2, visita: 0 } }, 99_000).marca, null);
 });
 
 test('al final se marca enseguida; suspendido no se marca', () => {

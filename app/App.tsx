@@ -48,7 +48,15 @@ type Pestana = 'hoy' | 'historial' | 'premium' | 'cuenta';
 type Fase = 'inicio' | 'esperando' | 'aviso' | 'app';
 
 export default function App() {
-  const [fuentesListas] = useFonts({ SpaceGrotesk_700Bold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
+  const [cargadas, errorFuentes] = useFonts({ SpaceGrotesk_700Bold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold });
+  // En la web, con mala conexión, no se deja la pantalla vacía por las letras: se usan las del teléfono hasta que lleguen.
+  const [tope, setTope] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const reloj = setTimeout(() => setTope(true), 1500);
+    return () => clearTimeout(reloj);
+  }, []);
+  const fuentesListas = cargadas || tope || Boolean(errorFuentes);
 
   useEffect(() => {
     if (fuentesListas) SplashScreen.hideAsync().catch(() => {});

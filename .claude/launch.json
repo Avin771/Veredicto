@@ -33,6 +33,17 @@
         "herramientas/servidor-web.mjs"
       ],
       "port": 8090
+    },
+    {
+      "name": "web-lenta",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "herramientas/servidor-web.mjs"
+      ],
+      "env": {
+        "LENTO": "1"
+      },
+      "port": 8091
     }
   ]
 }

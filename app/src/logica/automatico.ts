@@ -106,9 +106,11 @@ export function decidir(p: Pick, m: Partido): Decision | null {
   }
 
   // Ambos equipos marcan.
-  const ambos = /^Ambos equipos marcan:?\s*(Sí|Si|No)$/i.exec(texto);
-  if (ambos) {
-    const si = sinTildes(ambos[1]) === 'si';
+  const ambos = /^Ambos equipos marcan(?::?\s*(Sí|Si|No))?$/i.exec(texto);
+  const reglaAmbos = p.regla?.tipo === 'ambos_marcan';
+  if (ambos || reglaAmbos) {
+    const valor = (p.regla as { valor?: unknown } | undefined)?.valor;
+    const si = reglaAmbos && typeof valor === 'boolean' ? valor : !ambos?.[1] || sinTildes(ambos[1]) === 'si';
     const marcaron = marcador.local > 0 && marcador.visita > 0;
     if (marcaron) return r({ estado: si ? 'acertado' : 'fallado', adelantado: !finalEfectivo });
     if (finalEfectivo) return r({ estado: si ? 'fallado' : 'acertado', adelantado: false });
@@ -126,6 +128,15 @@ export function decidir(p: Pick, m: Partido): Decision | null {
     const valor = eq === 'local' ? fuente.local : fuente.visita;
     // Córners y remates se cuentan con el partido entero (incluida la prórroga, si hubo, es raro): solo goles usa el marcador elegido.
     return r(linea(valor, lado(deEquipo[2]), Number(deEquipo[3].replace(',', '.')), que.startsWith('goles') ? finalEfectivo : final));
+  }
+
+  // "Fenerbahçe gana por 3 goles o más": al final, diferencia de N o más a favor de ese equipo.
+  const porGoles = /^(.+?) gana por (\d+) (goles?|puntos?) o más$/i.exec(texto);
+  if (porGoles) {
+    const eq = equipoDe(p, porGoles[1]);
+    if (!eq || !finalEfectivo) return null;
+    const dif = eq === 'local' ? marcador.local - marcador.visita : marcador.visita - marcador.local;
+    return r({ estado: dif >= Number(porGoles[2]) ? 'acertado' : 'fallado', adelantado: false });
   }
 
   // Hándicap: "Inter: hándicap -1", "Inter: hándicap -1.5". Solo al final. Si queda en empate exacto (se devuelve), lo ve Iván.

@@ -107,3 +107,14 @@ test('variantes de texto de picks reales', () => {
   assert.equal(estado(hil, jugando(0, 3)), 'acertado (adelantado)');
   assert.equal(estado(hil, final(0, 2)), 'fallado');
 });
+
+test('picks del 22/12: ambos marcan sin "Sí" y gana por 3 o más', () => {
+  const ambos = pick({ pick: 'Ambos equipos marcan', partido: 'Inter vs Lazio', regla: { tipo: 'ambos_marcan', valor: true } as Pick['regla'] });
+  assert.equal(estado(ambos, jugando(1, 0)), null);
+  assert.equal(estado(ambos, jugando(1, 1)), 'acertado (adelantado)');
+  assert.equal(estado(ambos, final(2, 0)), 'fallado');
+  const fen = pick({ pick: 'Fenerbahçe gana por 3 goles o más', partido: 'Fenerbahçe vs 24 Erzincanspor', regla: { tipo: 'otro' } });
+  assert.equal(estado(fen, jugando(3, 0)), null);
+  assert.equal(estado(fen, final(3, 0)), 'acertado');
+  assert.equal(estado(fen, final(4, 2)), 'fallado');
+});

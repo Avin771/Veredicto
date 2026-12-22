@@ -95,9 +95,11 @@ function decidir(p, m) {
     if (nuestro === otro && p.deporte !== "futbol") return null;
     return r({ estado: nuestro > otro ? "acertado" : "fallado", adelantado: false });
   }
-  const ambos = /^Ambos equipos marcan:?\s*(Sí|Si|No)$/i.exec(texto);
-  if (ambos) {
-    const si = sinTildes2(ambos[1]) === "si";
+  const ambos = /^Ambos equipos marcan(?::?\s*(Sí|Si|No))?$/i.exec(texto);
+  const reglaAmbos = p.regla?.tipo === "ambos_marcan";
+  if (ambos || reglaAmbos) {
+    const valor = p.regla?.valor;
+    const si = reglaAmbos && typeof valor === "boolean" ? valor : !ambos?.[1] || sinTildes2(ambos[1]) === "si";
     const marcaron = marcador.local > 0 && marcador.visita > 0;
     if (marcaron) return r({ estado: si ? "acertado" : "fallado", adelantado: !finalEfectivo });
     if (finalEfectivo) return r({ estado: si ? "fallado" : "acertado", adelantado: false });
@@ -112,6 +114,13 @@ function decidir(p, m) {
     if (!fuente) return null;
     const valor = eq === "local" ? fuente.local : fuente.visita;
     return r(linea(valor, lado(deEquipo[2]), Number(deEquipo[3].replace(",", ".")), que.startsWith("goles") ? finalEfectivo : final));
+  }
+  const porGoles = /^(.+?) gana por (\d+) (goles?|puntos?) o más$/i.exec(texto);
+  if (porGoles) {
+    const eq = equipoDe(p, porGoles[1]);
+    if (!eq || !finalEfectivo) return null;
+    const dif = eq === "local" ? marcador.local - marcador.visita : marcador.visita - marcador.local;
+    return r({ estado: dif >= Number(porGoles[2]) ? "acertado" : "fallado", adelantado: false });
   }
   const hand = /^(.+?):\s*h[aá]ndicap\s*([+-]?\d+(?:[.,]\d+)?)$/i.exec(texto);
   if (hand) {
@@ -144,6 +153,7 @@ var LIGAS = {
   "Superliga turca": "soccer/tur.1",
   "A-League": "soccer/aus.1",
   Champions: "soccer/uefa.champions",
+  "Supercopa de Italia": "soccer/ita.super_cup",
   "Europa League": "soccer/uefa.europa",
   "Conference League": "soccer/uefa.europa.conf"
 };

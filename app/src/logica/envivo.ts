@@ -36,6 +36,7 @@ const LIGAS: Record<string, string> = {
   'Superliga turca': 'soccer/tur.1',
   'A-League': 'soccer/aus.1',
   Champions: 'soccer/uefa.champions',
+  'Supercopa de Italia': 'soccer/ita.super_cup',
   'Europa League': 'soccer/uefa.europa',
   'Conference League': 'soccer/uefa.europa.conf',
 };

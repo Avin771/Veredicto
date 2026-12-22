@@ -1,0 +1,182 @@
+// El partido por dentro: qué pasó, estadísticas y alineaciones. Se ve en vivo y se queda como resumen al terminar.
+import { useEffect, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Iniciales } from '../componentes';
+import { siglasDe } from '../logica/decision';
+import { inicioMs, rutaEspn, type EnVivo } from '../logica/envivo';
+import { buscarPartido, type DatosPartido, type Suceso } from '../logica/partido';
+import type { Pick } from '../logica/picks';
+import { color, e, fuente } from '../tema';
+
+const AMARILLO = '#F2C94C';
+
+export interface EstadoPartido {
+  /** Aún no contesta ESPN por primera vez. */
+  cargando: boolean;
+  vivo: EnVivo | null;
+  datos: DatosPartido | null;
+}
+
+/** Sigue el partido mientras la pantalla está abierta: cada 30 segundos en juego. */
+export function usePartido(pick: Pick): EstadoPartido {
+  const toca = pick.estado !== 'anulado' && rutaEspn(pick) !== null && Date.now() >= inicioMs(pick) - 10 * 60_000;
+  const [estado, setEstado] = useState<EstadoPartido>({ cargando: toca, vivo: null, datos: null });
+  useEffect(() => {
+    if (pick.estado === 'anulado' || !rutaEspn(pick)) return;
+    let vigente = true;
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    const mirar = async () => {
+      const falta = inicioMs(pick) - 10 * 60_000 - Date.now();
+      if (falta > 0) {
+        reloj = setTimeout(mirar, Math.min(falta, 60_000));
+        return;
+      }
+      const r = await buscarPartido(pick);
+      if (!vigente) return;
+      // Si una consulta falla, se queda lo último que se vio.
+      setEstado((x) => ({ cargando: false, vivo: r?.vivo ?? x.vivo, datos: r?.datos ?? x.datos }));
+      if (!(r?.vivo.fase === 'final' && r.datos) && Date.now() < inicioMs(pick) + 5 * 3600_000) reloj = setTimeout(mirar, 30_000);
+    };
+    mirar();
+    return () => {
+      vigente = false;
+      if (reloj) clearTimeout(reloj);
+    };
+  }, [pick.id, pick.inicio, pick.estado === 'anulado']);
+  return estado;
+}
+
+export function DatosDelPartido({ pick, vivo, datos }: { pick: Pick; vivo: EnVivo; datos: DatosPartido }) {
+  const enJuego = vivo.fase === 'jugando';
+  const [verOnces, setVerOnces] = useState(false);
+  const s = siglasDe(pick);
+  // En juego, lo más nuevo arriba; al terminar, en orden.
+  const sucesos = enJuego ? [...datos.sucesos].reverse() : datos.sucesos;
+  return (
+    <>
+      {datos.periodos.length > 0 && <Periodos datos={datos} siglas={s} />}
+
+      <View style={[e.tarjeta, { gap: 4 }]}>
+        <Text style={e.seccion}>Lo que pasó</Text>
+        {sucesos.length ? (
+          sucesos.map((x, i) => <FilaSuceso key={`${sucesos.length - i}-${x.momento}`} suceso={x} siglas={s} hockey={pick.deporte === 'hockey'} primera={i === 0} />)
+        ) : (
+          <Text style={e.parrafo}>{enJuego ? 'Todavía no hay goles ni tarjetas. Se actualiza solo.' : 'No hay más datos de este partido.'}</Text>
+        )}
+      </View>
+
+      {datos.estadisticas.length > 0 && (
+        <View style={[e.tarjeta, { gap: 14 }]}>
+          <Text style={e.seccion}>Estadísticas</Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <Iniciales texto={s.local} lado="local" />
+            <Iniciales texto={s.visita} lado="visita" />
+          </View>
+          {datos.estadisticas.map((x) => (
+            <View key={x.nombre} style={{ gap: 6 }} accessible accessibilityLabel={`${x.nombre}: ${s.local} ${x.local}, ${s.visita} ${x.visita}`}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Text style={{ width: 64, fontFamily: fuente.negrita, fontSize: 15, color: color.texto }}>{x.local}</Text>
+                <Text style={[e.nota, { flex: 1, fontSize: 13, textAlign: 'center' }]}>{x.nombre}</Text>
+                <Text style={{ width: 64, fontFamily: fuente.negrita, fontSize: 15, color: color.texto, textAlign: 'right' }}>{x.visita}</Text>
+              </View>
+              <View style={{ flexDirection: 'row', gap: 3, height: 6 }}>
+                <View style={{ flex: Math.max(x.parte, 0.02), borderRadius: 99, backgroundColor: color.texto }} />
+                <View style={{ flex: Math.max(1 - x.parte, 0.02), borderRadius: 99, backgroundColor: AZUL }} />
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {datos.alineaciones && (
+        <View style={e.tarjeta}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: verOnces }}
+            onPress={() => setVerOnces((v) => !v)}
+            style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', minHeight: 32 }, pressed && e.presionado]}
+          >
+            <Text style={[e.seccion, { flex: 1 }]}>Alineaciones</Text>
+            <Text style={{ fontFamily: fuente.titulo, fontSize: 22, color: color.lima }}>{verOnces ? '−' : '+'}</Text>
+          </Pressable>
+          {verOnces && (
+            <View style={{ flexDirection: 'row', gap: 14 }}>
+              {(['local', 'visita'] as const).map((l) => {
+                const a = datos.alineaciones![l];
+                return (
+                  <View key={l} style={{ flex: 1, gap: 6 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                      <Iniciales texto={s[l]} lado={l} />
+                      {a.formacion ? <Text style={e.nota}>{a.formacion}</Text> : null}
+                    </View>
+                    {a.titulares.map((j) => (
+                      <View key={`${j.numero}${j.nombre}`} style={{ flexDirection: 'row', gap: 6 }}>
+                        <Text style={{ width: 22, fontFamily: fuente.negrita, fontSize: 13, lineHeight: 18, color: color.lima }}>{j.numero}</Text>
+                        <Text style={{ flex: 1, fontFamily: fuente.texto, fontSize: 13, lineHeight: 18, color: color.texto }}>{j.nombre}</Text>
+                      </View>
+                    ))}
+                  </View>
+                );
+              })}
+            </View>
+          )}
+        </View>
+      )}
+      <Text style={e.nota}>
+        {datos.estadio ? `${datos.estadio} · ` : ''}{enJuego ? 'Se actualiza cada 30 segundos.' : 'Datos finales del partido.'}
+      </Text>
+    </>
+  );
+}
+
+/** El azul del círculo del visitante (ver Iniciales). */
+const AZUL = '#7AB8FF';
+
+function Periodos({ datos, siglas }: { datos: DatosPartido; siglas: { local: string; visita: string } }) {
+  const celda = (texto: string, fuerte: boolean, i: number) => (
+    <Text key={i} style={{ flex: 1, textAlign: 'center', fontFamily: fuerte ? fuente.negrita : fuente.texto, fontSize: 14, color: fuerte ? color.texto : color.secundario }}>{texto}</Text>
+  );
+  const fila = (titulo: string, valores: string[], fuerte: boolean) => (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <Text style={{ width: 56, fontFamily: fuente.negrita, fontSize: 14, color: color.texto }}>{titulo}</Text>
+      {valores.map((v, i) => celda(v, fuerte, i))}
+    </View>
+  );
+  return (
+    <View style={[e.tarjeta, { gap: 8, paddingVertical: 12 }]}>
+      {fila('', datos.periodos.map((p) => p.nombre), false)}
+      {fila(siglas.local, datos.periodos.map((p) => p.local), true)}
+      {fila(siglas.visita, datos.periodos.map((p) => p.visita), true)}
+    </View>
+  );
+}
+
+const NOMBRE: Record<Suceso['tipo'], string> = { gol: 'Gol', amarilla: 'Tarjeta amarilla', roja: 'Tarjeta roja', cambio: 'Cambio', penalidad: 'Penalidad', 'penal-fallado': 'Penal' };
+
+function Icono({ tipo, hockey }: { tipo: Suceso['tipo']; hockey: boolean }) {
+  if (tipo === 'amarilla' || tipo === 'roja') return <View style={{ width: 12, height: 17, borderRadius: 2.5, backgroundColor: tipo === 'roja' ? '#E5484D' : AMARILLO }} />;
+  if (tipo === 'gol') return <Text style={{ fontSize: 16 }}>{hockey ? '🏒' : '⚽'}</Text>;
+  const t = tipo === 'cambio' ? '⇄' : tipo === 'penalidad' ? '!' : '✗';
+  return <Text style={{ fontFamily: fuente.negrita, fontSize: 16, color: tipo === 'cambio' ? color.secundario : AMARILLO }}>{t}</Text>;
+}
+
+function FilaSuceso({ suceso: x, siglas, hockey, primera }: { suceso: Suceso; siglas: { local: string; visita: string }; hockey: boolean; primera: boolean }) {
+  const gol = x.tipo === 'gol';
+  const m = x.marcador;
+  return (
+    <View
+      accessible
+      accessibilityLabel={[x.momento, NOMBRE[x.tipo], x.titulo, x.detalle, x.lado ? siglas[x.lado] : '', m ? `${m.local} a ${m.visita}` : ''].filter(Boolean).join(', ')}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderTopWidth: primera ? 0 : 1, borderTopColor: color.borde }}
+    >
+      <Text style={{ width: hockey ? 66 : 46, fontFamily: fuente.negrita, fontSize: 12, color: gol ? color.lima : color.secundario }}>{x.momento}</Text>
+      <View style={{ width: 22, alignItems: 'center' }}><Icono tipo={x.tipo} hockey={hockey} /></View>
+      <View style={{ flex: 1, gap: 1 }}>
+        <Text style={{ fontFamily: gol ? fuente.negrita : fuente.media, fontSize: gol ? 15 : 14, lineHeight: 20, color: color.texto }}>{x.titulo}</Text>
+        {x.detalle ? <Text style={e.nota}>{x.detalle}</Text> : null}
+      </View>
+      {m ? <Text style={{ fontFamily: fuente.titulo, fontSize: 16, color: color.lima }}>{m.local}-{m.visita}</Text> : null}
+      {x.lado ? <Iniciales texto={siglas[x.lado]} lado={x.lado} tamano={26} /> : null}
+    </View>
+  );
+}

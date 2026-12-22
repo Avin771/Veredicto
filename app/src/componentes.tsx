@@ -7,6 +7,7 @@ import { cuotaBajoMinima } from './logica/picks';
 import { horaDe } from './logica/fechas';
 import { comoSeDecidio, marcadorDe, siglasDe } from './logica/decision';
 import { equipos } from './logica/picks';
+import { textoBoton } from './logica/partido';
 import { buscarEnVivo, comoVa, faltaParaMedianoche, inicioMs, tocaSeguir, type EnVivo } from './logica/envivo';
 
 /** Un pick ya decidido (acertado o fallado): la tarjeta y el detalle muestran el resumen. */
@@ -170,6 +171,7 @@ const DEPORTE = { futbol: 'FÚTBOL', basquet: 'BÁSQUET', hockey: 'HOCKEY' } as 
 
 /** Tarjeta de un pick gratis en la pantalla Hoy. */
 export function TarjetaPick({ pick, alVerPorQue, etiqueta = 'GRATIS' }: { pick: Pick; alVerPorQue: () => void; etiqueta?: string }) {
+  const vivo = useEnVivo(pick);
   return (
     <View style={[e.tarjeta, e.tarjetaDestacada]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -184,7 +186,7 @@ export function TarjetaPick({ pick, alVerPorQue, etiqueta = 'GRATIS' }: { pick: 
         <ResumenCerrado pick={pick} />
       ) : (
         <>
-          <MarcadorEnVivo pick={pick} />
+          <MarcadorEnVivo pick={pick} vivo={vivo} />
           <View style={e.fila}>
             <Cifra valor={`${pick.probabilidad}%`} texto="Probabilidad" destacada />
             <Cifra valor={pick.cuotaVista.toFixed(2)} texto="Cuota vista" />
@@ -193,7 +195,7 @@ export function TarjetaPick({ pick, alVerPorQue, etiqueta = 'GRATIS' }: { pick: 
           <AvisoCuota pick={pick} />
         </>
       )}
-      <Boton texto={estaCerrado(pick) ? 'Ver resumen' : 'Ver por qué'} alPresionar={alVerPorQue} contorno={estaCerrado(pick)} />
+      <Boton texto={textoBoton(pick, vivo)} alPresionar={alVerPorQue} contorno={estaCerrado(pick)} />
     </View>
   );
 }
@@ -277,8 +279,7 @@ export function useEnVivo(pick: Pick): EnVivo | null {
 }
 
 /** Bloque "EN VIVO · 67'" con el marcador y cómo va el pick. No se muestra si no hay datos. */
-export function MarcadorEnVivo({ pick, tinta }: { pick: Pick; tinta?: string }) {
-  const vivo = useEnVivo(pick);
+export function MarcadorEnVivo({ pick, vivo, tinta, grande = false }: { pick: Pick; vivo: EnVivo | null; tinta?: string; grande?: boolean }) {
   const menos = useMenosMovimiento();
   // Destello verde cuando sube el marcador (gol o punto).
   const destello = useRef(new Animated.Value(0)).current;
@@ -304,17 +305,17 @@ export function MarcadorEnVivo({ pick, tinta }: { pick: Pick; tinta?: string }) 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {vivo.fase === 'jugando' && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: rojo }} />}
         <Text style={{ fontFamily: fuente.negrita, fontSize: 12, color: vivo.fase === 'jugando' ? rojo : texto }} accessibilityLiveRegion="polite">
-          {vivo.fase === 'jugando' ? `EN VIVO · ${vivo.reloj}` : `${vivo.reloj.toUpperCase()} · falta confirmar el resultado`}
+          {vivo.fase === 'jugando' ? `EN VIVO · ${vivo.reloj}` : `${vivo.reloj.toUpperCase()}${pick.estado === 'pendiente' ? ' · falta confirmar el resultado' : ''}`}
         </Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }} accessible accessibilityLabel={`${l} ${vivo.marcador.local}, ${v} ${vivo.marcador.visita}`}>
-        <Iniciales texto={s.local} lado="local" />
+        <Iniciales texto={s.local} lado="local" tamano={grande ? 48 : 34} />
         <Animated.View style={{ borderRadius: 10, paddingHorizontal: 10, backgroundColor: destello.interpolate({ inputRange: [0, 1], outputRange: ['rgba(198,242,78,0)', 'rgba(198,242,78,0.35)'] }) }}>
-          <Text style={{ fontFamily: fuente.titulo, fontSize: 28, color: texto }}>
+          <Text style={{ fontFamily: fuente.titulo, fontSize: grande ? 44 : 28, color: texto }}>
             {vivo.marcador.local} - {vivo.marcador.visita}
           </Text>
         </Animated.View>
-        <Iniciales texto={s.visita} lado="visita" />
+        <Iniciales texto={s.visita} lado="visita" tamano={grande ? 48 : 34} />
       </View>
       {avance && (
         <>

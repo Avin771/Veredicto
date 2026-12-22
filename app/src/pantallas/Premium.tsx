@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo, Planes, JuegoResponsable } from '../componentes';
+import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo, useEnVivo, Planes, JuegoResponsable } from '../componentes';
 import { horaDe } from '../logica/fechas';
+import { textoBoton } from '../logica/partido';
 import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
@@ -73,6 +74,7 @@ export function Premium({ archivo, hoy, alVerPick, candado, marca, compra }: Pro
 
 /** Tarjeta corta: pick, probabilidad, cuota vista, cuota mínima y "Ver por qué". */
 function TarjetaPremium({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQue: () => void; marca?: string }) {
+  const vivo = useEnVivo(p);
   return (
     <View style={e.tarjeta}>
       {marca ? <MarcaDeAgua texto={marca} /> : null}
@@ -86,7 +88,7 @@ function TarjetaPremium({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQ
         <ResumenCerrado pick={p} />
       ) : (
         <>
-          <MarcadorEnVivo pick={p} />
+          <MarcadorEnVivo pick={p} vivo={vivo} />
           <View style={e.fila}>
             <Cifra valor={`${p.probabilidad}%`} texto="Probabilidad" destacada />
             <Cifra valor={p.cuotaVista.toFixed(2)} texto="Cuota vista" />
@@ -95,13 +97,14 @@ function TarjetaPremium({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQ
           <AvisoCuota pick={p} />
         </>
       )}
-      <Boton texto={estaCerrado(p) ? 'Ver resumen' : 'Ver por qué'} alPresionar={alVerPorQue} contorno={estaCerrado(p)} />
+      <Boton texto={textoBoton(p, vivo)} alPresionar={alVerPorQue} contorno={estaCerrado(p)} />
     </View>
   );
 }
 
 /** La misma tarjeta, resaltada en lima: el más probable del día. */
 function TarjetaDestacada({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPorQue: () => void; marca?: string }) {
+  const vivo = useEnVivo(p);
   const oscuro = color.sobreLima;
   const cifra = (valor: string, texto: string) => (
     <View style={{ flex: 1, gap: 2 }}>
@@ -133,7 +136,7 @@ function TarjetaDestacada({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPo
         <ResumenCerrado pick={p} tinta={oscuro} />
       ) : (
         <>
-          <MarcadorEnVivo pick={p} tinta={oscuro} />
+          <MarcadorEnVivo pick={p} vivo={vivo} tinta={oscuro} />
           <View style={e.fila}>
             {cifra(`${p.probabilidad}%`, 'Probabilidad')}
             {cifra(p.cuotaVista.toFixed(2), 'Cuota vista')}
@@ -147,7 +150,7 @@ function TarjetaDestacada({ pick: p, alVerPorQue, marca }: { pick: Pick; alVerPo
         onPress={alVerPorQue}
         style={({ pressed }) => [e.boton, { minHeight: 44, backgroundColor: color.fondo }, pressed && e.presionado]}
       >
-        <Text style={[e.botonTexto, { color: color.lima }]}>{estaCerrado(p) ? 'Ver resumen' : 'Ver por qué'}</Text>
+        <Text style={[e.botonTexto, { color: color.lima }]}>{textoBoton(p, vivo)}</Text>
       </Pressable>
     </View>
   );

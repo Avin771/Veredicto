@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { AvisoCuota, EtiquetaEstado, Iniciales, MarcaDeAgua, MarcadorEnVivo, MarcadorFinal, Sello, estaCerrado } from '../componentes';
 import { comoSeDecidio, cumpleLinea, reglaDe, siglasDe } from '../logica/decision';
+import { inicioMs } from '../logica/envivo';
 import { horaDe } from '../logica/fechas';
 import { equipos, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
+import { DatosDelPartido, usePartido } from './Partido';
 
 const SUAVE = color.suave;
 
-/** Detalle de un pick. Antes del partido: el análisis. Ya decidido: el resumen, con el análisis plegado debajo. */
+/** Detalle de un pick. Antes del partido: el análisis. En juego y al terminar: el partido, con el análisis plegado debajo. */
 export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () => void; marca?: string }) {
   const [verAnalisis, setVerAnalisis] = useState(false);
   const [local, visita] = equipos(pick.partido);
@@ -17,6 +19,12 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
     .filter(Boolean)
     .join(' · ');
   const cerrado = estaCerrado(pick);
+  const { cargando, vivo, datos } = usePartido(pick);
+  // En juego o terminado: el partido por dentro. Si ESPN no lo tiene, queda el análisis (o el resumen), como siempre.
+  const jugando = vivo?.fase === 'jugando';
+  const empezo = Boolean(vivo) && vivo!.fase !== 'antes' && !vivo!.suspendido;
+  const enPartido = cerrado || (pick.estado === 'pendiente' && empezo);
+  const esperando = cargando && pick.estado === 'pendiente' && Date.now() >= inicioMs(pick);
 
   return (
     <>
@@ -26,23 +34,33 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
       <Text style={e.h1} accessibilityRole="header">{pick.pick}</Text>
       <Text style={e.sub}>{encabezado}</Text>
 
-      {cerrado ? (
+      {enPartido ? (
         <>
-          <Resumen pick={pick} />
+          {/* Ya acertado o fallado antes de terminar: el sello va arriba y el partido sigue debajo. */}
+          {cerrado && <Resumen pick={pick} enJuego={jugando} />}
+          {(jugando || !cerrado) && (
+            <View style={[e.tarjeta, { padding: 6 }]}>
+              <MarcadorEnVivo pick={pick} vivo={vivo} grande />
+            </View>
+          )}
+          {vivo && datos && <DatosDelPartido pick={pick} vivo={vivo} datos={datos} />}
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: verAnalisis }}
             onPress={() => setVerAnalisis((v) => !v)}
-            style={({ pressed }) => [e.tarjeta, { flexDirection: 'row', alignItems: 'center' }, pressed && e.presionado]}
+            hitSlop={8}
+            style={({ pressed }) => [{ alignSelf: 'center', minHeight: 44, justifyContent: 'center' }, pressed && e.presionado]}
           >
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={e.seccion}>Ver el análisis de antes</Text>
-              <Text style={e.nota}>El análisis tal como se publicó, antes del partido.</Text>
-            </View>
-            <Text style={{ fontFamily: fuente.titulo, fontSize: 22, color: color.lima }}>{verAnalisis ? '−' : '+'}</Text>
+            <Text style={{ fontFamily: fuente.media, fontSize: 14, color: color.lima, textDecorationLine: 'underline' }}>
+              {verAnalisis ? 'Ocultar el análisis previo' : 'Ver el análisis previo'}
+            </Text>
           </Pressable>
           {verAnalisis && <Analisis pick={pick} marca={marca} local={local} visita={visita} />}
         </>
+      ) : esperando ? (
+        <View style={{ paddingVertical: 60, alignItems: 'center' }}>
+          <ActivityIndicator color={color.lima} size="large" accessibilityLabel="Cargando el partido" />
+        </View>
       ) : (
         <>
           {pick.estado === 'anulado' && (
@@ -55,7 +73,6 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
               <EtiquetaEstado estado={pick.estado} />
             </View>
           )}
-          <MarcadorEnVivo pick={pick} />
           <Analisis pick={pick} marca={marca} local={local} visita={visita} />
         </>
       )}
@@ -66,13 +83,14 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
 }
 
 /** El pick decidido: sello grande, marcador final y cómo se decidió. */
-function Resumen({ pick }: { pick: Pick }) {
+function Resumen({ pick, enJuego }: { pick: Pick; enJuego: boolean }) {
   const frase = comoSeDecidio(pick);
   const tinta = pick.estado === 'acertado' ? color.lima : color.fallo;
   return (
     <View style={[e.tarjeta, { gap: 18, paddingVertical: 24, borderColor: tinta }]}>
       <Sello estado={pick.estado} grande />
-      <MarcadorFinal pick={pick} grande />
+      {/* Si el partido sigue, el marcador en vivo va aparte. */}
+      {!enJuego && <MarcadorFinal pick={pick} grande />}
       <View style={{ gap: 4 }}>
         <Text style={e.seccion}>Cómo se decidió</Text>
         <Text style={[e.parrafo, { color: frase ? tinta : color.secundario, fontSize: 15 }]}>

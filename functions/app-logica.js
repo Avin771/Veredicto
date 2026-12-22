@@ -1,0 +1,279 @@
+// Generado desde app/src/logica/servidor.ts con npm run preparar. No editar a mano.
+
+// ../app/src/logica/picks.ts
+function equipos(partido) {
+  const [a, ...resto] = partido.split(/\s+vs\.?\s+/i);
+  return [a.trim(), resto.join(" vs ").trim()];
+}
+function textoDelMarcador(pick, m) {
+  const base = `Termin\xF3 ${m.local}-${m.visita}`;
+  return /goles/i.test(pick) ? `${base} \xB7 ${m.local + m.visita} goles` : base;
+}
+
+// ../app/src/logica/decision.ts
+var sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+function reglaDe(p) {
+  if (p.regla) return p.regla;
+  const goles = /^(Más|Menos) de (\d+(?:\.\d+)?) goles$/i.exec(p.pick.trim());
+  if (goles) return { tipo: "total_goles", lado: goles[1].toLowerCase().startsWith("m\xE1s") || goles[1].toLowerCase() === "mas" ? "mas" : "menos", linea: Number(goles[2]) };
+  const gana = /^(.+?) gana\b/i.exec(p.pick.trim());
+  if (gana) {
+    const [l, v] = equipos(p.partido).map((x) => sinTildes(x).toLowerCase());
+    const quien = sinTildes(gana[1]).toLowerCase();
+    if (l.startsWith(quien) || quien.startsWith(l.split(" ")[0])) return { tipo: "ganador", equipo: "local" };
+    if (v.startsWith(quien) || quien.startsWith(v.split(" ")[0])) return { tipo: "ganador", equipo: "visita" };
+  }
+  return null;
+}
+
+// ../app/src/logica/automatico.ts
+var sinTildes2 = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var ALIAS = {
+  filadelfia: "philadelphia",
+  "nueva york": "new york",
+  "nueva jersey": "new jersey",
+  "san luis": "st louis",
+  montreal: "montreal",
+  "los angeles": "los angeles",
+  "las vegas": "vegas",
+  "bayern munich": "bayern",
+  "inter de milan": "inter",
+  milan: "milan"
+};
+var conAlias = (t) => {
+  let x = sinTildes2(t);
+  for (const [es, en] of Object.entries(ALIAS)) x = x.replace(new RegExp(`\\b${es}\\b`, "g"), en);
+  return x;
+};
+var palabras = (t) => sinTildes2(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => w.length >= 3 && !["club", "the", "real"].includes(w));
+function equipoDe(p, nombre) {
+  const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
+  const n = conAlias(nombre).replace(/\(.*?\)/g, "").trim();
+  const empieza = (equipo) => sinTildes2(equipo).startsWith(n) || n.startsWith(sinTildes2(equipo).split(" ")[0]);
+  const comunes = (equipo) => palabras(equipo).filter((w) => palabras(n).includes(w)).length;
+  const pl = (empieza(l) ? 2 : 0) + comunes(l);
+  const pv = (empieza(v) ? 2 : 0) + comunes(v);
+  if (pl === pv) return null;
+  return pl > pv ? "local" : "visita";
+}
+var lado = (t) => sinTildes2(t).startsWith("mas") ? "mas" : "menos";
+function linea(valor, l, x, final) {
+  if (valor > x) return { estado: l === "mas" ? "acertado" : "fallado", adelantado: !final };
+  if (final) return { estado: l === "mas" ? "fallado" : "acertado", adelantado: false };
+  return null;
+}
+var cuentaProrroga = (p) => typeof p.regla?.incluye_prorroga === "boolean" ? p.regla.incluye_prorroga : /(con|incluye|incluida|incl\.?) pr[oó]rroga/i.test(p.pick) || !/sin pr[oó]rroga/i.test(p.pick) && p.deporte === "hockey";
+function decidir(p, m) {
+  if (p.estado !== "pendiente" || m.suspendido || m.fase === "antes") return null;
+  const final = m.fase === "final";
+  let marcador = m.marcador;
+  if (!cuentaProrroga(p) && m.prorroga) {
+    if (!m.reglamentario) return null;
+    marcador = m.reglamentario;
+  }
+  const finalEfectivo = final || !cuentaProrroga(p) && Boolean(m.prorroga) && Boolean(m.reglamentario);
+  const r = (x) => x ? { ...x, marcador } : null;
+  const texto = p.pick.replace(/\s*\((con|sin|incluye|incluida|incl\.?) pr[oó]rroga\)/i, "").replace(/\s+(totales|en total)$/i, "").trim();
+  const total = marcador.local + marcador.visita;
+  const regla = reglaDe({ ...p, pick: texto });
+  if (regla?.tipo === "total_goles" && typeof regla.linea === "number") return r(linea(total, regla.lado === "menos" ? "menos" : "mas", regla.linea, finalEfectivo));
+  const totalTexto = /^(Más|Mas|Menos) de (\d+(?:[.,]\d+)?) (goles|puntos)$/i.exec(texto);
+  if (totalTexto) return r(linea(total, lado(totalTexto[1]), Number(totalTexto[2].replace(",", ".")), finalEfectivo));
+  if (regla?.tipo === "ganador" && (regla.equipo === "local" || regla.equipo === "visita")) {
+    if (!finalEfectivo) return null;
+    const nuestro = regla.equipo === "local" ? marcador.local : marcador.visita;
+    const otro = regla.equipo === "local" ? marcador.visita : marcador.local;
+    if (nuestro === otro && p.deporte !== "futbol") return null;
+    return r({ estado: nuestro > otro ? "acertado" : "fallado", adelantado: false });
+  }
+  const gana = /^Gana (.+)$/i.exec(texto) ?? /^(.+?) gana$/i.exec(texto);
+  if (gana) {
+    const eq = equipoDe(p, gana[1]);
+    if (!eq || !finalEfectivo) return null;
+    const nuestro = eq === "local" ? marcador.local : marcador.visita;
+    const otro = eq === "local" ? marcador.visita : marcador.local;
+    if (nuestro === otro && p.deporte !== "futbol") return null;
+    return r({ estado: nuestro > otro ? "acertado" : "fallado", adelantado: false });
+  }
+  const ambos = /^Ambos equipos marcan:?\s*(Sí|Si|No)$/i.exec(texto);
+  if (ambos) {
+    const si = sinTildes2(ambos[1]) === "si";
+    const marcaron = marcador.local > 0 && marcador.visita > 0;
+    if (marcaron) return r({ estado: si ? "acertado" : "fallado", adelantado: !finalEfectivo });
+    if (finalEfectivo) return r({ estado: si ? "fallado" : "acertado", adelantado: false });
+    return null;
+  }
+  const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|córners propios|corners propios|córners|corners|remates)$/i.exec(texto);
+  if (deEquipo) {
+    const eq = equipoDe(p, deEquipo[1]);
+    if (!eq) return null;
+    const que = sinTildes2(deEquipo[4]);
+    const fuente = que.startsWith("goles") ? marcador : que.startsWith("corner") ? m.corners : m.remates;
+    if (!fuente) return null;
+    const valor = eq === "local" ? fuente.local : fuente.visita;
+    return r(linea(valor, lado(deEquipo[2]), Number(deEquipo[3].replace(",", ".")), que.startsWith("goles") ? finalEfectivo : final));
+  }
+  const hand = /^(.+?):\s*h[aá]ndicap\s*([+-]?\d+(?:[.,]\d+)?)$/i.exec(texto);
+  if (hand) {
+    const eq = equipoDe(p, hand[1]);
+    if (!eq || !finalEfectivo) return null;
+    const h = Number(hand[2].replace(",", "."));
+    const dif = (eq === "local" ? marcador.local - marcador.visita : marcador.visita - marcador.local) + h;
+    if (dif === 0) return null;
+    return r({ estado: dif > 0 ? "acertado" : "fallado", adelantado: false });
+  }
+  const corners = /^(Más|Mas|Menos) de (\d+(?:[.,]\d+)?) (córners|corners)$/i.exec(texto);
+  if (corners && m.corners) return r(linea(m.corners.local + m.corners.visita, lado(corners[1]), Number(corners[2].replace(",", ".")), final));
+  return null;
+}
+
+// ../app/src/logica/envivo.ts
+var LIGAS = {
+  NHL: "hockey/nhl",
+  NBA: "basketball/nba",
+  "Premier League": "soccer/eng.1",
+  Championship: "soccer/eng.2",
+  LaLiga: "soccer/esp.1",
+  "LaLiga 2": "soccer/esp.2",
+  "Serie A": "soccer/ita.1",
+  Bundesliga: "soccer/ger.1",
+  "2. Bundesliga": "soccer/ger.2",
+  "Ligue 1": "soccer/fra.1",
+  "Liga de Portugal": "soccer/por.1",
+  "Liga Saud\xED": "soccer/ksa.1",
+  "Superliga turca": "soccer/tur.1",
+  "A-League": "soccer/aus.1",
+  Champions: "soccer/uefa.champions",
+  "Europa League": "soccer/uefa.europa",
+  "Conference League": "soccer/uefa.europa.conf"
+};
+function rutaEspn(p) {
+  if (p.ligaEspn) {
+    if (p.ligaEspn === "nhl") return "hockey/nhl";
+    if (p.ligaEspn === "nba") return "basketball/nba";
+    return `soccer/${p.ligaEspn}`;
+  }
+  return LIGAS[p.competicion] ?? null;
+}
+var inicioMs = (p) => Date.parse(`${p.inicio}:00-05:00`);
+var limpio = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => w.length >= 3 && !["club", "the"].includes(w));
+function parecido(nuestro, deEllos) {
+  const a = new Set(limpio(nuestro));
+  let mejor = 0;
+  for (const n of deEllos) mejor = Math.max(mejor, limpio(n).filter((w) => a.has(w)).length);
+  return mejor;
+}
+function leerEvento(p, eventos) {
+  const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
+  let mejor = null;
+  for (const ev of eventos) {
+    const cs = ev.competitions?.[0]?.competitors ?? [];
+    const casa = cs.find((c) => c.homeAway === "home");
+    const fuera = cs.find((c) => c.homeAway === "away");
+    if (!casa || !fuera) continue;
+    const nombres = (c) => [c.team.displayName, c.team.shortDisplayName, c.team.location, c.team.name].filter(Boolean);
+    const sig = (c, s) => s && c.team.abbreviation?.toUpperCase() === s.toUpperCase() ? 2 : 0;
+    const derecho = parecido(l, nombres(casa)) + parecido(v, nombres(fuera)) + sig(casa, p.siglas?.local) + sig(fuera, p.siglas?.visita);
+    const reves = parecido(l, nombres(fuera)) + parecido(v, nombres(casa)) + sig(fuera, p.siglas?.local) + sig(casa, p.siglas?.visita);
+    const puntos = Math.max(derecho, reves);
+    const cerca = Math.abs(Date.parse(ev.date) - inicioMs(p)) <= 3 * 36e5;
+    if (cerca && puntos >= 2 && (!mejor || puntos > mejor.puntos)) {
+      mejor = derecho >= reves ? { ev, puntos, local: casa, visita: fuera } : { ev, puntos, local: fuera, visita: casa };
+    }
+  }
+  if (!mejor) return null;
+  const t = mejor.ev.status.type;
+  const fase = t.state === "post" || t.completed ? "final" : t.state === "in" ? "jugando" : "antes";
+  const normales = p.deporte === "futbol" ? 2 : p.deporte === "hockey" ? 3 : 4;
+  const periodos = (c) => (c.linescores ?? []).map((x) => Number(x.value ?? 0) || 0);
+  const pl = periodos(mejor.local);
+  const pv = periodos(mejor.visita);
+  const suma = (xs) => xs.slice(0, normales).reduce((a, b) => a + b, 0);
+  return {
+    fase,
+    marcador: { local: Number(mejor.local.score ?? 0) || 0, visita: Number(mejor.visita.score ?? 0) || 0 },
+    reloj: relojEnEspanol(t.shortDetail ?? "", fase, p.deporte === "hockey"),
+    id: mejor.ev.id,
+    idLocal: mejor.local.team.id,
+    ...pl.length >= normales && pv.length >= normales ? { reglamentario: { local: suma(pl), visita: suma(pv) } } : {},
+    prorroga: Math.max(pl.length, pv.length) > normales || /OT|SO|AET|Pen|ET/i.test(t.shortDetail ?? ""),
+    suspendido: /POSTPONED|SUSPENDED|CANCELED|CANCELLED|ABANDONED|FORFEIT|DELAYED/i.test(t.name ?? "") || /Postponed|Suspended|Canceled|Abandoned/i.test(t.shortDetail ?? "")
+  };
+}
+function relojEnEspanol(t, fase, hockey) {
+  const s = t.trim();
+  if (fase === "final") return /OT|SO|AET|Pen/i.test(s) ? hockey ? "Final (con pr\xF3rroga)" : "Final (pr\xF3rroga)" : "Final";
+  if (fase === "antes") return "Por empezar";
+  if (/^HT$|half ?time|intermission|^end of/i.test(s)) return "Descanso";
+  const periodo = /^(\d)(?:st|nd|rd|th)\s+(\d{1,2}:\d{2})$/i.exec(s);
+  if (periodo) return `${periodo[1]}.\xBA periodo ${periodo[2]}`;
+  const cuarto = /^(\d{1,2}:\d{2}) - (\d)(?:st|nd|rd|th)$/i.exec(s);
+  if (cuarto) return `${cuarto[2]}.\xBA cuarto ${cuarto[1]}`;
+  const prorroga = /^OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
+  if (prorroga) return `Pr\xF3rroga ${prorroga[1] ?? ""}`.trim();
+  if (/^SO$/i.test(s)) return "Penales";
+  return s;
+}
+function comoVa(p, m, fase) {
+  const regla = reglaDe(p);
+  if (!regla || fase === "antes") return null;
+  const total = m.local + m.visita;
+  const unidad = p.deporte === "basquet" ? "puntos" : "goles";
+  if (regla.tipo === "total_goles" && typeof regla.linea === "number") {
+    if (regla.lado === "menos") {
+      if (total > regla.linea) return { texto: "Ya pas\xF3 la l\xEDnea \u2717", bien: false };
+      return { texto: fase === "final" ? "Se cumpli\xF3 \u2713" : "Por ahora va bien", bien: true };
+    }
+    const meta = Math.floor(regla.linea) + 1;
+    if (total >= meta) return { texto: "Ya se cumple \u2713", bien: true, barra: 1 };
+    const faltan = meta - total;
+    return { texto: fase === "final" ? "No lleg\xF3 \u2717" : `Falta${faltan === 1 ? "" : "n"} ${faltan} ${faltan === 1 ? unidad === "goles" ? "gol" : "punto" : unidad}`, bien: false, barra: total / meta };
+  }
+  if (regla.tipo === "ganador" && (regla.equipo === "local" || regla.equipo === "visita")) {
+    const nuestro = regla.equipo === "local" ? m.local : m.visita;
+    const otro = regla.equipo === "local" ? m.visita : m.local;
+    if (fase === "final") return nuestro > otro ? { texto: "Gan\xF3 \u2713", bien: true } : { texto: "No gan\xF3 \u2717", bien: false };
+    if (nuestro > otro) return { texto: "Por ahora va ganando", bien: true };
+    return { texto: nuestro === otro ? "Por ahora empatan" : "Por ahora va perdiendo", bien: false };
+  }
+  return null;
+}
+var fechaEspn = (p) => p.inicio.slice(0, 10).replace(/-/g, "");
+
+// ../app/src/logica/nube.ts
+function limpio2(p) {
+  const o = {};
+  for (const [k, v] of Object.entries(p)) if (v !== void 0 && k !== "ocultoEnHistorial") o[k] = v;
+  return o;
+}
+function conMarca(p, m, cuando) {
+  const o = { ...p, estado: m.estado, marcadoEn: cuando };
+  if (m.estado === "pendiente") {
+    delete o.resultado;
+    delete o.marcador;
+  } else if (m.marcador) {
+    o.marcador = m.marcador;
+    o.resultado = textoDelMarcador(p.pick, m.marcador);
+  }
+  return limpio2(o);
+}
+function marcar(dia, id, m, cuando = Date.now()) {
+  const enGratis = dia.gratis.some((p) => p.id === id);
+  const enPremium = dia.premium.some((p) => p.id === id);
+  if (!enGratis && !enPremium) throw new Error(`No encontr\xE9 el pick ${id}.`);
+  const gratis = dia.gratis.map((p) => p.id === id ? conMarca(p, m, cuando) : p);
+  const premium = dia.premium.map((p) => p.id === id ? conMarca(p, m, cuando) : p);
+  let resultados = dia.resultados.filter((p) => p.id !== id);
+  if (enPremium && m.estado !== "pendiente") resultados = [...resultados, premium.find((p) => p.id === id)];
+  return { gratis, resultados, premium };
+}
+export {
+  comoVa,
+  decidir,
+  equipos,
+  fechaEspn,
+  inicioMs,
+  leerEvento,
+  marcar,
+  rutaEspn
+};

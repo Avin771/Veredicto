@@ -249,7 +249,7 @@ export function Candado({ titulo, detalle, boton, alPresionar }: { titulo: strin
   );
 }
 
-/** Sigue el marcador en vivo del pick (cada minuto, solo mientras se juega). */
+/** Sigue el marcador en vivo del pick (cada 30 segundos mientras se juega). */
 export function useEnVivo(pick: Pick): EnVivo | null {
   const [vivo, setVivo] = useState<EnVivo | null>(null);
   useEffect(() => {
@@ -265,7 +265,7 @@ export function useEnVivo(pick: Pick): EnVivo | null {
       const r = await buscarEnVivo(pick);
       if (!vigente) return;
       setVivo(r);
-      if (r?.fase !== 'final') reloj = setTimeout(mirar, 60_000);
+      if (r?.fase !== 'final') reloj = setTimeout(mirar, r?.fase === 'jugando' ? 30_000 : 60_000);
     };
     mirar();
     return () => {
@@ -279,6 +279,19 @@ export function useEnVivo(pick: Pick): EnVivo | null {
 /** Bloque "EN VIVO · 67'" con el marcador y cómo va el pick. No se muestra si no hay datos. */
 export function MarcadorEnVivo({ pick, tinta }: { pick: Pick; tinta?: string }) {
   const vivo = useEnVivo(pick);
+  const menos = useMenosMovimiento();
+  // Destello verde cuando sube el marcador (gol o punto).
+  const destello = useRef(new Animated.Value(0)).current;
+  const totalAntes = useRef<number | null>(null);
+  const total = vivo ? vivo.marcador.local + vivo.marcador.visita : null;
+  useEffect(() => {
+    if (total === null) return;
+    const antes = totalAntes.current;
+    totalAntes.current = total;
+    if (antes === null || total <= antes || menos) return;
+    destello.setValue(1);
+    Animated.timing(destello, { toValue: 0, duration: 1600, useNativeDriver: false }).start();
+  }, [total, menos]);
   if (!vivo || vivo.fase === 'antes') return null;
   const avance = comoVa(pick, vivo.marcador, vivo.fase);
   const texto = tinta ?? color.texto;
@@ -296,9 +309,11 @@ export function MarcadorEnVivo({ pick, tinta }: { pick: Pick; tinta?: string }) 
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 }} accessible accessibilityLabel={`${l} ${vivo.marcador.local}, ${v} ${vivo.marcador.visita}`}>
         <Iniciales texto={s.local} lado="local" />
-        <Text style={{ fontFamily: fuente.titulo, fontSize: 28, color: texto }}>
-          {vivo.marcador.local} - {vivo.marcador.visita}
-        </Text>
+        <Animated.View style={{ borderRadius: 10, paddingHorizontal: 10, backgroundColor: destello.interpolate({ inputRange: [0, 1], outputRange: ['rgba(198,242,78,0)', 'rgba(198,242,78,0.35)'] }) }}>
+          <Text style={{ fontFamily: fuente.titulo, fontSize: 28, color: texto }}>
+            {vivo.marcador.local} - {vivo.marcador.visita}
+          </Text>
+        </Animated.View>
         <Iniciales texto={s.visita} lado="visita" />
       </View>
       {avance && (

@@ -24,6 +24,12 @@ import { diaConOcultos, premiumDelDiaCantidad } from './src/logica/picks';
 import { premiumDeHoy } from './src/logica/picks';
 import { textoDelPlan, textoDesbloqueados, vencioDeVerdad } from './src/logica/activado';
 import { PremiumActivado } from './src/pantallas/PremiumActivado';
+import { TeAvisamos } from './src/pantallas/TeAvisamos';
+import { BarraAnuncio } from './src/BarraAnuncio';
+import { instalarVersionNueva, pedirCalificacionSiToca, revisarVersionNueva } from './src/tienda';
+import { anunciosDisponibles, cargarIntersticial, intersticialAntesDeAbrir } from './src/anuncios';
+import { avisosDisponibles, guardarPreferencias, leerPreferencias, pedirPermiso, renovar, TODOS } from './src/avisos';
+import { inicioMs } from './src/logica/envivo';
 import { PlanesCompra } from './src/pantallas/PlanesCompra';
 import { comprasDisponibles } from './src/compras';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -178,11 +184,32 @@ function Principal() {
     }
   }, [correo, sesion.premium.activo, sesion.premium.hasta]);
 
+  // Versión nueva en Play: se descarga sola y luego se ofrece reiniciar.
+  const [versionLista, setVersionLista] = useState(false);
+  useEffect(() => {
+    let quitar: (() => void) | undefined;
+    revisarVersionNueva(() => setVersionLista(true)).then((q) => (quitar = q));
+    return () => quitar?.();
+  }, []);
+
+  // Calificación: el día que acierta uno de sus picks (ver tienda.ts).
+  useEffect(() => {
+    if (!carga || pestana !== 'hoy') return;
+    const acierto = carga.archivo.picks.some((p) => p.inicio.slice(0, 10) === hoy && p.estado === 'acertado' && (sesion.premium.activo || p.tipo === 'gratis'));
+    pedirCalificacionSiToca(hoy, acierto);
+  }, [carga, hoy, pestana, sesion.premium.activo]);
+
+  const oferta = useOfertaAvisos(correo, carga, hoy, pestana === 'hoy' && !pickAbierto && !diaCompartir && !celebrar, sesion.premium.activo);
+
   // Botón "atrás" de Android: desde el detalle vuelve a la lista.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       if (celebrar) {
         setCelebrar(false);
+        return true;
+      }
+      if (oferta.mostrar) {
+        oferta.rechazar();
         return true;
       }
       if (pickAbierto) {
@@ -200,7 +227,7 @@ function Principal() {
       return false;
     });
     return () => sub.remove();
-  }, [pickAbierto, pestana, diaCompartir, celebrar]);
+  }, [pickAbierto, pestana, diaCompartir, celebrar, oferta.mostrar]);
 
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
@@ -213,6 +240,16 @@ function Principal() {
   useEffect(() => {
     if (pickAbierto?.tipo === 'premium' && pickAbierto.estado === 'pendiente' && nubeDisponible && !sesion.premium.activo) setPickAbierto(null);
   }, [pickAbierto, sesion.premium.activo]);
+
+  // Quien no tiene Premium ve un intersticial al abrir "Ver por qué" (con las reglas de anuncios.ts).
+  const sinAnuncios = !anunciosDisponibles || sesion.premium.activo;
+  useEffect(() => {
+    if (!sinAnuncios) cargarIntersticial();
+  }, [sinAnuncios]);
+  const abrirPick = async (p: Pick) => {
+    if (!sinAnuncios) await intersticialAntesDeAbrir();
+    setPickAbierto(p);
+  };
 
   const irA = (p: Pestana) => {
     setPickAbierto(null);
@@ -246,11 +283,11 @@ function Principal() {
   } else if (pickVisible) {
     contenido = <Detalle pick={pickVisible} alVolver={() => setPickAbierto(null)} marca={pickVisible.tipo === 'premium' ? marca : undefined} />;
   } else if (pestana === 'hoy') {
-    contenido = <Hoy archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alIrPremium={() => irA('premium')} alCompartir={tarjetaDe(hoy) ? () => setDiaCompartir(hoy) : undefined} />;
+    contenido = <Hoy archivo={carga.archivo} hoy={hoy} alVerPick={abrirPick} alIrPremium={() => irA('premium')} alCompartir={tarjetaDe(hoy) ? () => setDiaCompartir(hoy) : undefined} />;
   } else if (pestana === 'historial') {
-    contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} alCompartir={(d) => (tarjetaDe(d) ? () => setDiaCompartir(d) : undefined)} />;
+    contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={abrirPick} alCompartir={(d) => (tarjetaDe(d) ? () => setDiaCompartir(d) : undefined)} />;
   } else {
-    contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={setPickAbierto} marca={marca} candado={candadoPremium(sesion, () => irA('cuenta'))}
+    contenido = <Premium archivo={carga.archivo} hoy={hoy} alVerPick={abrirPick} marca={marca} candado={candadoPremium(sesion, () => irA('cuenta'))}
         compra={comprasDisponibles ? <PlanesCompra usuario={sesion.usuario ?? null} alEntrar={() => irA('cuenta')} /> : undefined}
       />;
   }
@@ -274,7 +311,19 @@ function Principal() {
         {carga && sinConexion && <FranjaSinConexion desde={momentoLegible(carga.guardadoEn)} />}
         {contenido}
       </ScrollView>
+      {versionLista && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={instalarVersionNueva}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: color.lima }}
+        >
+          <Text style={{ flex: 1, fontFamily: fuente.negrita, fontSize: 14, color: color.fondo }}>Hay una versión nueva de Veredicto lista.</Text>
+          <Text style={{ fontFamily: fuente.titulo, fontSize: 14, color: color.fondo }}>Reiniciar</Text>
+        </Pressable>
+      )}
+      {!sinAnuncios && !celebrar && !oferta.mostrar && !pickAbierto && !diaCompartir && (pestana === 'hoy' || pestana === 'historial') && <BarraAnuncio />}
       <MenuInferior activa={pickAbierto || diaCompartir ? null : pestana} alElegir={irA} abajo={insets.bottom} />
+      {oferta.mostrar && <TeAvisamos abajo={insets.bottom} ocupado={oferta.ocupado} alAceptar={oferta.aceptar} alRechazar={oferta.rechazar} />}
       {celebrar && (
         <PremiumActivado
           desbloqueados={textoDesbloqueados(carga ? Math.max(premiumDelDiaCantidad(carga.archivo, hoy), premiumDeHoy(carga.archivo.picks, hoy).length) : 0)}
@@ -289,6 +338,65 @@ function Principal() {
       )}
     </View>
   );
+}
+
+/**
+ * "¿Te avisamos?": sale una vez, en Hoy, cuando la persona ya entró con Google y ve los picks de hoy.
+ * Si dice "Ahora no", se ofrece una sola vez más: la primera vez que acierte uno de sus picks después de eso.
+ */
+function useOfertaAvisos(correo: string | undefined, carga: Carga | null, hoy: string, enHoy: boolean, premium: boolean) {
+  const [mostrar, setMostrar] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const clave = correo ? `veredicto:avisos-oferta:${correo}` : null;
+
+  // Al abrir la app, se renueva la dirección de avisos (puede cambiar).
+  useEffect(() => {
+    if (avisosDisponibles && correo) renovar(correo);
+  }, [correo]);
+
+  useEffect(() => {
+    if (!avisosDisponibles || !clave || !correo || !carga || !enHoy) return;
+    const deHoy = carga.archivo.picks.filter((p) => p.inicio.slice(0, 10) === hoy && !p.ocultoEnHistorial);
+    if (!deHoy.length) return;
+    let vivo = true;
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    (async () => {
+      const [v, pref] = await Promise.all([AsyncStorage.getItem(clave).catch(() => null), leerPreferencias(correo)]);
+      if (!vivo || pref.activo || v === 'si' || v === 'no2') return;
+      if (v?.startsWith('no:')) {
+        const desde = Number(v.slice(3));
+        const acerto = carga.archivo.picks.some((p) => p.estado === 'acertado' && inicioMs(p) > desde && (premium || p.tipo === 'gratis'));
+        if (!acerto) return;
+      }
+      reloj = setTimeout(() => vivo && setMostrar(true), 1500);
+    })();
+    return () => {
+      vivo = false;
+      if (reloj) clearTimeout(reloj);
+    };
+  }, [clave, correo, carga, hoy, enHoy, premium]);
+
+  const aceptar = async () => {
+    if (!clave || !correo) return;
+    setOcupado(true);
+    try {
+      if (await pedirPermiso()) await guardarPreferencias(correo, { activo: true, tipos: { ...TODOS } });
+    } catch {
+      // si falla, puede activarlo en Cuenta
+    }
+    await AsyncStorage.setItem(clave, 'si').catch(() => {});
+    setOcupado(false);
+    setMostrar(false);
+  };
+
+  const rechazar = async () => {
+    setMostrar(false);
+    if (!clave) return;
+    const v = await AsyncStorage.getItem(clave).catch(() => null);
+    await AsyncStorage.setItem(clave, v?.startsWith('no:') ? 'no2' : `no:${Date.now()}`).catch(() => {});
+  };
+
+  return { mostrar, ocupado, aceptar, rechazar };
 }
 
 /** En la web, quien no tiene Premium ve un candado en vez de los picks. */

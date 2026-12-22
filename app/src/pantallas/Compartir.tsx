@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 import { Boton, JuegoResponsable } from '../componentes';
-import { compartirTarjeta, guardarTarjeta, sePuedeGuardar } from '../compartir';
+import { compartirTarjeta, conImagen, guardarTarjeta, sePuedeGuardar } from '../compartir';
 import { PIE, type TarjetaDia } from '../logica/compartir';
 import { color, e, fuente } from '../tema';
 
@@ -10,9 +10,10 @@ import { color, e, fuente } from '../tema';
 export function Compartir({ tarjeta, alVolver }: { tarjeta: TarjetaDia; alVolver: () => void }) {
   const [aviso, setAviso] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const vista = useRef<ComponentRef<typeof View>>(null);
   const hacer = async (f: typeof compartirTarjeta) => {
     setOcupado(true);
-    setAviso(await f(tarjeta));
+    setAviso(await f(tarjeta, vista.current));
     setOcupado(false);
   };
   return (
@@ -23,7 +24,7 @@ export function Compartir({ tarjeta, alVolver }: { tarjeta: TarjetaDia; alVolver
       <Text style={e.h1} accessibilityRole="header">Compartir</Text>
       <Text style={e.sub}>Tu día en una imagen para WhatsApp o Instagram.</Text>
 
-      <View style={{ backgroundColor: color.tarjeta, borderColor: color.borde, borderWidth: 1, borderRadius: 20, padding: 18, gap: 10 }}>
+      <View ref={vista} collapsable={false} style={{ backgroundColor: color.tarjeta, borderColor: color.borde, borderWidth: 1, borderRadius: 20, padding: 18, gap: 10 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ width: 26, height: 26, borderRadius: 7, backgroundColor: color.lima, alignItems: 'center', justifyContent: 'center' }}>
             <Svg width={16} height={16} viewBox="0 0 96 96">
@@ -45,7 +46,7 @@ export function Compartir({ tarjeta, alVolver }: { tarjeta: TarjetaDia; alVolver
 
       <View style={e.fila}>
         <View style={{ flex: 1 }}>
-          <Boton texto={ocupado ? 'Preparando…' : sePuedeGuardar ? 'Compartir imagen' : 'Compartir'} alPresionar={() => !ocupado && hacer(compartirTarjeta)} />
+          <Boton texto={ocupado ? 'Preparando…' : conImagen ? 'Compartir imagen' : 'Compartir'} alPresionar={() => !ocupado && hacer(compartirTarjeta)} />
         </View>
         {sePuedeGuardar && (
           <View style={{ flex: 1 }}>

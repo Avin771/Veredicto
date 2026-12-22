@@ -1,0 +1,108 @@
+{
+  "project_info": {
+    "project_number": "562300331434",
+    "project_id": "veredicto-ac70c",
+    "storage_bucket": "veredicto-ac70c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:562300331434:android:51ebbd69c32365e40337d3",
+        "android_client_info": {
+          "package_name": "com.avinova.veredicto"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "562300331434-1ud313nihf3lhi7l8vnib4kabb6pegnj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.avinova.veredicto",
+            "certificate_hash": "96381bd0e7915918c62320cdaba2668ebca8c2fe"
+          }
+        },
+        {
+          "client_id": "562300331434-b8bttmvakj1gu8vchgr5kbr8b481gnf9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.avinova.veredicto",
+            "certificate_hash": "0407f3ee406c57b17028663f4821f38dd805926a"
+          }
+        },
+        {
+          "client_id": "562300331434-krqkh42r9br5rf2mv9lo09enjh5dntmb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.avinova.veredicto",
+            "certificate_hash": "17f97e208f036d7dd0de5a439f16d6a699aad491"
+          }
+        },
+        {
+          "client_id": "562300331434-oe7jefpv5kmnj2a2gcjlek3p3e2tgnvf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.avinova.veredicto",
+            "certificate_hash": "1a1001b4421abf8952672f38fca5f9bcc09740e0"
+          }
+        },
+        {
+          "client_id": "562300331434-sn6sqnaar6aseflkbspv8lkjlj3uvkb7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCLPw7t5egVbSu3UDmYCtlbYNMK4KN9GI8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "562300331434-sn6sqnaar6aseflkbspv8lkjlj3uvkb7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:562300331434:android:acb60f48fba6a6e10337d3",
+        "android_client_info": {
+          "package_name": "com.veredicto.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "562300331434-t14u6cnnaogbevbpjun2d9biiiqdd7n7.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.veredicto.app",
+            "certificate_hash": "0407f3ee406c57b17028663f4821f38dd805926a"
+          }
+        },
+        {
+          "client_id": "562300331434-sn6sqnaar6aseflkbspv8lkjlj3uvkb7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCLPw7t5egVbSu3UDmYCtlbYNMK4KN9GI8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "562300331434-sn6sqnaar6aseflkbspv8lkjlj3uvkb7.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

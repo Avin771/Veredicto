@@ -7,3 +7,6 @@ export async function prepararAnuncios(): Promise<boolean> {
 export async function verVideo(): Promise<ResultadoVideo> {
   return 'sin-video';
 }
+export const ID_BARRA: string | null = null;
+export async function cargarIntersticial(): Promise<void> {}
+export async function intersticialAntesDeAbrir(): Promise<void> {}

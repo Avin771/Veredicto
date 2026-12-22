@@ -25,7 +25,8 @@ test('liga de ESPN', () => {
 
 test('encuentra el partido, aunque ESPN tenga local y visita al revés', () => {
   const eventos = [ev(['Boston Bruins', 'BOS', '1'], ['Philadelphia Flyers', 'PHI', '0']), ev(['Anaheim Ducks', 'ANA', '2'], ['Edmonton Oilers', 'EDM', '3'])];
-  assert.deepEqual(leerEvento(base({}), eventos), { fase: 'jugando', marcador: { local: 3, visita: 2 }, reloj: '2.º periodo 12:30' });
+  const e = leerEvento(base({}), eventos)!;
+  assert.deepEqual({ fase: e.fase, marcador: e.marcador, reloj: e.reloj, prorroga: e.prorroga, suspendido: e.suspendido }, { fase: 'jugando', marcador: { local: 3, visita: 2 }, reloj: '2.º periodo 12:30', prorroga: false, suspendido: false });
   assert.equal(leerEvento(base({ partido: 'Toronto vs Washington' }), eventos), null);
 });
 

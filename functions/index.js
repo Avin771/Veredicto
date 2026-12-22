@@ -1,11 +1,17 @@
 // Servidor de compras de Veredicto (Firebase Functions).
 // - verificarCompra: la app manda la compra; se comprueba con Google Play y se activa el Premium.
 // - avisoPlay: Google avisa renovaciones, cancelaciones y reembolsos; se actualiza el Premium.
+// - seguirPartidos: cada 2 minutos sigue los partidos de los picks en ESPN, los marca solos
+//   y manda los avisos (picks del día, inicio, goles de fútbol y NHL, resultado).
 // Corre con la cuenta de servicio que Iván autorizó en Play Console.
 import { createHash } from 'node:crypto';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { getMessaging } from 'firebase-admin/messaging';
+import { fechaEspn, leerEvento, marcar, rutaEspn } from './app-logica.js';
+import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia } from './partidos.js';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { Timestamp, getFirestore } from 'firebase-admin/firestore';
@@ -19,6 +25,7 @@ setGlobalOptions({
 });
 initializeApp();
 const db = getFirestore();
+db.settings({ ignoreUndefinedProperties: true });
 const google = new GoogleAuth({ scopes: ['https://www.googleapis.com/auth/androidpublisher'] });
 const API = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PAQUETE}/purchases`;
 
@@ -90,3 +97,170 @@ export const avisoPlay = onMessagePublished('play-avisos', async (evento) => {
   const s = await aplicar(token, uid, correo);
   logger.info('Aviso aplicado', { correo, tipo: aviso.subscriptionNotification.notificationType, estado: s.estado });
 });
+
+// ---- Seguimiento de partidos, marca automática y avisos ----
+
+async function espn(url) {
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    return r.ok ? await r.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Córners y remates de cada equipo (fútbol), del resumen del partido en ESPN. */
+async function estadisticas(ruta, vivo) {
+  if (!vivo.id || !vivo.idLocal || !ruta.startsWith('soccer/')) return {};
+  const j = await espn(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/summary?event=${vivo.id}`);
+  const equipos = j?.boxscore?.teams ?? [];
+  const local = equipos.find((t) => t.team?.id === vivo.idLocal);
+  const visita = equipos.find((t) => t.team?.id && t.team.id !== vivo.idLocal);
+  if (!local || !visita) return {};
+  const dato = (nombre) => {
+    const n = (t) => Number(t.statistics?.find((x) => x.name === nombre)?.displayValue);
+    const [a, b] = [n(local), n(visita)];
+    return Number.isFinite(a) && Number.isFinite(b) ? { local: a, visita: b } : undefined;
+  };
+  return { corners: dato('wonCorners'), remates: dato('totalShots') };
+}
+
+/** Quiénes tienen los avisos activos, con su Premium al día. */
+async function personas() {
+  const docs = (await db.collection('avisos').get()).docs;
+  if (!docs.length) return [];
+  const correoDe = (d) => String(d.get('correo') ?? '').toLowerCase();
+  const correos = [...new Set(docs.map(correoDe).filter(Boolean))];
+  const prem = correos.length ? await db.getAll(...correos.map((c) => db.doc(`premium/${c}`))) : [];
+  const activos = new Set(prem.filter((d) => d.exists && d.get('hasta')?.toMillis?.() > Date.now()).map((d) => d.id));
+  return docs
+    .map((d) => ({
+      ref: d.ref,
+      token: d.get('token'),
+      tipos: { picks: true, inicio: true, gol: true, resultado: true, ...(d.get('tipos') ?? {}) },
+      extra: d.get('extra'),
+      premium: activos.has(correoDe(d)),
+    }))
+    .filter((x) => typeof x.token === 'string' && x.token.length > 0);
+}
+
+/** Manda los avisos. Si un teléfono ya no existe (desinstaló la app), se borra su dirección. */
+async function enviar(mensajes) {
+  for (let i = 0; i < mensajes.length; i += 500) {
+    const lote = mensajes.slice(i, i + 500);
+    const r = await getMessaging().sendEach(
+      lote.map((m) => ({
+        token: m.persona.token,
+        notification: { title: m.titulo, body: m.cuerpo },
+        android: { priority: 'high', notification: { channelId: 'avisos', tag: m.etiqueta, color: '#C6F24E' } },
+      })),
+    );
+    r.responses.forEach((x, k) => {
+      const codigo = x.error?.code ?? '';
+      if (!x.success && /registration-token-not-registered|invalid-registration-token/.test(codigo)) lote[k].persona.ref.delete().catch(() => {});
+    });
+    logger.info(`Avisos enviados: ${r.successCount} de ${lote.length}.`);
+  }
+}
+
+/** Marca el pick igual que Iván en Opciones de desarrollador (y su copia del pick extra). */
+async function marcarEnFirestore(dia, id, marca) {
+  const refPub = db.doc(`picks_publicos/${dia}`);
+  const refPrem = db.doc(`picks_premium/${dia}`);
+  const refExtra = db.doc(`picks_extra/${dia}`);
+  return db.runTransaction(async (tx) => {
+    const [pub, prem, ext] = await tx.getAll(refPub, refPrem, refExtra);
+    if (!pub.exists) return false;
+    const antes = { gratis: pub.get('gratis') ?? [], resultados: pub.get('resultados') ?? [], premium: prem.exists ? prem.get('premium') ?? [] : [] };
+    const actual = [...antes.gratis, ...antes.premium].find((p) => p.id === id);
+    if (!actual) return false;
+    // Si Iván ya lo marcó (o lo cambió) a mano, manda lo suyo.
+    if (marca.soloMarcador ? actual.estado !== marca.estado : actual.estado !== 'pendiente') return false;
+    const despues = marcar(antes, id, { estado: marca.estado, marcador: marca.marcador });
+    tx.update(refPub, { gratis: despues.gratis, resultados: despues.resultados });
+    if (prem.exists) tx.update(refPrem, { premium: despues.premium });
+    if (ext.exists && ext.get('pick')?.id === id) tx.update(refExtra, { pick: despues.premium.find((p) => p.id === id) });
+    return true;
+  });
+}
+
+/** "Ya salieron los picks de hoy": una vez por día, en cuanto están publicados (de 00:00 a 12:00). */
+async function avisarPicksDelDia(hoy, d, ahora) {
+  if (!d || new Date(ahora - 5 * 3600_000).getUTCHours() >= 12) return;
+  const ref = db.doc(`avisos_dia/${hoy}`);
+  const toca = await db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).exists) return false;
+    tx.set(ref, { enviado: Timestamp.now() });
+    return true;
+  });
+  if (!toca) return;
+  const gratis = d.gratis.filter((p) => !p.ocultoEnHistorial);
+  const mensajes = [];
+  for (const persona of await personas()) {
+    if (!persona.tipos.picks) continue;
+    const t = textoPicksDelDia(gratis, d.premium, persona.premium);
+    if (t) mensajes.push({ persona, ...t, etiqueta: `picks-${hoy}` });
+  }
+  await enviar(mensajes);
+}
+
+export const seguirPartidos = onSchedule(
+  { schedule: 'every 2 minutes', timeZone: 'America/Guayaquil', timeoutSeconds: 110, maxInstances: 1, retryCount: 0, memory: '256MiB' },
+  async () => {
+    const ahora = Date.now();
+    const hoy = diaEcuador(ahora);
+    const lista = [];
+    const dias = {};
+    for (const dia of [diaEcuador(ahora - 86_400_000), hoy]) {
+      const [pub, prem] = await Promise.all([db.doc(`picks_publicos/${dia}`).get(), db.doc(`picks_premium/${dia}`).get()]);
+      if (!pub.exists || pub.get('publicar_desde').toMillis() > ahora) continue;
+      const gratis = pub.get('gratis') ?? [];
+      const premium = prem.exists ? prem.get('premium') ?? [] : [];
+      dias[dia] = { gratis, premium };
+      for (const p of gratis) lista.push({ p, dia, tipo: 'gratis', esExtra: false });
+      premium.forEach((p, i) => lista.push({ p, dia, tipo: 'premium', esExtra: i === 1 }));
+    }
+
+    await avisarPicksDelDia(hoy, dias[hoy], ahora);
+
+    const seguir = lista.filter((x) => !x.p.ocultoEnHistorial && enVentana(x.p, ahora) && rutaEspn(x.p));
+    if (!seguir.length) return;
+    const segs = await db.getAll(...seguir.map((x) => db.doc(`seguimiento/${x.p.id}`)));
+    const marcadores = new Map();
+    const porAvisar = [];
+    for (const [k, x] of seguir.entries()) {
+      const seg = segs[k].exists ? segs[k].data() : {};
+      if (x.p.estado !== 'pendiente' && !(seg.adelantado && !seg.cerrado)) continue;
+      const ruta = rutaEspn(x.p);
+      const clave = `${ruta}|${fechaEspn(x.p)}`;
+      if (!marcadores.has(clave)) marcadores.set(clave, espn(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard?dates=${fechaEspn(x.p)}`));
+      const j = await marcadores.get(clave);
+      const vivo = j ? leerEvento(x.p, j.events ?? []) : null;
+      if (!vivo) continue;
+      if (necesitaEstadisticas(x.p) && vivo.fase !== 'antes') Object.assign(vivo, await estadisticas(ruta, vivo));
+      const r = paso(x.p, vivo, seg);
+      let avisos = r.avisos;
+      if (r.marca) {
+        const hecho = await marcarEnFirestore(x.dia, x.p.id, r.marca).catch((err) => {
+          logger.error(`No se pudo marcar ${x.p.id}`, err);
+          return false;
+        });
+        if (hecho) logger.info(`Marcado solo: ${x.p.id} → ${r.marca.estado} (${r.marca.marcador.local}-${r.marca.marcador.visita})${r.marca.soloMarcador ? ', marcador final' : ''}.`);
+        else avisos = avisos.filter((a) => a.tipo !== 'resultado');
+      }
+      await segs[k].ref.set({ ...r.seg, actualizado: Timestamp.now() });
+      for (const a of avisos) porAvisar.push({ a, x, vivo });
+    }
+    if (!porAvisar.length) return;
+    const gente = await personas();
+    const mensajes = [];
+    for (const { a, x, vivo } of porAvisar) {
+      const t = textoDelAviso(a, x.p, vivo);
+      if (!t) continue;
+      for (const persona of gente) {
+        if (persona.tipos[a.tipo] && loVe({ tipo: x.tipo, dia: x.dia, esExtra: x.esExtra }, persona)) mensajes.push({ persona, ...t, etiqueta: `${x.p.id}-${a.tipo}` });
+      }
+    }
+    await enviar(mensajes);
+  },
+);

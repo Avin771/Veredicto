@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { loVe, paso, textoDelAviso, textoPicksDelDia } from '../partidos.js';
+
+const pick = (c = {}) => ({ id: 'x', inicio: '2026-12-21T12:00', deporte: 'futbol', partido: 'Chelsea vs Aston Villa', pick: 'Más de 2.5 goles', tipo: 'gratis', probabilidad: 60, estado: 'pendiente', ...c });
+const vivo = (fase, l, v, extra = {}) => ({ fase, marcador: { local: l, visita: v }, reloj: fase === 'final' ? 'Final' : "67'", ...extra });
+
+test('aviso de inicio una sola vez, y no si ya iba avanzado cuando lo vimos', () => {
+  let r = paso(pick(), vivo('antes', 0, 0));
+  assert.deepEqual(r.avisos, []);
+  r = paso(pick(), vivo('jugando', 0, 0), r.seg);
+  assert.deepEqual(r.avisos.map((a) => a.tipo), ['inicio']);
+  r = paso(pick(), vivo('jugando', 0, 0), r.seg);
+  assert.deepEqual(r.avisos, []);
+  assert.deepEqual(paso(pick(), vivo('jugando', 1, 0)).avisos, []); // primera vez que lo vemos ya jugando
+});
+
+test('gol: avisa quién marcó; no en básquet', () => {
+  const r = paso(pick(), vivo('jugando', 1, 0), { fase: 'jugando', marcador: { local: 0, visita: 0 }, inicioAvisado: true });
+  assert.deepEqual(r.avisos, [{ tipo: 'gol', quien: 'local' }]);
+  const b = paso(pick({ deporte: 'basquet', pick: 'Menos de 230.5 puntos' }), vivo('jugando', 50, 48), { fase: 'jugando', marcador: { local: 40, visita: 40 }, inicioAvisado: true });
+  assert.deepEqual(b.avisos, []);
+});
+
+test('más de 2.5: el 3.er gol se confirma en la revisión siguiente (por el VAR)', () => {
+  const seg = { fase: 'jugando', marcador: { local: 2, visita: 0 }, inicioAvisado: true };
+  const r1 = paso(pick(), vivo('jugando', 2, 1), seg);
+  assert.equal(r1.marca, null);
+  assert.deepEqual(r1.seg.pendiente, { estado: 'acertado' });
+  const r2 = paso(pick(), vivo('jugando', 2, 1), r1.seg);
+  assert.deepEqual(r2.marca, { estado: 'acertado', marcador: { local: 2, visita: 1 } });
+  assert.deepEqual(r2.avisos, [{ tipo: 'resultado', estado: 'acertado' }]);
+  // Gol anulado entre las dos revisiones: no se marca.
+  const r3 = paso(pick(), vivo('jugando', 2, 0), r1.seg);
+  assert.equal(r3.marca, null);
+  assert.equal(r3.seg.pendiente, null);
+  // Al terminar, se pone el marcador final sin volver a avisar.
+  const r4 = paso(pick({ estado: 'acertado' }), vivo('final', 3, 1), r2.seg);
+  assert.deepEqual(r4.marca, { estado: 'acertado', marcador: { local: 3, visita: 1 }, soloMarcador: true });
+  assert.deepEqual(r4.avisos, [{ tipo: 'gol', quien: 'local' }]); // el gol final sí se avisa, el resultado no se repite
+  assert.equal(paso(pick({ estado: 'acertado' }), vivo('final', 3, 1), r4.seg).marca, null);
+});
+
+test('al final se marca enseguida; suspendido no se marca', () => {
+  const r = paso(pick(), vivo('final', 1, 0), { fase: 'jugando', marcador: { local: 1, visita: 0 }, inicioAvisado: true });
+  assert.deepEqual(r.marca, { estado: 'fallado', marcador: { local: 1, visita: 0 } });
+  assert.equal(paso(pick(), vivo('final', 3, 0, { suspendido: true }), {}).marca, null);
+});
+
+test('textos de los avisos', () => {
+  const p = pick();
+  assert.deepEqual(textoDelAviso({ tipo: 'inicio' }, p, vivo('jugando', 0, 0)), { titulo: 'Empezó Chelsea vs Aston Villa', cuerpo: 'Tu pick: Más de 2.5 goles' });
+  assert.deepEqual(textoDelAviso({ tipo: 'gol', quien: 'visita' }, p, vivo('jugando', 1, 1)), { titulo: '⚽ ¡Gol de Aston Villa! Chelsea 1-1 Aston Villa', cuerpo: "67' · Tu pick: Más de 2.5 goles · Falta 1 gol" });
+  assert.equal(textoDelAviso({ tipo: 'resultado', estado: 'acertado' }, p, vivo('final', 2, 1)).titulo, 'Tu pick acertó ✅');
+  assert.deepEqual(textoPicksDelDia([pick({ probabilidad: 58 })], [pick({ probabilidad: 63 }), pick({ probabilidad: 61 })], true), { titulo: 'Ya salieron los picks de hoy', cuerpo: '3 picks · el más probable al 63%' });
+  assert.equal(textoPicksDelDia([pick({ probabilidad: 58 })], [], false).cuerpo, '1 pick gratis · el más probable al 58%');
+});
+
+test('quién ve cada pick', () => {
+  const gratis = { tipo: 'gratis' };
+  const prem = { tipo: 'premium', dia: '2026-12-21', esExtra: false };
+  const extra = { tipo: 'premium', dia: '2026-12-21', esExtra: true };
+  assert.equal(loVe(gratis, { premium: false }), true);
+  assert.equal(loVe(prem, { premium: false, extra: '2026-12-21' }), false);
+  assert.equal(loVe(extra, { premium: false, extra: '2026-12-21' }), true);
+  assert.equal(loVe(extra, { premium: false, extra: '2026-12-20' }), false);
+  assert.equal(loVe(prem, { premium: true }), true);
+});

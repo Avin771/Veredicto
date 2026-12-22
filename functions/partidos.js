@@ -1,0 +1,115 @@
+// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (cada 2 minutos).
+// Todo aquí es "puro" (sin internet ni base de datos) para poder probarlo.
+import { comoVa, decidir, equipos } from './app-logica.js';
+
+/** Día de hoy en Ecuador (UTC-5): "2026-12-21". */
+export const diaEcuador = (ms) => new Date(ms - 5 * 3600_000).toISOString().slice(0, 10);
+
+/** ¿Se sigue el partido? Desde 10 min antes del inicio hasta 5 h después. */
+export function enVentana(p, ahora) {
+  const i = Date.parse(`${p.inicio}:00-05:00`);
+  return ahora >= i - 10 * 60_000 && ahora <= i + 5 * 3600_000;
+}
+
+/** ¿Este pick necesita las estadísticas del partido (córners o remates)? */
+export const necesitaEstadisticas = (p) => /c[oó]rner|remate/i.test(p.pick);
+
+/**
+ * Un paso del seguimiento de un pick.
+ * - seg: lo guardado de la revisión anterior ({ fase, marcador, inicioAvisado, pendiente, adelantado, cerrado }).
+ * - vivo: lo que dice ESPN ahora (fase, marcador, reloj, ...), más córners/remates si hacen falta.
+ * Devuelve { seg, avisos: [{ tipo, ... }], marca: { estado, marcador } | null }.
+ */
+export function paso(p, vivo, seg = {}) {
+  const nuevo = { ...seg, fase: vivo.fase, marcador: vivo.marcador };
+  const avisos = [];
+  let marca = null;
+  const deGoles = p.deporte === 'futbol' || p.deporte === 'hockey';
+
+  // Empezó el partido (una sola vez; si ya iba más de 20 minutos cuando lo vimos, no se avisa tarde).
+  if (vivo.fase === 'jugando' && !seg.inicioAvisado) {
+    nuevo.inicioAvisado = true;
+    if (seg.fase === 'antes') avisos.push({ tipo: 'inicio' });
+  }
+
+  // Gol (fútbol y NHL): el marcador subió respecto a la revisión anterior.
+  if (deGoles && seg.marcador && vivo.fase !== 'antes') {
+    const antes = seg.marcador.local + seg.marcador.visita;
+    const ahora = vivo.marcador.local + vivo.marcador.visita;
+    if (ahora > antes) {
+      const quien = vivo.marcador.local > seg.marcador.local && vivo.marcador.visita > seg.marcador.visita ? null : vivo.marcador.local > seg.marcador.local ? 'local' : 'visita';
+      avisos.push({ tipo: 'gol', quien });
+    }
+  }
+
+  // Ya marcado antes del final (por ejemplo, el 3.er gol en "Más de 2.5"): al terminar, se pone el marcador final.
+  if (p.estado !== 'pendiente') {
+    if (seg.adelantado && !seg.cerrado && vivo.fase === 'final' && !vivo.suspendido) {
+      marca = { estado: p.estado, marcador: vivo.marcador, soloMarcador: true };
+      nuevo.cerrado = true;
+    }
+    return { seg: nuevo, avisos, marca };
+  }
+
+  // Marca automática.
+  const d = decidir(p, vivo);
+  if (!d) {
+    nuevo.pendiente = null;
+  } else if (!d.adelantado || seg.pendiente?.estado === d.estado) {
+    // Al final se marca enseguida; antes del final, solo si la revisión anterior decía lo mismo (por el VAR).
+    marca = { estado: d.estado, marcador: d.marcador };
+    nuevo.pendiente = null;
+    nuevo.adelantado = d.adelantado;
+    nuevo.cerrado = !d.adelantado;
+    avisos.push({ tipo: 'resultado', estado: d.estado });
+  } else {
+    nuevo.pendiente = { estado: d.estado };
+  }
+  return { seg: nuevo, avisos, marca };
+}
+
+const corto = (n) => n.replace(/\s+(FC|CF|SC)$/i, '');
+
+/** Título y texto de cada aviso. */
+export function textoDelAviso(aviso, p, vivo) {
+  const [l, v] = equipos(p.partido).map(corto);
+  const m = vivo.marcador;
+  const marcador = `${l} ${m.local}-${m.visita} ${v}`;
+  if (aviso.tipo === 'inicio') return { titulo: `Empezó ${l} vs ${v}`, cuerpo: `Tu pick: ${p.pick}` };
+  if (aviso.tipo === 'gol') {
+    const icono = p.deporte === 'hockey' ? '🏒' : '⚽';
+    const avance = comoVa(p, m, vivo.fase);
+    const quien = aviso.quien === 'local' ? ` de ${l}` : aviso.quien === 'visita' ? ` de ${v}` : '';
+    return {
+      titulo: `${icono} ¡Gol${quien}! ${marcador}`,
+      cuerpo: [vivo.reloj, `Tu pick: ${p.pick}`, avance?.texto].filter(Boolean).join(' · '),
+    };
+  }
+  if (aviso.tipo === 'resultado') {
+    return aviso.estado === 'acertado'
+      ? { titulo: 'Tu pick acertó ✅', cuerpo: `${l} vs ${v} · ${p.pick} · ${m.local}-${m.visita}` }
+      : { titulo: 'Tu pick falló', cuerpo: `${l} vs ${v} · ${p.pick} · ${m.local}-${m.visita}` };
+  }
+  return null;
+}
+
+/** Texto de "Ya salieron los picks de hoy" para quien es Premium o no. */
+export function textoPicksDelDia(gratis, premium, esPremium) {
+  const lista = esPremium ? [...gratis, ...premium] : gratis;
+  if (!lista.length) return null;
+  const mejor = Math.max(...lista.map((p) => p.probabilidad));
+  const n = lista.length;
+  return {
+    titulo: 'Ya salieron los picks de hoy',
+    cuerpo: esPremium ? `${n} ${n === 1 ? 'pick' : 'picks'} · el más probable al ${mejor}%` : `${n} ${n === 1 ? 'pick gratis' : 'picks gratis'} · el más probable al ${mejor}%`,
+  };
+}
+
+/**
+ * ¿Esta persona ve este pick? Gratis: todos. Premium: quien tiene Premium,
+ * o el pick extra del día para quien vio el video.
+ */
+export function loVe(pick, persona) {
+  if (pick.tipo === 'gratis') return true;
+  return persona.premium || (pick.esExtra && persona.extra === pick.dia);
+}

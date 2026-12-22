@@ -48,6 +48,22 @@ async function activar(correo, token, extra = {}) {
   });
   return r.status;
 }
+/** Guarda la dirección de avisos como lo haría la app. */
+async function guardarAviso(uid, token, cambios = {}) {
+  const fields = {
+    token: { stringValue: 'token-de-prueba' },
+    correo: { stringValue: CORREO },
+    tipos: { mapValue: { fields: { picks: { booleanValue: true }, inicio: { booleanValue: true }, gol: { booleanValue: false }, resultado: { booleanValue: true } } } },
+    actualizado: { timestampValue: new Date().toISOString() },
+    ...cambios,
+  };
+  const r = await fetch(`${API}/avisos/${uid}?key=${CLAVE_WEB}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ fields }),
+  });
+  return r.status;
+}
 async function borrar(ruta, token) {
   const r = await fetch(`${API}/${ruta}?key=${CLAVE_WEB}`, { method: 'DELETE', headers: token ? { Authorization: `Bearer ${token}` } : {} });
   return r.status;
@@ -106,6 +122,20 @@ try {
   revisar('activarse Premium a sí mismo', await activar(CORREO, token), 'bloqueado');
   revisar('activar Premium a otro', await activar(OTRO, token), 'bloqueado');
 
+  console.log('\nAvisos (notificaciones)');
+  revisar('sin sesión, guardar una dirección de avisos', await guardarAviso(UID, null), 'bloqueado');
+  revisar('guardar su dirección de avisos', await guardarAviso(UID, token), 'permitido');
+  revisar('anotar el pick extra del día', await guardarAviso(UID, token, { extra: { stringValue: '2026-12-21' } }), 'permitido');
+  revisar('leer su dirección de avisos', await leer(`avisos/${UID}`, token), 'permitido');
+  revisar('guardar la dirección de otra persona', await guardarAviso('otra-persona', token), 'bloqueado');
+  revisar('guardar avisos con el correo de otro', await guardarAviso(UID, token, { correo: { stringValue: OTRO } }), 'bloqueado');
+  revisar('guardar avisos con un campo de más', await guardarAviso(UID, token, { premium: { booleanValue: true } }), 'bloqueado');
+  await doc('avisos/otra-persona').set({ token: 'x', correo: OTRO });
+  revisar('leer la dirección de otra persona', await leer('avisos/otra-persona', token), 'bloqueado');
+  revisar('lista de direcciones de avisos', await listar('avisos', token), 'bloqueado');
+  revisar('borrar la dirección de otra persona', await borrar('avisos/otra-persona', token), 'bloqueado');
+  revisar('borrar su dirección (al cerrar sesión)', await borrar(`avisos/${UID}`, token), 'permitido');
+
   console.log('\nCon Premium vencido');
   await doc(`premium/${CORREO}`).set({ hasta: new Date(Date.now() - 60_000), tipo: 'privado' });
   revisar('Premium de hoy', await leer(PRUEBAS[2], token), 'bloqueado');
@@ -148,7 +178,7 @@ try {
   revisar('marcar un resultado', await cambiar(PRUEBAS[0], sinVerificar, 'gratis'), 'bloqueado');
   revisar('activar Premium a otro', await activar(OTRO, sinVerificar), 'bloqueado');
 } finally {
-  await Promise.all([...PRUEBAS, `premium/${CORREO}`, `admins/${CORREO}`, 'picks_publicos/prueba-nuevo', `premium/${OTRO}`, 'premium/no-es-correo', 'premium/Cliente@veredicto.test'].map((r) => doc(r).delete().catch(() => {})));
+  await Promise.all([...PRUEBAS, `premium/${CORREO}`, `admins/${CORREO}`, 'picks_publicos/prueba-nuevo', `premium/${OTRO}`, `avisos/${UID}`, 'avisos/otra-persona', 'premium/no-es-correo', 'premium/Cliente@veredicto.test'].map((r) => doc(r).delete().catch(() => {})));
   await auth.deleteUser(UID).catch(() => {});
   console.log('\nDatos y cuenta de prueba borrados.');
 }

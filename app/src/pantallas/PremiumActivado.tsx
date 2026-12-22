@@ -2,7 +2,8 @@
 // Confeti, insignia con rebote y dos ondas, textos y ventajas escalonados, y el botón al final (~1.8 s).
 // Con "reducir animaciones" del sistema, todo aparece quieto y sin confeti.
 import { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, Text, Vibration, View, useWindowDimensions } from 'react-native';
+import { Animated, Easing, Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { vibrarExito } from '../vibrar';
 import Svg, { Defs, Path, Polyline, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useMenosMovimiento } from '../componentes';
 import { color, fuente } from '../tema';
@@ -106,8 +107,8 @@ export function PremiumActivado({ desbloqueados, plan, arriba, abajo, alVerPicks
   const brillo = useRef(new Animated.Value(0.5)).current;
 
   useEffect(() => {
-    // Vibración corta cuando la insignia aparece (solo en el teléfono: los navegadores la bloquean).
-    const vibrar = setTimeout(() => nativo && Vibration.vibrate(40), quieto ? 0 : 300);
+    // Toque de éxito cuando la insignia aparece.
+    const vibrar = setTimeout(vibrarExito, quieto ? 0 : 300);
     if (quieto) return () => clearTimeout(vibrar);
     Animated.timing(insignia, { toValue: 1, duration: 700, easing: Easing.bezier(0.2, 0.8, 0.3, 1.2), useNativeDriver: nativo }).start();
     const latido = Animated.loop(

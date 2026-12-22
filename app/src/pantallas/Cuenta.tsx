@@ -7,6 +7,8 @@ import { cerrarSesion, eliminarCuenta, enlaceCorreoDisponible, entrarConGoogle, 
 import { Desarrollador } from './Desarrollador';
 import { administrar, comprasDisponibles } from '../compras';
 import { textoDelPlan } from '../logica/activado';
+import { avisosDisponibles } from '../avisos';
+import { AjustesAvisos } from './AjustesAvisos';
 import { color, e, fuente } from '../tema';
 
 const PERMANENTE_DESDE = Date.parse('2099-01-01T00:00:00Z');
@@ -164,6 +166,7 @@ export function Cuenta({ alMarcar }: { alMarcar?: () => void }) {
           <Boton texto="Administrar suscripción en Google Play" alPresionar={administrar} contorno />
         )}
       </View>
+      {avisosDisponibles && <AjustesAvisos correo={usuario.correo} />}
       {admin && (
         <Pressable
           accessibilityRole="button"

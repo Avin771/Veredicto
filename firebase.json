@@ -78,6 +78,9 @@
         "pruebas",
         ".git",
         "*.log"
+      ],
+      "predeploy": [
+        "npm --prefix \"$RESOURCE_DIR\" run preparar"
       ]
     }
   ]

@@ -2,6 +2,7 @@
 import { DIRECCION, PIE, textoDeTarjeta, type TarjetaDia } from './logica/compartir';
 
 export const sePuedeGuardar = true;
+export const conImagen = true;
 
 const ANCHO = 1080;
 const LIMA = '#C6F24E';
@@ -116,7 +117,7 @@ function descargar(b: Blob, archivo: string) {
 }
 
 /** Comparte la imagen (WhatsApp, Instagram…). Si el navegador no puede, comparte el texto o la descarga. */
-export async function compartirTarjeta(t: TarjetaDia): Promise<string | null> {
+export async function compartirTarjeta(t: TarjetaDia, _vista?: unknown): Promise<string | null> {
   try {
     const b = await dibujar(t);
     const archivo = new File([b], nombre(t), { type: 'image/png' });

@@ -37,6 +37,7 @@ export async function eliminarCuenta(): Promise<void> {
   const entro = Date.parse(u.metadata.lastSignInTime ?? '');
   if (!(Date.now() - entro < 4 * 60_000)) throw { code: 'auth/requires-recent-login' };
   if (u.email && u.emailVerified) await deleteDoc(doc(db, 'premium', u.email.toLowerCase()));
+  await deleteDoc(doc(db, 'avisos', u.uid)).catch(() => {});
   await deleteUser(u);
 }
 

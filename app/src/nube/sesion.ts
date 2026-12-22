@@ -4,6 +4,7 @@ import { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } from '@
 import { GoogleAuthProvider, signInWithCredential, signOut } from 'firebase/auth';
 import { iniciar } from './firebase';
 import { escucharCambios } from './sesion.comun';
+import { olvidarTelefono } from '../avisos';
 import type { EnlaceCorreo, Usuario } from './tipos';
 
 export * from './sesion.comun';
@@ -42,6 +43,8 @@ export async function entrarConGoogle(): Promise<void> {
 }
 
 export async function cerrarSesion(): Promise<void> {
+  // Este teléfono deja de recibir los avisos de esa cuenta.
+  await olvidarTelefono();
   await signOut(iniciar().auth);
   // Así la próxima vez vuelve a preguntar con qué cuenta entrar.
   await google().signOut().catch(() => {});

@@ -8,6 +8,16 @@ export interface EnVivo {
   fase: Fase;
   marcador: Marcador;
   reloj: string; // "67'", "2.º periodo 12:30", "Descanso", "Final"
+  /** Número del partido en ESPN (para pedir sus estadísticas). */
+  id?: string;
+  /** Número en ESPN del equipo que es el local del pick (ESPN a veces los tiene al revés). */
+  idLocal?: string;
+  /** Marcador sin prórroga ni penales (suma de los periodos normales), si ESPN lo da. */
+  reglamentario?: Marcador;
+  /** Se fue a prórroga (o a penales / tanda de shootout). */
+  prorroga?: boolean;
+  /** Suspendido, aplazado, cancelado o abandonado: no se marca solo. */
+  suspendido?: boolean;
 }
 
 const LIGAS: Record<string, string> = {
@@ -61,8 +71,8 @@ function parecido(nuestro: string, deEllos: string[]): number {
   return mejor;
 }
 
-interface Competidor { homeAway: string; score?: string; team: { displayName?: string; shortDisplayName?: string; abbreviation?: string; location?: string; name?: string } }
-interface Evento { date: string; status: { displayClock?: string; period?: number; type: { state: string; shortDetail?: string; completed?: boolean } }; competitions: { competitors: Competidor[] }[] }
+interface Competidor { homeAway: string; score?: string; linescores?: { value?: number }[]; team: { id?: string; displayName?: string; shortDisplayName?: string; abbreviation?: string; location?: string; name?: string } }
+export interface Evento { id?: string; date: string; status: { displayClock?: string; period?: number; type: { state: string; name?: string; shortDetail?: string; completed?: boolean } }; competitions: { competitors: Competidor[] }[] }
 
 /** Busca el partido del pick entre los de ESPN y lo traduce. */
 export function leerEvento(p: Pick, eventos: Evento[]): EnVivo | null {
@@ -87,10 +97,21 @@ export function leerEvento(p: Pick, eventos: Evento[]): EnVivo | null {
   if (!mejor) return null;
   const t = mejor.ev.status.type;
   const fase: Fase = t.state === 'post' || t.completed ? 'final' : t.state === 'in' ? 'jugando' : 'antes';
+  // Periodos normales: 2 tiempos en fútbol, 3 en hockey, 4 cuartos en básquet.
+  const normales = p.deporte === 'futbol' ? 2 : p.deporte === 'hockey' ? 3 : 4;
+  const periodos = (c: Competidor) => (c.linescores ?? []).map((x) => Number(x.value ?? 0) || 0);
+  const pl = periodos(mejor.local);
+  const pv = periodos(mejor.visita);
+  const suma = (xs: number[]) => xs.slice(0, normales).reduce((a, b) => a + b, 0);
   return {
     fase,
     marcador: { local: Number(mejor.local.score ?? 0) || 0, visita: Number(mejor.visita.score ?? 0) || 0 },
     reloj: relojEnEspanol(t.shortDetail ?? '', fase, p.deporte === 'hockey'),
+    id: mejor.ev.id,
+    idLocal: mejor.local.team.id,
+    ...(pl.length >= normales && pv.length >= normales ? { reglamentario: { local: suma(pl), visita: suma(pv) } } : {}),
+    prorroga: Math.max(pl.length, pv.length) > normales || /OT|SO|AET|Pen|ET/i.test(t.shortDetail ?? ''),
+    suspendido: /POSTPONED|SUSPENDED|CANCELED|CANCELLED|ABANDONED|FORFEIT|DELAYED/i.test(t.name ?? '') || /Postponed|Suspended|Canceled|Abandoned/i.test(t.shortDetail ?? ''),
   };
 }
 

@@ -68,6 +68,23 @@ service cloud.firestore {
         && (!('nota' in d) || (d.nota is string && d.nota.size() <= 80));
     }
 
+    // Dirección de avisos (notificaciones) de cada teléfono: solo su dueño la guarda o la borra.
+    // La lista completa solo la lee el servidor (que no pasa por estas reglas).
+    match /avisos/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && avisoBienEscrito();
+    }
+
+    function avisoBienEscrito() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['token', 'correo', 'tipos', 'actualizado', 'extra'])
+        && d.token is string && d.token.size() > 0 && d.token.size() < 4096
+        && d.correo is string && d.correo.lower() == request.auth.token.email.lower()
+        && d.tipos is map && d.tipos.keys().hasOnly(['picks', 'inicio', 'gol', 'resultado'])
+        && d.actualizado is timestamp
+        && (!('extra' in d) || (d.extra is string && d.extra.size() == 10));
+    }
+
     // Todo lo demás, cerrado.
     match /{documento=**} {
       allow read, write: if false;

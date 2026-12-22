@@ -9,9 +9,14 @@
     "@react-native-google-signin/google-signin": "^17.0.0",
     "expo": "~58.1.2",
     "expo-font": "~58.0.12",
+    "expo-haptics": "~58.0.8",
     "expo-iap": "^6.8.0",
+    "expo-in-app-updates": "^0.14.0",
+    "expo-notifications": "~58.1.12",
+    "expo-sharing": "~58.0.24",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
+    "expo-store-review": "~58.0.3",
     "expo-updates": "~58.0.23",
     "firebase": "^13.5.1",
     "react": "19.3.0",
@@ -20,6 +25,7 @@
     "react-native-google-mobile-ads": "^17.6.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-svg": "15.16.0",
+    "react-native-view-shot": "6.1.1",
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {

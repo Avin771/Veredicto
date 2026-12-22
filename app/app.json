@@ -2,14 +2,14 @@
   "expo": {
     "name": "Veredicto",
     "slug": "veredicto",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0F1722",
     "android": {
       "package": "com.avinova.veredicto",
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "backgroundColor": "#C6F24E",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -22,8 +22,10 @@
       },
       "permissions": [
         "com.google.android.gms.permission.AD_ID",
-        "com.android.vending.BILLING"
-      ]
+        "com.android.vending.BILLING",
+        "android.permission.VIBRATE"
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -36,6 +38,14 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 96,
           "backgroundColor": "#0F1722"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#C6F24E",
+          "defaultChannel": "avisos"
         }
       ]
     ],

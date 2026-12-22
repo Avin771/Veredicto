@@ -35,6 +35,8 @@ const FRASES_EXCUSA = [
 // Días de la etapa de prueba que Iván decidió retirar completos. Es la única excepción a "no se borra nada".
 const DIAS_RETIRADOS = ['2026-12-12'];
 const MAX_GRATIS_POR_DEPORTE = 1;
+// Desde el 22/12, Iván decide cada día cuántos gratis van de cada deporte (sin límite por deporte).
+const GRATIS_LIBRE_DESDE = '2026-12-22';
 // Días con más picks gratis de fútbol por decisión de Iván.
 const EXCEPCIONES_GRATIS = { '2026-12-13': { futbol: 3 } };
 // Hasta 4 Premium al día, con cualquier mezcla de deportes (la app muestra 4 como máximo).
@@ -170,6 +172,7 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
   const NOMBRE = { futbol: 'fútbol', basquet: 'básquet', hockey: 'hockey' };
   for (const [dia, c] of porDia) {
     for (const d of DEPORTES) {
+      if (dia >= GRATIS_LIBRE_DESDE) continue;
       const maxGratis = EXCEPCIONES_GRATIS[dia]?.[d] ?? MAX_GRATIS_POR_DEPORTE;
       if (c.gratis[d] > maxGratis) err(`${dia}: hay ${c.gratis[d]} picks gratis de ${NOMBRE[d]} (máximo ${maxGratis}).`);
     }

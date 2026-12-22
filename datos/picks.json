@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-21T13:27:20-05:00",
+  "actualizado": "2026-12-21T22:42:44-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1607,7 +1607,7 @@
         "Este pick y el de Florida gana son del mismo partido: si el partido sale cerrado, pueden fallar los dos."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Florida Panthers",
       "visita": "St. Louis Blues",
       "siglas": {
@@ -1653,6 +1653,11 @@
       "forma": {
         "local": "GGPPG",
         "visita": "PPPGG"
+      },
+      "resultado": "Terminó 5-7 · 12 goles",
+      "marcador": {
+        "local": 5,
+        "visita": 7
       }
     },
     {
@@ -1732,7 +1737,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Florida Panthers",
       "visita": "St. Louis Blues",
       "siglas": {
@@ -1765,6 +1770,11 @@
       "forma": {
         "local": "GGPPG",
         "visita": "PPPGG"
+      },
+      "resultado": "Terminó 5-7",
+      "marcador": {
+        "local": 5,
+        "visita": 7
       }
     },
     {
@@ -1788,7 +1798,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Chelsea",
       "visita": "Aston Villa",
       "siglas": {
@@ -1833,6 +1843,11 @@
       "forma": {
         "local": "PPGGE",
         "visita": "EEGEG"
+      },
+      "resultado": "Terminó 0-2 · 2 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 2
       }
     },
     {
@@ -1911,7 +1926,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Toronto Maple Leafs",
       "visita": "Washington Capitals",
       "siglas": {
@@ -1945,7 +1960,343 @@
       "forma": {
         "local": "GPPPP",
         "visita": "GGGPP"
+      },
+      "resultado": "Terminó 0-3 · 3 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 3
       }
+    },
+    {
+      "id": "2026-12-22-islanders-boston-goles",
+      "inicio": "2026-12-22T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "New York Islanders vs Boston Bruins",
+      "pick": "Más de 5.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.64,
+      "porQue": [
+        "Boston tuvo 6 goles o más en 6 de sus últimos 8 partidos.",
+        "Boston recibió 34 goles en sus últimos 8: 4.3 por partido.",
+        "Islanders ganó 4-3 a Rangers en su último partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 44% de que haya 5 goles o menos: 4 de los últimos 6 de Islanders terminaron con 5 goles.",
+        "Islanders recibe pocos goles en casa.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "New York Islanders",
+      "visita": "Boston Bruins",
+      "siglas": {
+        "local": "NYI",
+        "visita": "BOS"
+      },
+      "ligaEspn": "nhl",
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 5.5,
+        "lado": "mas",
+        "incluye_prorroga": true
+      },
+      "porQueVisual": [
+        {
+          "numero": "6/8",
+          "etiqueta": "partidos",
+          "texto": "de Boston con 6 goles o más"
+        },
+        {
+          "numero": "4.3",
+          "etiqueta": "goles en contra",
+          "texto": "de Boston por partido (últimos 8)"
+        },
+        {
+          "numero": "4-3",
+          "etiqueta": "último",
+          "texto": "de Islanders ante Rangers"
+        }
+      ],
+      "forma": {
+        "local": "PGPGG",
+        "visita": "PGPPP"
+      }
+    },
+    {
+      "id": "2026-12-22-tampa-louis-goles",
+      "inicio": "2026-12-22T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Tampa Bay Lightning vs St. Louis Blues",
+      "pick": "Más de 5.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 55,
+      "cuotaVista": 1.68,
+      "porQue": [
+        "4 de los últimos 5 partidos de St. Louis tuvieron 6 goles o más.",
+        "El último duelo, el 13 de diciembre, terminó 7-2 para Tampa.",
+        "St. Louis marcó 7 goles en Florida en su último partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 45% de que haya 5 goles o menos: St. Louis perdió 1-2 con Winnipeg el 15 de diciembre.",
+        "St. Louis juega dos noches seguidas fuera de casa.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Tampa Bay Lightning",
+      "visita": "St. Louis Blues",
+      "siglas": {
+        "local": "TBL",
+        "visita": "STL"
+      },
+      "ligaEspn": "nhl",
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 5.5,
+        "lado": "mas",
+        "incluye_prorroga": true
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/5",
+          "etiqueta": "partidos",
+          "texto": "de St. Louis con 6 goles o más"
+        },
+        {
+          "numero": "7-2",
+          "etiqueta": "último duelo",
+          "texto": "ganó Tampa el 13 de diciembre"
+        },
+        {
+          "numero": "7",
+          "etiqueta": "goles",
+          "texto": "de St. Louis en su último partido"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-inter-lazio-goles",
+      "inicio": "2026-12-22T15:00",
+      "deporte": "futbol",
+      "competicion": "Supercopa de Italia",
+      "partido": "Inter vs Lazio",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.52,
+      "porQue": [
+        "5 de los últimos 6 partidos de liga de Inter terminaron con 3 goles o más.",
+        "Los últimos 5 de liga de Lazio también tuvieron 3 goles o más.",
+        "Inter marcó 20 goles en sus últimos 5 de liga: 4 por partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que se queden en 2 goles o menos: es una final y Inter ganó 2-0 a Como y 1-0 a Genoa en la copa.",
+        "En una final los equipos suelen arriesgar menos en el primer tiempo.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Inter",
+      "visita": "Lazio",
+      "siglas": {
+        "local": "INT",
+        "visita": "LAZ"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/6",
+          "etiqueta": "partidos",
+          "texto": "de Inter con 3 goles o más"
+        },
+        {
+          "numero": "5/5",
+          "etiqueta": "partidos",
+          "texto": "de Lazio con 3 goles o más"
+        },
+        {
+          "numero": "4.0",
+          "etiqueta": "goles/partido",
+          "texto": "de Inter en sus últimos 5 de liga"
+        }
+      ],
+      "ultimos": {
+        "de": "Inter",
+        "goles": [
+          2,
+          8,
+          4,
+          8,
+          6,
+          6
+        ],
+        "texto": "terminaron con 3 goles o más"
+      },
+      "forma": {
+        "local": "EGEEG",
+        "visita": "GGEGG"
+      }
+    },
+    {
+      "id": "2026-12-22-inter-lazio-ambos-marcan",
+      "inicio": "2026-12-22T15:00",
+      "deporte": "futbol",
+      "competicion": "Supercopa de Italia",
+      "partido": "Inter vs Lazio",
+      "pick": "Ambos equipos marcan",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Lazio marcó en sus últimos 10 partidos de liga.",
+        "Inter también marcó en sus últimos 10 de liga.",
+        "Inter recibió gol en 4 de sus últimos 5 de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que no marquen los dos: Inter ganó 4-0 a Genoa y 2-0 a Como sin recibir gol.",
+        "Este pick y el de más de 2.5 son del mismo partido: si sale cerrado, pueden fallar los dos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Inter",
+      "visita": "Lazio",
+      "siglas": {
+        "local": "INT",
+        "visita": "LAZ"
+      },
+      "regla": {
+        "tipo": "ambos_marcan",
+        "valor": true
+      },
+      "porQueVisual": [
+        {
+          "numero": "10/10",
+          "etiqueta": "partidos",
+          "texto": "de Lazio marcando gol"
+        },
+        {
+          "numero": "10/10",
+          "etiqueta": "partidos",
+          "texto": "de Inter marcando gol"
+        },
+        {
+          "numero": "4/5",
+          "etiqueta": "partidos",
+          "texto": "de Inter recibiendo gol"
+        }
+      ],
+      "forma": {
+        "local": "EGEEG",
+        "visita": "GGEGG"
+      }
+    },
+    {
+      "id": "2026-12-22-fenerbahce-erzincanspor-goles",
+      "inicio": "2026-12-22T12:30",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Fenerbahçe vs 24 Erzincanspor",
+      "pick": "Fenerbahçe gana por 3 goles o más",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.51,
+      "porQue": [
+        "24 Erzincanspor juega en la cuarta categoría de Turquía.",
+        "Fenerbahçe ganó 5-0 y 4-0 en sus goleadas de copa de la temporada pasada.",
+        "24 Erzincanspor estrena entrenador en este partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que gane por menos: en copa Fenerbahçe suele cambiar a casi todo el equipo.",
+        "24 Erzincanspor es tercero de su grupo con 30 puntos y ya eliminó a equipos grandes en copas pasadas.",
+        "No todas las casas ofrecen este mercado: confírmalo en tu casa de apuestas. Si paga menos de 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Fenerbahçe",
+      "visita": "24 Erzincanspor",
+      "siglas": {
+        "local": "FEN",
+        "visita": "ERZ"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "4.ª",
+          "etiqueta": "categoría",
+          "texto": "en la que juega 24 Erzincanspor"
+        },
+        {
+          "numero": "5-0",
+          "etiqueta": "en copa",
+          "texto": "goleada de Fenerbahçe la temporada pasada"
+        },
+        {
+          "numero": "1.º",
+          "etiqueta": "partido",
+          "texto": "del nuevo entrenador de Erzincanspor"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-22-basaksehir-bursaspor-goles",
+      "inicio": "2026-12-22T10:30",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Başakşehir vs Bursaspor",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 57,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Bursaspor ganó 7-2 en la ronda anterior de esta copa.",
+        "En la copa pasada, Başakşehir empató 2-2 con Galatasaray y perdió 2-4 con Trabzonspor.",
+        "La probabilidad de 3 goles o más está cerca de 57%."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que se queden en 2 goles o menos: en la copa pasada Başakşehir perdió 1-0 con Galatasaray.",
+        "Los dos pueden cambiar a varios titulares por ser copa.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Başakşehir",
+      "visita": "Bursaspor",
+      "siglas": {
+        "local": "IBF",
+        "visita": "BUR"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7-2",
+          "etiqueta": "ronda anterior",
+          "texto": "ganó Bursaspor en esta copa"
+        },
+        {
+          "numero": "2-4",
+          "etiqueta": "copa pasada",
+          "texto": "Başakşehir ante Trabzonspor"
+        },
+        {
+          "numero": "57%",
+          "etiqueta": "probabilidad",
+          "texto": "de 3 goles o más"
+        }
+      ]
     }
   ],
   "historialDesde": "2026-12-10",

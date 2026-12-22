@@ -26,6 +26,7 @@ import { textoDelPlan, textoDesbloqueados, vencioDeVerdad } from './src/logica/a
 import { PremiumActivado } from './src/pantallas/PremiumActivado';
 import { TeAvisamos } from './src/pantallas/TeAvisamos';
 import { BarraAnuncio } from './src/BarraAnuncio';
+import { FranjaRegalo, MensajeRegalo, useMensajeRegalo } from './src/pantallas/Regalo';
 import { instalarVersionNueva, pedirCalificacionSiToca, revisarVersionNueva } from './src/tienda';
 import { anunciosDisponibles, cargarIntersticial, intersticialAntesDeAbrir } from './src/anuncios';
 import { avisosDisponibles, guardarPreferencias, leerPreferencias, pedirPermiso, renovar, TODOS } from './src/avisos';
@@ -36,7 +37,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Historial } from './src/pantallas/Historial';
 import { Hoy } from './src/pantallas/Hoy';
 import { Premium } from './src/pantallas/Premium';
-import { color, e, fuente } from './src/tema';
+import { Bosque, Luces, Nieve } from './src/Navidad';
+import { esNavidad } from './src/logica/navidad';
+import { recargar } from './src/recargar';
+import { color, e, fuente, navidad } from './src/tema';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -152,9 +156,13 @@ function Veredicto() {
 function Principal() {
   const insets = useSafeAreaInsets();
   const hoy = useHoy();
+  // Si la app estaba abierta a las 00:00 del día en que empieza o termina la Navidad, se recarga con el otro tema.
+  useEffect(() => {
+    if (esNavidad() !== navidad) recargar();
+  }, [hoy]);
   const sesion = useSesion();
   // En la web se espera a saber quién entró antes de pedir los picks.
-  const { carga, sinConexion, buscando, primeraVez, actualizar } = usePicks(hoy, sesion.premium.activo, sesion.usuario !== undefined);
+  const { carga, sinConexion, buscando, primeraVez, actualizar } = usePicks(hoy, sesion.acceso, sesion.usuario !== undefined && sesion.promoLista);
   const marca = nubeDisponible && sesion.premium.activo && sesion.usuario ? correoTapado(sesion.usuario.correo) : undefined;
 
   // El enlace del correo se abrió en un navegador que no lo pidió: se pide el correo en Cuenta.
@@ -195,11 +203,11 @@ function Principal() {
   // Calificación: el día que acierta uno de sus picks (ver tienda.ts).
   useEffect(() => {
     if (!carga || pestana !== 'hoy') return;
-    const acierto = carga.archivo.picks.some((p) => p.inicio.slice(0, 10) === hoy && p.estado === 'acertado' && (sesion.premium.activo || p.tipo === 'gratis'));
+    const acierto = carga.archivo.picks.some((p) => p.inicio.slice(0, 10) === hoy && p.estado === 'acertado' && (sesion.acceso || p.tipo === 'gratis'));
     pedirCalificacionSiToca(hoy, acierto);
-  }, [carga, hoy, pestana, sesion.premium.activo]);
+  }, [carga, hoy, pestana, sesion.acceso]);
 
-  const oferta = useOfertaAvisos(correo, carga, hoy, pestana === 'hoy' && !pickAbierto && !diaCompartir && !celebrar, sesion.premium.activo);
+  const oferta = useOfertaAvisos(correo, carga, hoy, pestana === 'hoy' && !pickAbierto && !diaCompartir && !celebrar, sesion.acceso);
 
   // Botón "atrás" de Android: desde el detalle vuelve a la lista.
   useEffect(() => {
@@ -238,11 +246,12 @@ function Principal() {
 
   // Si cerró sesión o venció su Premium, se va de la pantalla de un Premium abierto.
   useEffect(() => {
-    if (pickAbierto?.tipo === 'premium' && pickAbierto.estado === 'pendiente' && nubeDisponible && !sesion.premium.activo) setPickAbierto(null);
-  }, [pickAbierto, sesion.premium.activo]);
+    if (pickAbierto?.tipo === 'premium' && pickAbierto.estado === 'pendiente' && nubeDisponible && !sesion.acceso) setPickAbierto(null);
+  }, [pickAbierto, sesion.acceso]);
 
   // Quien no tiene Premium ve un intersticial al abrir "Ver por qué" (con las reglas de anuncios.ts).
-  const sinAnuncios = !anunciosDisponibles || sesion.premium.activo;
+  const sinAnuncios = !anunciosDisponibles || sesion.acceso || !sesion.promoLista;
+  const regalo = useMensajeRegalo();
   useEffect(() => {
     if (!sinAnuncios) cargarIntersticial();
   }, [sinAnuncios]);
@@ -283,7 +292,16 @@ function Principal() {
   } else if (pickVisible) {
     contenido = <Detalle pick={pickVisible} alVolver={() => setPickAbierto(null)} marca={pickVisible.tipo === 'premium' ? marca : undefined} />;
   } else if (pestana === 'hoy') {
-    contenido = <Hoy archivo={carga.archivo} hoy={hoy} alVerPick={abrirPick} alIrPremium={() => irA('premium')} alCompartir={tarjetaDe(hoy) ? () => setDiaCompartir(hoy) : undefined} />;
+    contenido = <Hoy
+        sinExtra={sinAnuncios}
+        arriba={
+          sesion.promoAbierta && sesion.promo ? (
+            <FranjaRegalo promo={sesion.promo} />
+          ) : regalo.mostrar ? (
+            <MensajeRegalo alVerPlanes={() => irA('premium')} alCerrar={regalo.cerrar} />
+          ) : undefined
+        }
+        archivo={carga.archivo} hoy={hoy} alVerPick={abrirPick} alIrPremium={() => irA('premium')} alCompartir={tarjetaDe(hoy) ? () => setDiaCompartir(hoy) : undefined} />;
   } else if (pestana === 'historial') {
     contenido = <Historial archivo={carga.archivo} hoy={hoy} alVerPick={abrirPick} alCompartir={(d) => (tarjetaDe(d) ? () => setDiaCompartir(d) : undefined)} />;
   } else {
@@ -294,6 +312,7 @@ function Principal() {
 
   return (
     <View style={[e.pantalla, { paddingTop: insets.top }]}>
+      <Luces />
       <ScrollView
         ref={scroll}
         contentContainerStyle={e.contenido}
@@ -310,7 +329,9 @@ function Principal() {
         {Platform.OS === 'web' && pestana === 'hoy' && !pickAbierto && <AvisoIphone />}
         {carga && sinConexion && <FranjaSinConexion desde={momentoLegible(carga.guardadoEn)} />}
         {contenido}
+        <Bosque />
       </ScrollView>
+      <Nieve />
       {versionLista && (
         <Pressable
           accessibilityRole="button"
@@ -401,7 +422,7 @@ function useOfertaAvisos(correo: string | undefined, carga: Carga | null, hoy: s
 
 /** En la web, quien no tiene Premium ve un candado en vez de los picks. */
 function candadoPremium(sesion: ReturnType<typeof useSesion>, alIrCuenta: () => void): React.ReactNode {
-  if (!nubeDisponible || sesion.premium.activo) return undefined;
+  if (!nubeDisponible || sesion.acceso) return undefined;
   if (!sesion.usuario) {
     return <Candado titulo="Solo para Premium" detalle="Entra con tu cuenta para ver los picks Premium de hoy." boton="Entrar" alPresionar={alIrCuenta} />;
   }

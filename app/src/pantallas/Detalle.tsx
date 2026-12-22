@@ -7,7 +7,7 @@ import { horaDe } from '../logica/fechas';
 import { equipos, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
-const SUAVE = '#202C3B';
+const SUAVE = color.suave;
 
 /** Detalle de un pick. Antes del partido: el análisis. Ya decidido: el resumen, con el análisis plegado debajo. */
 export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () => void; marca?: string }) {
@@ -158,7 +158,7 @@ function Anillo({ valor }: { valor: number }) {
   );
 }
 
-const CUADRO = { G: { fondo: color.lima, letra: color.fondo }, E: { fondo: '#2A3748', letra: color.texto }, P: { fondo: color.fallo, letra: color.fondo } } as const;
+const CUADRO = { G: { fondo: color.lima, letra: color.fondo }, E: { fondo: color.borde, letra: color.texto }, P: { fondo: color.fallo, letra: color.fondo } } as const;
 const NOMBRE_RESULTADO = { G: 'ganó', E: 'empató', P: 'perdió' } as const;
 
 /** Últimos 5 de cada equipo: G en lima, E en gris, P en rojo. */
@@ -217,7 +217,7 @@ function Ultimos({ pick }: { pick: Pick }) {
               key={i}
               accessible
               accessibilityLabel={`${g} goles${marcas[i] === null ? '' : si ? ', cumple' : ', no cumple'}`}
-              style={{ flex: 1, aspectRatio: 1, maxWidth: 52, borderRadius: 999, backgroundColor: si ? color.lima : '#2A3748', alignItems: 'center', justifyContent: 'center' }}
+              style={{ flex: 1, aspectRatio: 1, maxWidth: 52, borderRadius: 999, backgroundColor: si ? color.lima : color.borde, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontFamily: fuente.titulo, fontSize: 18, lineHeight: 20, color: si ? color.fondo : color.texto }}>{g}</Text>
               {marcas[i] !== null ? <Text style={{ fontFamily: fuente.negrita, fontSize: 9, color: si ? color.fondo : color.texto }}>{si ? '✓' : '✗'}</Text> : null}

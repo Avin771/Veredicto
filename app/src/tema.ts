@@ -1,15 +1,28 @@
 import { StyleSheet } from 'react-native';
+import { esNavidad } from './logica/navidad';
 
-export const color = {
+/** Tema navideño: se decide al abrir la app (App.tsx la recarga si cambia mientras está abierta). */
+export const navidad = esNavidad();
+
+const normal = {
   fondo: '#0F1722',
   tarjeta: '#18222F',
   borde: '#2A3748',
+  /** Fondo de cuadros dentro de una tarjeta. */
+  suave: '#202C3B',
+  /** Casillas sin resultado del calendario. */
+  casilla: '#1B2532',
   texto: '#F2F5F9',
   secundario: '#A8B6C8',
   lima: '#C6F24E',
   sobreLima: '#0F1722',
   fallo: '#FF7A7A',
 };
+
+// Verde pino en vez de azul noche; el lima de Veredicto no cambia.
+const navideno = { ...normal, fondo: '#0C1F19', tarjeta: '#142D25', borde: '#2B5243', suave: '#1C3A30', casilla: '#17332A', secundario: '#B2C9BF' };
+
+export const color = navidad ? navideno : normal;
 
 // En Android cada grosor de letra es un archivo distinto, por eso se nombra cada uno.
 export const fuente = {

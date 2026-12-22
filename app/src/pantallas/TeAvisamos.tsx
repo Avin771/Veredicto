@@ -17,7 +17,7 @@ function Ejemplo({ titulo, detalle, espera, quieto }: { titulo: string; detalle:
       style={{
         opacity: v,
         transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
-        flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: '#202C3B', borderColor: color.borde, borderWidth: 1, borderRadius: 14, padding: 12,
+        flexDirection: 'row', gap: 10, alignItems: 'flex-start', backgroundColor: color.suave, borderColor: color.borde, borderWidth: 1, borderRadius: 14, padding: 12,
       }}
       accessible
       accessibilityLabel={`Ejemplo de aviso: ${titulo}. ${detalle}`}

@@ -11,8 +11,8 @@ const TONO: Record<Tono, { fondo: string; letra: string }> = {
   alto: { fondo: color.lima, letra: color.fondo },
   medio: { fondo: AMARILLO, letra: color.fondo },
   bajo: { fondo: color.fallo, letra: color.fondo },
-  enJuego: { fondo: '#1B2532', letra: color.lima },
-  vacio: { fondo: '#1B2532', letra: '#4E5D70' },
+  enJuego: { fondo: color.casilla, letra: color.lima },
+  vacio: { fondo: color.casilla, letra: '#4E5D70' },
 };
 
 interface Props {
@@ -60,7 +60,7 @@ export function Rendimiento({ lista, hoy, desde, diasConOcultos }: Props) {
                   <Text style={[e.parrafo, { color: color.texto, fontSize: 13 }]}>{m.nombre}</Text>
                   <Text style={[e.parrafo, { fontSize: 13 }]}>{pct}% · {m.acertados} de {m.cerrados}</Text>
                 </View>
-                <View style={{ height: 8, borderRadius: 99, backgroundColor: '#202C3B' }}>
+                <View style={{ height: 8, borderRadius: 99, backgroundColor: color.suave }}>
                   <View style={{ width: `${pct}%`, height: 8, borderRadius: 99, backgroundColor: color.lima }} />
                 </View>
               </View>

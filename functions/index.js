@@ -132,6 +132,9 @@ async function personas() {
   const correoDe = (d) => String(d.get('correo') ?? '').toLowerCase();
   const correos = [...new Set(docs.map(correoDe).filter(Boolean))];
   const prem = correos.length ? await db.getAll(...correos.map((c) => db.doc(`premium/${c}`))) : [];
+  // Durante la promo, todos cuentan como Premium.
+  const promo = (await db.doc('config/promo').get()).data();
+  const enPromo = promo?.activo === true && promo.inicio.toMillis() <= Date.now() && Date.now() < promo.fin.toMillis();
   const activos = new Set(prem.filter((d) => d.exists && d.get('hasta')?.toMillis?.() > Date.now()).map((d) => d.id));
   return docs
     .map((d) => ({
@@ -139,7 +142,7 @@ async function personas() {
       token: d.get('token'),
       tipos: { picks: true, inicio: true, gol: true, resultado: true, ...(d.get('tipos') ?? {}) },
       extra: d.get('extra'),
-      premium: activos.has(correoDe(d)),
+      premium: enPromo || activos.has(correoDe(d)),
     }))
     .filter((x) => typeof x.token === 'string' && x.token.length > 0);
 }

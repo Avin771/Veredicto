@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Boton, CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
+import { ArbolTitulo } from '../Navidad';
 import { nombreDia } from '../logica/fechas';
 import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, premiumDelDiaCantidad, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -13,14 +15,18 @@ interface Props {
   alIrPremium: () => void;
   /** Hay picks terminados hoy: se puede compartir el día. */
   alCompartir?: () => void;
+  /** Lo primero de la pantalla: la franja de la promo o su mensaje. */
+  arriba?: ReactNode;
+  /** Sin anuncios (Premium o promo): tampoco se ofrece el video del pick extra. */
+  sinExtra?: boolean;
 }
 
-export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props) {
+export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba, sinExtra }: Props) {
   const { futbol, basquet, hockey } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
   // Sin Premium: los picks no llegan, pero sí cuántos hay hoy.
   const bloqueados = archivo.premiumDesbloqueado ? 0 : premiumDelDiaCantidad(archivo, hoy);
-  const extra = hayPickExtra(archivo.premiumDesbloqueado, bloqueados);
+  const extra = !sinExtra && hayPickExtra(archivo.premiumDesbloqueado, bloqueados);
   const enLaManana = basquetEnLaManana(archivo, hoy);
   const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && bloqueados === 0 && !enLaManana;
   // Día de solo hockey: el subtítulo lo dice.
@@ -28,9 +34,13 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir }: Props
 
   return (
     <>
-      <Text style={e.marca}>VEREDICTO</Text>
-      <Text style={e.h1} accessibilityRole="header">Picks de hoy</Text>
-      <Text style={e.sub}>{nombreDia(hoy)} · {soloHockey ? 'hockey de hoy' : 'publicados a las 00:00'}</Text>
+      {arriba}
+      <View style={{ gap: 14 }}>
+        <Text style={e.marca}>VEREDICTO</Text>
+        <Text style={e.h1} accessibilityRole="header">Picks de hoy</Text>
+        <Text style={e.sub}>{nombreDia(hoy)} · {soloHockey ? 'hockey de hoy' : 'publicados a las 00:00'}</Text>
+        <ArbolTitulo />
+      </View>
 
       {/* Lo único que se puede desbloquear en la pantalla: va primero. */}
       {extra && <PickExtra archivo={archivo} hoy={hoy} alVerPick={alVerPick} />}

@@ -12,6 +12,12 @@ service cloud.firestore {
         && get(/databases/$(db)/documents/premium/$(request.auth.token.email.lower())).data.hasta > request.time;
     }
 
+    // Promo "Premium gratis para todos" (config/promo): abierta entre "inicio" y "fin", con la hora del servidor.
+    function promoAbierta() {
+      let p = get(/databases/$(db)/documents/config/promo).data;
+      return p.activo == true && p.inicio <= request.time && request.time < p.fin;
+    }
+
     // Administrador: correo verificado y en la lista "admins".
     function esAdmin() {
       return request.auth != null
@@ -27,9 +33,9 @@ service cloud.firestore {
       allow create, delete: if false;
     }
 
-    // Premium del día: solo Premium vigente, y solo desde las 00:00. El administrador puede marcarlos.
+    // Premium del día: solo Premium vigente (o cualquiera durante una promo), y solo desde las 00:00. El administrador puede marcarlos.
     match /picks_premium/{fecha} {
-      allow read: if (esPremium() && resource.data.publicar_desde <= request.time) || esAdmin();
+      allow read: if (resource.data.publicar_desde <= request.time && (esPremium() || promoAbierta())) || esAdmin();
       allow update: if esAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['premium']);
       allow create, delete: if false;
     }
@@ -83,6 +89,15 @@ service cloud.firestore {
         && d.tipos is map && d.tipos.keys().hasOnly(['picks', 'inicio', 'gol', 'resultado'])
         && d.actualizado is timestamp
         && (!('extra' in d) || (d.extra is string && d.extra.size() == 10));
+    }
+
+    // La promo la lee cualquiera (textos y horario). "promo_abierta" no existe: que se deje leer o no
+    // es la forma en que la app sabe, con la hora del servidor, si la promo está abierta.
+    match /config/promo {
+      allow get: if true;
+    }
+    match /config/promo_abierta {
+      allow get: if promoAbierta();
     }
 
     // Todo lo demás, cerrado.

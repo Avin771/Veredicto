@@ -300,7 +300,7 @@ export function MarcadorEnVivo({ pick, tinta }: { pick: Pick; tinta?: string }) 
   const s = siglasDe(pick);
   const [l, v] = equipos(pick.partido);
   return (
-    <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: tinta ? 'rgba(15,23,34,0.08)' : '#202C3B' }}>
+    <View style={{ gap: 8, padding: 12, borderRadius: 12, backgroundColor: tinta ? 'rgba(15,23,34,0.08)' : color.suave }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {vivo.fase === 'jugando' && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: rojo }} />}
         <Text style={{ fontFamily: fuente.negrita, fontSize: 12, color: vivo.fase === 'jugando' ? rojo : texto }} accessibilityLiveRegion="polite">
@@ -339,7 +339,7 @@ export function CuentaRegresiva() {
   }, []);
   const [h, m, s] = faltaParaMedianoche(ahora);
   const caja = (n: number, texto: string) => (
-    <View style={{ flex: 1, backgroundColor: '#202C3B', borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
+    <View style={{ flex: 1, backgroundColor: color.suave, borderRadius: 12, paddingVertical: 10, alignItems: 'center' }}>
       <Text style={{ fontFamily: fuente.titulo, fontSize: 26, color: color.texto, fontVariant: ['tabular-nums'] }}>{String(n).padStart(2, '0')}</Text>
       <Text style={[e.nota, { fontSize: 11 }]}>{texto}</Text>
     </View>

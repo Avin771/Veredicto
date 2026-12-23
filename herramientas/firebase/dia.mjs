@@ -44,7 +44,8 @@ function extras(p) {
 export function picksDelJson(dia, existentes) {
   const usados = new Set(existentes.map((p) => p.id));
   return [...dia.gratis, ...dia.premium].map((p) => {
-    const [liga, hora] = p.liga.split(' · ');
+    const [liga, horaVista] = p.liga.split(' · ');
+    const hora = horaVista?.trim().padStart(5, '0'); // "9:00" → "09:00"
     if (!/^\d{2}:\d{2}$/.test(hora ?? '')) throw new Error(`Hora no válida en "${p.liga}"`);
     const [local, visita = ''] = p.partido.split(' vs ');
     let id = `${dia.fecha}-${palabra(local)}-${palabra(visita)}-${tipoDePick(p.pick)}`;

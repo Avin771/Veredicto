@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-21T22:42:44-05:00",
+  "actualizado": "2026-12-22T23:51:04-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -1988,7 +1988,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "New York Islanders",
       "visita": "Boston Bruins",
       "siglas": {
@@ -2022,6 +2022,11 @@
       "forma": {
         "local": "PGPGG",
         "visita": "PGPPP"
+      },
+      "resultado": "Terminó 5-2 · 7 goles",
+      "marcador": {
+        "local": 5,
+        "visita": 2
       }
     },
     {
@@ -2045,7 +2050,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Tampa Bay Lightning",
       "visita": "St. Louis Blues",
       "siglas": {
@@ -2075,7 +2080,12 @@
           "etiqueta": "goles",
           "texto": "de St. Louis en su último partido"
         }
-      ]
+      ],
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
+      }
     },
     {
       "id": "2026-12-22-inter-lazio-goles",
@@ -2098,7 +2108,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Inter",
       "visita": "Lazio",
       "siglas": {
@@ -2142,6 +2152,11 @@
       "forma": {
         "local": "EGEEG",
         "visita": "GGEGG"
+      },
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
       }
     },
     {
@@ -2165,7 +2180,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Inter",
       "visita": "Lazio",
       "siglas": {
@@ -2196,6 +2211,11 @@
       "forma": {
         "local": "EGEEG",
         "visita": "GGEGG"
+      },
+      "resultado": "Terminó 1-2",
+      "marcador": {
+        "local": 1,
+        "visita": 2
       }
     },
     {
@@ -2219,7 +2239,7 @@
         "No todas las casas ofrecen este mercado: confírmalo en tu casa de apuestas. Si paga menos de 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Fenerbahçe",
       "visita": "24 Erzincanspor",
       "siglas": {
@@ -2245,7 +2265,12 @@
           "etiqueta": "partido",
           "texto": "del nuevo entrenador de Erzincanspor"
         }
-      ]
+      ],
+      "resultado": "Terminó 6-1 · 7 goles",
+      "marcador": {
+        "local": 6,
+        "visita": 1
+      }
     },
     {
       "id": "2026-12-22-basaksehir-bursaspor-goles",
@@ -2268,7 +2293,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Başakşehir",
       "visita": "Bursaspor",
       "siglas": {
@@ -2295,6 +2320,338 @@
           "numero": "57%",
           "etiqueta": "probabilidad",
           "texto": "de 3 goles o más"
+        }
+      ],
+      "resultado": "Terminó 2-0 · 2 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 0
+      }
+    },
+    {
+      "id": "2026-12-23-milwaukee-minnesota-pick",
+      "inicio": "2026-12-23T20:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Milwaukee Bucks vs Minnesota Timberwolves",
+      "pick": "Timberwolves: más de 117.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Milwaukee recibió 118 puntos o más en 7 de sus últimos 8 partidos.",
+        "En esos 8 partidos recibió 125 puntos de media.",
+        "Milwaukee va 5-26 y lleva 8 derrotas seguidas."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que no llegue a 118: Minnesota juega sin Anthony Edwards, lesionado.",
+        "En sus 2 últimos partidos Minnesota hizo 116 y 113.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Milwaukee Bucks",
+      "visita": "Minnesota Timberwolves",
+      "siglas": {
+        "local": "MIL",
+        "visita": "MIN"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/8",
+          "etiqueta": "partidos",
+          "texto": "de Milwaukee recibiendo 118 puntos o más"
+        },
+        {
+          "numero": "125",
+          "etiqueta": "puntos",
+          "texto": "recibe Milwaukee de media (últimos 8)"
+        },
+        {
+          "numero": "5-26",
+          "etiqueta": "récord",
+          "texto": "de Milwaukee en la temporada"
+        }
+      ],
+      "forma": {
+        "local": "PPPPP",
+        "visita": "GGPPP"
+      }
+    },
+    {
+      "id": "2026-12-23-phoenix-indiana-pick",
+      "inicio": "2026-12-23T21:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Phoenix Suns vs Indiana Pacers",
+      "pick": "Suns: más de 111.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Suns hizo 119 puntos o más en 4 de sus últimos 5 partidos.",
+        "En esa racha de 5 victorias promedió 117 puntos.",
+        "Devin Booker metió 40 puntos en el último partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que no llegue a 112: Indiana recibió menos de 110 puntos en 4 de sus últimos 5.",
+        "Suns juega sin Dillon Brooks ni Mark Williams, lesionados.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Phoenix Suns",
+      "visita": "Indiana Pacers",
+      "siglas": {
+        "local": "PHX",
+        "visita": "IND"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/5",
+          "etiqueta": "partidos",
+          "texto": "de Suns con 119 puntos o más"
+        },
+        {
+          "numero": "117",
+          "etiqueta": "puntos",
+          "texto": "de media de Suns en sus últimos 5"
+        },
+        {
+          "numero": "40",
+          "etiqueta": "puntos",
+          "texto": "de Devin Booker en el último partido"
+        }
+      ],
+      "forma": {
+        "local": "GGGGG",
+        "visita": "GGPGP"
+      }
+    },
+    {
+      "id": "2026-12-23-karagumruk-rizespor-goles",
+      "inicio": "2026-12-23T09:00",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Karagümrük vs Rizespor",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "cuotaVista": 1.5,
+      "porQue": [
+        "Los últimos 5 partidos de Karagümrük tuvieron 3 goles o más.",
+        "Karagümrük ganó 5-2 y 3-1 sus 2 partidos de esta copa.",
+        "Este mes Rizespor perdió 3-2 con Galatasaray y 3-0 con Beşiktaş."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que se queden en 2 goles o menos: 4 de sus últimos 6 cruces terminaron así.",
+        "Solo cuentan los 90 minutos, no la prórroga.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Karagümrük",
+      "visita": "Rizespor",
+      "siglas": {
+        "local": "KAR",
+        "visita": "RIZ"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/5",
+          "etiqueta": "partidos",
+          "texto": "de Karagümrük con 3 goles o más"
+        },
+        {
+          "numero": "5-2",
+          "etiqueta": "en esta copa",
+          "texto": "ganó Karagümrük la ronda anterior"
+        },
+        {
+          "numero": "3-2",
+          "etiqueta": "este mes",
+          "texto": "Rizespor ante Galatasaray"
+        }
+      ],
+      "ultimos": {
+        "de": "Karagümrük",
+        "goles": [
+          0,
+          3,
+          7,
+          4,
+          3,
+          3
+        ],
+        "texto": "terminaron con 3 goles o más"
+      }
+    },
+    {
+      "id": "2026-12-23-ahli-nassr-goles",
+      "inicio": "2026-12-23T11:00",
+      "deporte": "futbol",
+      "competicion": "Supercopa de Arabia",
+      "partido": "Al Ahli vs Al Nassr",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.54,
+      "porQue": [
+        "Los últimos 5 cruces entre ellos promedian 3.6 goles.",
+        "3 de esos 5 cruces terminaron con 4 o 5 goles.",
+        "En los 16 partidos de liga de Al Ahli hubo 64 goles: 4 por partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que se queden en 2 goles o menos: los dos ganaron 2-0 sus semifinales.",
+        "Es una final y el primer tiempo suele ser cerrado.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Al Ahli",
+      "visita": "Al Nassr",
+      "siglas": {
+        "local": "AHL",
+        "visita": "NSR"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "3.6",
+          "etiqueta": "goles/partido",
+          "texto": "en los últimos 5 cruces"
+        },
+        {
+          "numero": "3/5",
+          "etiqueta": "cruces",
+          "texto": "con 4 goles o más"
+        },
+        {
+          "numero": "4.0",
+          "etiqueta": "goles/partido",
+          "texto": "en los 16 de liga de Al Ahli"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-23-miami-chicago-pick",
+      "inicio": "2026-12-23T19:30",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Miami Heat vs Chicago Bulls",
+      "pick": "Heat: más de 120.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Heat le hizo 128 y 125 puntos a Chicago en los 2 duelos de este mes.",
+        "Chicago recibió 128 puntos en cada uno de sus 2 últimos partidos.",
+        "Heat llega sin ningún lesionado en su reporte."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que no llegue a 121: se quedó en 117 y 119 ante Clippers y Sacramento.",
+        "Si gana cómodo, puede bajar el ritmo en el último cuarto.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Miami Heat",
+      "visita": "Chicago Bulls",
+      "siglas": {
+        "local": "MIA",
+        "visita": "CHI"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "128",
+          "etiqueta": "puntos",
+          "texto": "de Heat ante Chicago hace 2 días"
+        },
+        {
+          "numero": "125",
+          "etiqueta": "puntos",
+          "texto": "de Heat en Chicago el 14 de diciembre"
+        },
+        {
+          "numero": "128",
+          "etiqueta": "recibidos",
+          "texto": "por Chicago en sus 2 últimos partidos"
+        }
+      ],
+      "forma": {
+        "local": "GPGGG",
+        "visita": "PGGPP"
+      }
+    },
+    {
+      "id": "2026-12-23-galatasaray-musspor-goles",
+      "inicio": "2026-12-23T12:30",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Galatasaray vs Muşspor",
+      "pick": "Más de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Muşspor lleva 50 goles en 17 partidos de liga: 2.9 por partido.",
+        "Muşspor juega en la tercera categoría, dos por debajo de Galatasaray.",
+        "En esta misma ronda, Fenerbahçe ganó 6-1 a otro equipo de tercera."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que haya 3 goles o menos: Muşspor no marcó en sus 2 últimos partidos.",
+        "Galatasaray puede jugar con suplentes en la copa.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Galatasaray",
+      "visita": "Muşspor",
+      "siglas": {
+        "local": "GAL",
+        "visita": "MUS"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 3.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "50",
+          "etiqueta": "goles",
+          "texto": "de Muşspor en 17 partidos de liga"
+        },
+        {
+          "numero": "3.ª",
+          "etiqueta": "categoría",
+          "texto": "en la que juega Muşspor"
+        },
+        {
+          "numero": "6-1",
+          "etiqueta": "misma ronda",
+          "texto": "Fenerbahçe ante otro equipo de tercera"
         }
       ]
     }

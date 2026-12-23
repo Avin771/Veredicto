@@ -147,7 +147,7 @@ const cuartoBasquet = (n: number) => (n <= 4 ? `${n}.º` : n === 5 ? 'Prórroga'
 
 /** Las canastas del partido, en orden. Son más de cien: la pantalla solo muestra las últimas. */
 function sucesosBasquet(r: ResumenEspn, lado: (id?: string) => Lado | null): Suceso[] {
-  const nombres = new Map((r.boxscore?.players ?? []).flatMap((t) => (t.statistics?.[0]?.athletes ?? []).map((a) => [a.athlete?.id, a.athlete?.displayName] as const)));
+  const nombres = new Map((r.boxscore?.players ?? []).flatMap((t) => (t.statistics?.[0]?.athletes ?? []).map((a) => [a.athlete?.id, a.athlete?.shortName ?? a.athlete?.displayName] as const)));
   const casa = lado(r.header?.competitions?.[0]?.competitors?.find((c) => c.homeAway === 'home')?.id);
   const salida: Suceso[] = [];
   for (const j of r.plays ?? []) {

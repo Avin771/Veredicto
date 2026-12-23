@@ -27,10 +27,10 @@ export function hastaPara(d: Duracion, ahora: number, vencimientoActual?: number
   return finDelDia(sumarDias(base, d));
 }
 
-/** El correo limpio (minúsculas, sin espacios), o null si no parece un correo. */
+/** El correo limpio, o null si no parece un correo. Al pegar se cuelan espacios, caracteres invisibles, "mailto:" o <>: se quitan. */
 export function correoLimpio(c: string): string | null {
-  const correo = c.trim().toLowerCase();
-  return /^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(correo) ? correo : null;
+  const correo = c.replace(/[\s\p{Cf}\p{Cc}<>"]/gu, '').toLowerCase().replace(/^mailto:/, '').replace(/[.,;]+$/, '');
+  return /^[^\s@/,;:]+@[^\s@/,;:]+\.[^\s@/,;:]+$/.test(correo) ? correo : null;
 }
 
 export interface EntradaPremium {

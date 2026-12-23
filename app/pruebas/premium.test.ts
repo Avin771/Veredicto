@@ -25,6 +25,12 @@ test('correos', () => {
   assert.equal(correoLimpio('  Papa.Ortega@Hotmail.com '), 'papa.ortega@hotmail.com');
   assert.equal(correoLimpio('sin-arroba.com'), null);
   assert.equal(correoLimpio('a@b'), null);
+  // Pegado desde WhatsApp u otra app: espacios en medio, caracteres invisibles, mailto y signos.
+  for (const x of ['gingoz76 @gmail.com', 'Gingoz76@gmail.com\n', '\u200bgingoz76@gmail.com', '\u202agingoz76@gmail.com\u202c', 'gingoz76\u00a0@gmail.com', 'mailto:gingoz76@gmail.com', '<gingoz76@gmail.com>', 'gingoz76@gmail.com.']) {
+    assert.equal(correoLimpio(x), 'gingoz76@gmail.com', JSON.stringify(x));
+  }
+  assert.equal(correoLimpio('gingoz76@gmail,com'), null);
+  assert.equal(correoLimpio('uno@gmail.com dos@gmail.com'), null);
 });
 
 test('estado en la lista', () => {

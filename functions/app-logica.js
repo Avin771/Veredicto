@@ -25,9 +25,7 @@ function reglaDe(p) {
   }
   return null;
 }
-
-// ../app/src/logica/automatico.ts
-var sinTildes2 = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var plano = (t) => sinTildes(t).toLowerCase();
 var ALIAS = {
   filadelfia: "philadelphia",
   "nueva york": "new york",
@@ -41,28 +39,45 @@ var ALIAS = {
   milan: "milan"
 };
 var conAlias = (t) => {
-  let x = sinTildes2(t);
+  let x = plano(t);
   for (const [es, en] of Object.entries(ALIAS)) x = x.replace(new RegExp(`\\b${es}\\b`, "g"), en);
   return x;
 };
-var palabras = (t) => sinTildes2(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => w.length >= 3 && !["club", "the", "real"].includes(w));
+var palabras = (t) => plano(t).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => w.length >= 3 && !["club", "the", "real"].includes(w));
 function equipoDe(p, nombre) {
   const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
   const n = conAlias(nombre).replace(/\(.*?\)/g, "").trim();
-  const empieza = (equipo) => sinTildes2(equipo).startsWith(n) || n.startsWith(sinTildes2(equipo).split(" ")[0]);
+  const empieza = (equipo) => plano(equipo).startsWith(n) || n.startsWith(plano(equipo).split(" ")[0]);
   const comunes = (equipo) => palabras(equipo).filter((w) => palabras(n).includes(w)).length;
   const pl = (empieza(l) ? 2 : 0) + comunes(l);
   const pv = (empieza(v) ? 2 : 0) + comunes(v);
   if (pl === pv) return null;
   return pl > pv ? "local" : "visita";
 }
+function lineaDeEquipo(p) {
+  const m = /^(.+?):\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|puntos)$/i.exec(p.pick.trim());
+  if (!m) return null;
+  const equipo = equipoDe(p, m[1]);
+  if (!equipo) return null;
+  const unidad = m[4].toLowerCase();
+  if (unidad === "puntos") {
+    const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
+    const suyas = palabras(equipo === "local" ? l : v);
+    const dichas = palabras(conAlias(m[1]));
+    if (!dichas.length || !dichas.every((w) => suyas.includes(w))) return null;
+  }
+  return { equipo, nombre: m[1].trim(), lado: plano(m[2]) === "mas" ? "mas" : "menos", linea: Number(m[3].replace(",", ".")), unidad };
+}
+
+// ../app/src/logica/automatico.ts
+var sinTildes2 = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 var lado = (t) => sinTildes2(t).startsWith("mas") ? "mas" : "menos";
 function linea(valor, l, x, final) {
   if (valor > x) return { estado: l === "mas" ? "acertado" : "fallado", adelantado: !final };
   if (final) return { estado: l === "mas" ? "fallado" : "acertado", adelantado: false };
   return null;
 }
-var cuentaProrroga = (p) => typeof p.regla?.incluye_prorroga === "boolean" ? p.regla.incluye_prorroga : /(con|incluye|incluida|incl\.?) pr[oó]rroga/i.test(p.pick) || !/sin pr[oó]rroga/i.test(p.pick) && p.deporte === "hockey";
+var cuentaProrroga = (p) => typeof p.regla?.incluye_prorroga === "boolean" ? p.regla.incluye_prorroga : /(con|incluye|incluida|incl\.?) pr[oó]rroga/i.test(p.pick) || !/sin pr[oó]rroga/i.test(p.pick) && p.deporte !== "futbol";
 function decidir(p, m) {
   if (p.estado !== "pendiente" || m.suspendido || m.fase === "antes") return null;
   const final = m.fase === "final";
@@ -105,6 +120,8 @@ function decidir(p, m) {
     if (finalEfectivo) return r({ estado: si ? "fallado" : "acertado", adelantado: false });
     return null;
   }
+  const puntos = lineaDeEquipo({ ...p, pick: texto });
+  if (puntos?.unidad === "puntos") return r(linea(marcador[puntos.equipo], puntos.lado, puntos.linea, finalEfectivo));
   const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|córners propios|corners propios|córners|corners|remates)$/i.exec(texto);
   if (deEquipo) {
     const eq = equipoDe(p, deEquipo[1]);
@@ -214,19 +231,33 @@ function relojEnEspanol(t, fase, hockey) {
   const s = t.trim();
   if (fase === "final") return /OT|SO|AET|Pen/i.test(s) ? hockey ? "Final (con pr\xF3rroga)" : "Final (pr\xF3rroga)" : "Final";
   if (fase === "antes") return "Por empezar";
+  const fin = /^end of (?:the )?(\d)(?:st|nd|rd|th)/i.exec(s);
+  if (fin && !hockey) return fin[1] === "2" ? "Descanso" : `Fin del ${fin[1]}.\xBA cuarto`;
   if (/^HT$|half ?time|intermission|^end of/i.test(s)) return "Descanso";
   const periodo = /^(\d)(?:st|nd|rd|th)\s+(\d{1,2}:\d{2})$/i.exec(s);
   if (periodo) return `${periodo[1]}.\xBA periodo ${periodo[2]}`;
-  const cuarto = /^(\d{1,2}:\d{2}) - (\d)(?:st|nd|rd|th)$/i.exec(s);
+  const cuarto = /^(\d{1,2}:\d{2}|\d{1,2}(?:\.\d)?) - (\d)(?:st|nd|rd|th)$/i.exec(s);
   if (cuarto) return `${cuarto[2]}.\xBA ${hockey ? "periodo" : "cuarto"} ${cuarto[1]}`;
-  const prorroga = /^(?:(\d{1,2}:\d{2}) - )?OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
+  const prorroga = /^(?:(\d{1,2}:\d{2}|\d{1,2}(?:\.\d)?) - )?\d?OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
   if (prorroga) return `Pr\xF3rroga ${prorroga[1] ?? prorroga[2] ?? ""}`.trim();
   if (/^SO$/i.test(s)) return "Penales";
   return s;
 }
 function comoVa(p, m, fase) {
+  if (fase === "antes") return null;
+  const suya = lineaDeEquipo(p);
+  if (suya) {
+    const lleva = m[suya.equipo];
+    if (suya.lado === "menos") {
+      if (lleva > suya.linea) return { texto: "Ya pas\xF3 la l\xEDnea \u2717", bien: false };
+      return { texto: fase === "final" ? "Se cumpli\xF3 \u2713" : `${suya.nombre} lleva ${lleva} \xB7 por ahora va bien`, bien: true };
+    }
+    const meta = Math.floor(suya.linea) + 1;
+    if (lleva >= meta) return { texto: "Ya se cumple \u2713", bien: true, barra: 1 };
+    return { texto: fase === "final" ? "No lleg\xF3 \u2717" : `${suya.nombre} lleva ${lleva} de ${meta} ${suya.unidad}`, bien: false, barra: lleva / meta };
+  }
   const regla = reglaDe(p);
-  if (!regla || fase === "antes") return null;
+  if (!regla) return null;
   const total = m.local + m.visita;
   const unidad = p.deporte === "basquet" ? "puntos" : "goles";
   if (regla.tipo === "total_goles" && typeof regla.linea === "number") {

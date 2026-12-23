@@ -4,7 +4,7 @@ import { rutaEspn, type EnVivo } from './envivo.ts';
 import type { Marcador, Pick } from './picks.ts';
 
 export type Lado = 'local' | 'visita';
-export type TipoSuceso = 'gol' | 'amarilla' | 'roja' | 'cambio' | 'penalidad' | 'penal-fallado';
+export type TipoSuceso = 'gol' | 'amarilla' | 'roja' | 'cambio' | 'penalidad' | 'penal-fallado' | 'canasta';
 export interface Suceso {
   tipo: TipoSuceso;
   lado: Lado | null;
@@ -32,13 +32,25 @@ export interface DatosPartido {
   periodos: { nombre: string; local: string; visita: string }[];
   alineaciones: { local: Alineacion; visita: Alineacion } | null;
   estadio?: string;
+  /** NBA: puntos, rebotes y asistencias de cada jugador, del que más puntos lleva al que menos. */
+  jugadores?: { local: Jugador[]; visita: Jugador[] };
+}
+export interface Jugador {
+  nombre: string;
+  minutos: string;
+  puntos: string;
+  rebotes: string;
+  asistencias: string;
 }
 
-interface Persona { athlete?: { displayName?: string }; type?: string }
+interface Persona { athlete?: { id?: string; displayName?: string }; type?: string }
 interface Jugada {
   type?: { text?: string; type?: string; penaltyMinutes?: string };
   text?: string;
   scoringPlay?: boolean;
+  scoreValue?: number;
+  homeScore?: number;
+  awayScore?: number;
   shootout?: boolean;
   period?: { number?: number };
   clock?: { displayValue?: string };
@@ -46,11 +58,15 @@ interface Jugada {
   participants?: Persona[];
   strength?: { abbreviation?: string };
 }
+interface PorJugador {
+  team?: { id?: string };
+  statistics?: { keys?: string[]; athletes?: { didNotPlay?: boolean; athlete?: { id?: string; displayName?: string; shortName?: string }; stats?: string[] }[] }[];
+}
 export interface ResumenEspn {
   keyEvents?: Jugada[];
   plays?: Jugada[];
-  boxscore?: { teams?: { team?: { id?: string }; statistics?: { name?: string; displayValue?: string }[] }[] };
-  header?: { competitions?: { competitors?: { id?: string; linescores?: { displayValue?: string }[] }[] }[] };
+  boxscore?: { teams?: { team?: { id?: string }; statistics?: { name?: string; displayValue?: string }[] }[]; players?: PorJugador[] };
+  header?: { competitions?: { competitors?: { id?: string; homeAway?: string; linescores?: { displayValue?: string }[] }[] }[] };
   rosters?: { team?: { id?: string }; formation?: string; roster?: { starter?: boolean; jersey?: string; athlete?: { displayName?: string } }[] }[];
   gameInfo?: { venue?: { fullName?: string } };
 }
@@ -127,6 +143,42 @@ function sucesosHockey(r: ResumenEspn, lado: (id?: string) => Lado | null): Suce
   return salida;
 }
 
+const cuartoBasquet = (n: number) => (n <= 4 ? `${n}.º` : n === 5 ? 'Prórroga' : `${n - 4}.ª prórroga`);
+
+/** Las canastas del partido, en orden. Son más de cien: la pantalla solo muestra las últimas. */
+function sucesosBasquet(r: ResumenEspn, lado: (id?: string) => Lado | null): Suceso[] {
+  const nombres = new Map((r.boxscore?.players ?? []).flatMap((t) => (t.statistics?.[0]?.athletes ?? []).map((a) => [a.athlete?.id, a.athlete?.displayName] as const)));
+  const casa = lado(r.header?.competitions?.[0]?.competitors?.find((c) => c.homeAway === 'home')?.id);
+  const salida: Suceso[] = [];
+  for (const j of r.plays ?? []) {
+    if (!j.scoringPlay || j.homeScore === undefined || j.awayScore === undefined) continue;
+    const t = j.type?.text ?? '';
+    const que = /free throw/i.test(t) ? 'Tiro libre' : j.scoreValue === 3 ? 'Triple' : /dunk/i.test(t) ? 'Mate' : 'Canasta de 2';
+    const asistencia = /assists\)/i.test(j.text ?? '') ? nombres.get(j.participants?.[1]?.athlete?.id) : undefined;
+    salida.push({
+      tipo: 'canasta',
+      lado: lado(j.team?.id),
+      momento: `${cuartoBasquet(j.period?.number ?? 1)} · ${j.clock?.displayValue ?? ''}`,
+      titulo: nombres.get(j.participants?.[0]?.athlete?.id) ?? que,
+      detalle: [que, asistencia && `Asistencia: ${asistencia}`].filter(Boolean).join(' · '),
+      marcador: casa === 'visita' ? { local: j.awayScore, visita: j.homeScore } : { local: j.homeScore, visita: j.awayScore },
+    });
+  }
+  return salida;
+}
+
+function leerJugadores(r: ResumenEspn, l: Lado, lado: (id?: string) => Lado | null): Jugador[] {
+  const s = r.boxscore?.players?.find((t) => lado(t.team?.id) === l)?.statistics?.[0];
+  const claves = s?.keys ?? [];
+  return (s?.athletes ?? [])
+    .filter((a) => !a.didNotPlay && a.stats?.length && a.athlete?.displayName)
+    .map((a) => {
+      const de = (k: string) => a.stats![claves.indexOf(k)] ?? '0';
+      return { nombre: a.athlete!.shortName ?? a.athlete!.displayName!, minutos: de('minutes'), puntos: de('points'), rebotes: de('rebounds'), asistencias: de('assists') };
+    })
+    .sort((a, b) => Number(b.puntos) - Number(a.puntos) || Number(b.minutos) - Number(a.minutos));
+}
+
 // [nombre en ESPN, nombre en la app]. Las que terminan en "%" se muestran como porcentaje.
 const FUTBOL: [string, string][] = [
   ['possessionPct', 'Posesión %'], ['totalShots', 'Tiros'], ['shotsOnTarget', 'Tiros al arco'], ['blockedShots', 'Tiros bloqueados'], ['wonCorners', 'Córners'],
@@ -137,11 +189,25 @@ const HOCKEY: [string, string][] = [
   ['takeaways', 'Robos de disco'], ['giveaways', 'Pérdidas de disco'], ['penalties', 'Penalidades'], ['penaltyMinutes', 'Minutos de penalidad'],
 ];
 
-function leerEstadisticas(r: ResumenEspn, hockey: boolean, lado: (id?: string) => Lado | null): Estadistica[] {
+const BASQUET: [string, string][] = [
+  ['fieldGoalsMade-fieldGoalsAttempted', 'Tiros de campo'], ['fieldGoalPct', 'Acierto en tiros %'], ['threePointFieldGoalsMade-threePointFieldGoalsAttempted', 'Triples'], ['freeThrowsMade-freeThrowsAttempted', 'Tiros libres'],
+  ['totalRebounds', 'Rebotes'], ['offensiveRebounds', 'Rebotes en ataque'], ['assists', 'Asistencias'], ['steals', 'Robos'], ['blocks', 'Tapones'], ['totalTurnovers', 'Pérdidas de balón'],
+  ['pointsInPaint', 'Puntos en la pintura'], ['fastBreakPoints', 'Puntos de contraataque'], ['fouls', 'Faltas'], ['largestLead', 'Mayor ventaja'],
+];
+
+function leerEstadisticas(r: ResumenEspn, deporte: Pick['deporte'], lado: (id?: string) => Lado | null): Estadistica[] {
   const de = (l: Lado) => new Map((r.boxscore?.teams?.find((t) => lado(t.team?.id) === l)?.statistics ?? []).map((s) => [s.name, s.displayValue ?? '']));
   const [a, b] = [de('local'), de('visita')];
   const salida: Estadistica[] = [];
-  for (const [clave, titulo] of hockey ? HOCKEY : FUTBOL) {
+  for (const [clave, titulo] of deporte === 'hockey' ? HOCKEY : deporte === 'basquet' ? BASQUET : FUTBOL) {
+    // En básquet, "25-46": 25 aciertos de 46 intentos.
+    if (clave.includes('Made-')) {
+      const [x, y] = [a.get(clave), b.get(clave)].map((v) => /^(\d+)-(\d+)$/.exec(v ?? ''));
+      if (!x || !y) continue;
+      const suma = Number(x[1]) + Number(y[1]);
+      salida.push({ nombre: titulo, local: `${x[1]} de ${x[2]}`, visita: `${y[1]} de ${y[2]}`, parte: suma ? Number(x[1]) / suma : 0.5 });
+      continue;
+    }
     // En hockey, "2 de 5": goles y oportunidades con un jugador más.
     const pp = clave === 'powerPlay';
     const [x, y] = pp ? [a.get('powerPlayGoals'), b.get('powerPlayGoals')] : [a.get(clave), b.get(clave)];
@@ -158,10 +224,11 @@ function leerEstadisticas(r: ResumenEspn, hockey: boolean, lado: (id?: string) =
 export function leerPartido(p: Pick, idLocal: string | undefined, r: ResumenEspn): DatosPartido {
   const lado = (id?: string): Lado | null => (!id || !idLocal ? null : id === idLocal ? 'local' : 'visita');
   const hockey = p.deporte === 'hockey';
+  const basquet = p.deporte === 'basquet';
   const cs = r.header?.competitions?.[0]?.competitors ?? [];
   const lineas = (l: Lado) => (cs.find((c) => lado(c.id) === l)?.linescores ?? []).map((x) => x.displayValue ?? '0');
   const [pl, pv] = [lineas('local'), lineas('visita')];
-  const nombrePeriodo = (i: number) => (hockey ? (i < 3 ? `P${i + 1}` : i === 3 ? 'PR' : 'PEN') : i < 2 ? `${i + 1}T` : i < 4 ? `PR${i - 1}` : 'PEN');
+  const nombrePeriodo = (i: number) => (basquet ? (i < 4 ? `C${i + 1}` : i === 4 ? 'PR' : `PR${i - 3}`) : hockey ? (i < 3 ? `P${i + 1}` : i === 3 ? 'PR' : 'PEN') : i < 2 ? `${i + 1}T` : i < 4 ? `PR${i - 1}` : 'PEN');
   const equipo = (l: Lado): Alineacion => {
     const x = r.rosters?.find((t) => lado(t.team?.id) === l);
     return {
@@ -169,19 +236,20 @@ export function leerPartido(p: Pick, idLocal: string | undefined, r: ResumenEspn
       titulares: (x?.roster ?? []).filter((j) => j.starter && j.athlete?.displayName).map((j) => ({ numero: j.jersey ?? '', nombre: j.athlete!.displayName! })),
     };
   };
-  const alineaciones = hockey ? null : { local: equipo('local'), visita: equipo('visita') };
+  const alineaciones = hockey || basquet ? null : { local: equipo('local'), visita: equipo('visita') };
   return {
-    sucesos: hockey ? sucesosHockey(r, lado) : sucesosFutbol(r, lado),
-    estadisticas: leerEstadisticas(r, hockey, lado),
+    sucesos: basquet ? sucesosBasquet(r, lado) : hockey ? sucesosHockey(r, lado) : sucesosFutbol(r, lado),
+    estadisticas: leerEstadisticas(r, p.deporte, lado),
     periodos: pl.length && pl.length === pv.length ? pl.map((v, i) => ({ nombre: nombrePeriodo(i), local: v, visita: pv[i] })) : [],
     alineaciones: alineaciones && alineaciones.local.titulares.length && alineaciones.visita.titulares.length ? alineaciones : null,
+    ...(basquet ? { jugadores: { local: leerJugadores(r, 'local', lado), visita: leerJugadores(r, 'visita', lado) } } : {}),
     ...(r.gameInfo?.venue?.fullName ? { estadio: r.gameInfo.venue.fullName } : {}),
   };
 }
 
-/** Los datos del partido (fútbol y NHL). null si no hay conexión o aún no empieza. */
+/** Los datos del partido (fútbol, NHL y NBA). null si no hay conexión o aún no empieza. */
 export async function buscarDatos(p: Pick, vivo: EnVivo): Promise<DatosPartido | null> {
-  if (vivo.fase === 'antes' || !vivo.id || p.deporte === 'basquet') return null;
+  if (vivo.fase === 'antes' || !vivo.id) return null;
   try {
     const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${rutaEspn(p)}/summary?event=${vivo.id}`);
     return res.ok ? leerPartido(p, vivo.idLocal, (await res.json()) as ResumenEspn) : null;

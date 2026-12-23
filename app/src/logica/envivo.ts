@@ -1,6 +1,6 @@
 // Marcador en vivo de los picks, leído del marcador público de ESPN (permite leerlo desde la web).
 // Solo informa: el resultado oficial del pick lo sigue marcando Iván.
-import { reglaDe } from './decision.ts';
+import { lineaDeEquipo, reglaDe } from './decision.ts';
 import { equipos, type Marcador, type Pick } from './picks.ts';
 
 export type Fase = 'antes' | 'jugando' | 'final';
@@ -121,12 +121,16 @@ export function relojEnEspanol(t: string, fase: Fase, hockey: boolean): string {
   const s = t.trim();
   if (fase === 'final') return /OT|SO|AET|Pen/i.test(s) ? (hockey ? 'Final (con prórroga)' : 'Final (prórroga)') : 'Final';
   if (fase === 'antes') return 'Por empezar';
+  // Básquet: "End of 1st" es la pausa entre cuartos.
+  const fin = /^end of (?:the )?(\d)(?:st|nd|rd|th)/i.exec(s);
+  if (fin && !hockey) return fin[1] === '2' ? 'Descanso' : `Fin del ${fin[1]}.º cuarto`;
   if (/^HT$|half ?time|intermission|^end of/i.test(s)) return 'Descanso';
   const periodo = /^(\d)(?:st|nd|rd|th)\s+(\d{1,2}:\d{2})$/i.exec(s);
   if (periodo) return `${periodo[1]}.º periodo ${periodo[2]}`;
-  const cuarto = /^(\d{1,2}:\d{2}) - (\d)(?:st|nd|rd|th)$/i.exec(s);
+  // En el último minuto, la NBA manda segundos con decimales: "45.2 - 4th".
+  const cuarto = /^(\d{1,2}:\d{2}|\d{1,2}(?:\.\d)?) - (\d)(?:st|nd|rd|th)$/i.exec(s);
   if (cuarto) return `${cuarto[2]}.º ${hockey ? 'periodo' : 'cuarto'} ${cuarto[1]}`;
-  const prorroga = /^(?:(\d{1,2}:\d{2}) - )?OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
+  const prorroga = /^(?:(\d{1,2}:\d{2}|\d{1,2}(?:\.\d)?) - )?\d?OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
   if (prorroga) return `Prórroga ${prorroga[1] ?? prorroga[2] ?? ''}`.trim();
   if (/^SO$/i.test(s)) return 'Penales';
   return s;
@@ -140,8 +144,21 @@ export interface Avance {
 
 /** Cómo va el pick con el marcador de ahora. Nunca da nada por seguro salvo lo que ya pasó. */
 export function comoVa(p: Pick, m: Marcador, fase: Fase): Avance | null {
+  if (fase === 'antes') return null;
+  // Goles o puntos de un solo equipo: "Suns: más de 111.5 puntos".
+  const suya = lineaDeEquipo(p);
+  if (suya) {
+    const lleva = m[suya.equipo];
+    if (suya.lado === 'menos') {
+      if (lleva > suya.linea) return { texto: 'Ya pasó la línea ✗', bien: false };
+      return { texto: fase === 'final' ? 'Se cumplió ✓' : `${suya.nombre} lleva ${lleva} · por ahora va bien`, bien: true };
+    }
+    const meta = Math.floor(suya.linea) + 1;
+    if (lleva >= meta) return { texto: 'Ya se cumple ✓', bien: true, barra: 1 };
+    return { texto: fase === 'final' ? 'No llegó ✗' : `${suya.nombre} lleva ${lleva} de ${meta} ${suya.unidad}`, bien: false, barra: lleva / meta };
+  }
   const regla = reglaDe(p);
-  if (!regla || fase === 'antes') return null;
+  if (!regla) return null;
   const total = m.local + m.visita;
   const unidad = p.deporte === 'basquet' ? 'puntos' : 'goles';
   if (regla.tipo === 'total_goles' && typeof regla.linea === 'number') {
@@ -167,8 +184,8 @@ export function comoVa(p: Pick, m: Marcador, fase: Fase): Avance | null {
 /** Un solo partido del marcador de ESPN. */
 export const urlEvento = (ruta: string, id: string) => `https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard/${id}`;
 
-/** Cada cuánto se mira un partido en juego: la NHL cambia muy rápido. */
-export const cadaCuanto = (p: Pick) => (p.deporte === 'hockey' ? 5_000 : 30_000);
+/** Cada cuánto se mira un partido en juego: la NHL y la NBA cambian muy rápido. */
+export const cadaCuanto = (p: Pick) => (p.deporte === 'futbol' ? 30_000 : 5_000);
 
 /** Fecha que pide ESPN (AAAAMMDD), la del día del partido en Ecuador. */
 export const fechaEspn = (p: Pick) => p.inicio.slice(0, 10).replace(/-/g, '');

@@ -1,4 +1,4 @@
-// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (en juego: cada 5 segundos en NHL y cada 20 en los demás).
+// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (en juego: cada 5 segundos en NHL y NBA y cada 20 en fútbol).
 // Todo aquí es "puro" (sin internet ni base de datos) para poder probarlo.
 import { comoVa, decidir, equipos } from './app-logica.js';
 
@@ -26,7 +26,8 @@ export const necesitaEstadisticas = (p) => /c[oó]rner|remate/i.test(p.pick);
  * Devuelve { seg, avisos: [{ tipo, ... }], marca: { estado, marcador } | null }.
  */
 export function paso(p, vivo, seg = {}, ahora = Date.now()) {
-  const nuevo = { ...seg, fase: vivo.fase, marcador: vivo.marcador };
+  // En básquet el marcador cambia a cada rato y no avisa nada: no se guarda en juego (ahorra escrituras).
+  const nuevo = { ...seg, fase: vivo.fase, ...(p.deporte === 'basquet' && vivo.fase === 'jugando' ? {} : { marcador: vivo.marcador }) };
   const avisos = [];
   let marca = null;
   const confirma = p.deporte === 'hockey' ? CONFIRMA_HOCKEY_MS : CONFIRMA_MS;
@@ -117,7 +118,7 @@ export function textoDelAviso(aviso, p, vivo) {
     };
   }
   if (aviso.tipo === 'resultado') {
-    if (aviso.estado === 'pendiente') return { titulo: `Gol anulado: ${marcador}`, cuerpo: `Tu pick sigue en juego: ${p.pick}` };
+    if (aviso.estado === 'pendiente') return { titulo: `${p.deporte === 'basquet' ? 'Corrigieron el marcador' : 'Gol anulado'}: ${marcador}`, cuerpo: `Tu pick sigue en juego: ${p.pick}` };
     return aviso.estado === 'acertado'
       ? { titulo: 'Tu pick acertó ✅', cuerpo: `${l} vs ${v} · ${p.pick} · ${m.local}-${m.visita}` }
       : { titulo: 'Tu pick falló', cuerpo: `${l} vs ${v} · ${p.pick} · ${m.local}-${m.visita}` };

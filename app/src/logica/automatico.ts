@@ -1,8 +1,8 @@
 // Marca automática: decide si un pick acertó o falló con el marcador (y las estadísticas) del partido.
 // Se usa igual en el servidor (que marca) y en las pruebas. Ante cualquier duda devuelve null:
 // entonces el pick queda pendiente para que lo marque Iván.
-import { reglaDe } from './decision.ts';
-import { equipos, type Marcador, type Pick } from './picks.ts';
+import { equipoDe, lineaDeEquipo, reglaDe } from './decision.ts';
+import type { Marcador, Pick } from './picks.ts';
 
 export interface Partido {
   fase: 'antes' | 'jugando' | 'final';
@@ -24,31 +24,9 @@ export interface Decision {
   marcador: Marcador;
 }
 
+export { equipoDe } from './decision.ts';
+
 const sinTildes = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-// Nombres en español que ESPN y el partido escriben en inglés.
-const ALIAS: Record<string, string> = {
-  filadelfia: 'philadelphia', 'nueva york': 'new york', 'nueva jersey': 'new jersey', 'san luis': 'st louis', montreal: 'montreal',
-  'los angeles': 'los angeles', 'las vegas': 'vegas', 'bayern munich': 'bayern', 'inter de milan': 'inter', milan: 'milan',
-};
-const conAlias = (t: string) => {
-  let x = sinTildes(t);
-  for (const [es, en] of Object.entries(ALIAS)) x = x.replace(new RegExp(`\\b${es}\\b`, 'g'), en);
-  return x;
-};
-const palabras = (t: string) => sinTildes(t).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter((w) => w.length >= 3 && !['club', 'the', 'real'].includes(w));
-
-/** ¿De qué equipo habla el pick? "Sevilla: más de 1.5 goles" → local o visita. */
-export function equipoDe(p: Pick, nombre: string): 'local' | 'visita' | null {
-  const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
-  const n = conAlias(nombre).replace(/\(.*?\)/g, '').trim();
-  const empieza = (equipo: string) => sinTildes(equipo).startsWith(n) || n.startsWith(sinTildes(equipo).split(' ')[0]);
-  const comunes = (equipo: string) => palabras(equipo).filter((w) => palabras(n).includes(w)).length;
-  const pl = (empieza(l) ? 2 : 0) + comunes(l);
-  const pv = (empieza(v) ? 2 : 0) + comunes(v);
-  if (pl === pv) return null;
-  return pl > pv ? 'local' : 'visita';
-}
 
 type Lado = 'mas' | 'menos';
 const lado = (t: string): Lado => (sinTildes(t).startsWith('mas') ? 'mas' : 'menos');
@@ -60,9 +38,9 @@ function linea(valor: number, l: Lado, x: number, final: boolean): { estado: 'ac
   return null;
 }
 
-/** ¿Cuenta la prórroga? Si la regla no lo dice: en hockey sí (como en las apuestas de la NHL), en fútbol no. */
+/** ¿Cuenta la prórroga? Si la regla no lo dice: en hockey y básquet sí (como en las apuestas de la NHL y la NBA), en fútbol no. */
 const cuentaProrroga = (p: Pick) =>
-  typeof p.regla?.incluye_prorroga === 'boolean' ? p.regla.incluye_prorroga : /(con|incluye|incluida|incl\.?) pr[oó]rroga/i.test(p.pick) || (!/sin pr[oó]rroga/i.test(p.pick) && p.deporte === 'hockey');
+  typeof p.regla?.incluye_prorroga === 'boolean' ? p.regla.incluye_prorroga : /(con|incluye|incluida|incl\.?) pr[oó]rroga/i.test(p.pick) || (!/sin pr[oó]rroga/i.test(p.pick) && p.deporte !== 'futbol');
 
 /** Decide el pick, o null si todavía no se sabe o no se puede saber solo. */
 export function decidir(p: Pick, m: Partido): Decision | null {
@@ -116,6 +94,10 @@ export function decidir(p: Pick, m: Partido): Decision | null {
     if (finalEfectivo) return r({ estado: si ? 'fallado' : 'acertado', adelantado: false });
     return null;
   }
+
+  // Puntos de un equipo (NBA): "Suns: más de 111.5 puntos". Si el nombre es de un jugador, lo marca Iván.
+  const puntos = lineaDeEquipo({ ...p, pick: texto });
+  if (puntos?.unidad === 'puntos') return r(linea(marcador[puntos.equipo], puntos.lado, puntos.linea, finalEfectivo));
 
   // Estadísticas de un equipo: "Sevilla: más de 1.5 goles", "Atlético: menos de 4.5 córners propios", "Real Madrid: más de 12.5 remates".
   const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|córners propios|corners propios|córners|corners|remates)$/i.exec(texto);

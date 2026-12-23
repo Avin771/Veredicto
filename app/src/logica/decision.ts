@@ -54,13 +54,20 @@ const corto = (nombre: string) => nombre.replace(/\s+(FC|CF|SC)$/i, '');
 export function comoSeDecidio(p: Pick): string | null {
   const m = marcadorDe(p);
   const regla = reglaDe(p);
+  const suya = lineaDeEquipo(p);
+  if (m && suya && (p.estado === 'acertado' || p.estado === 'fallado')) {
+    const n = m[suya.equipo];
+    const necesita = suya.lado === 'menos' ? `${Math.ceil(suya.linea) - 1} o menos` : `${Math.floor(suya.linea) + 1} o más`;
+    return `${suya.nombre} hizo ${n} ${n === 1 ? suya.unidad.replace(/e?s$/, '') : suya.unidad} · necesitaba ${necesita} ${p.estado === 'acertado' ? '✓' : '✗'}`;
+  }
   if (!m || !regla || (p.estado !== 'acertado' && p.estado !== 'fallado')) return null;
   const marca = p.estado === 'acertado' ? '✓' : '✗';
   const [local, visita] = equipos(p.partido).map(corto);
   const total = m.local + m.visita;
   if (regla.tipo === 'total_goles' && typeof regla.linea === 'number') {
     const necesita = regla.lado === 'menos' ? `${Math.ceil(regla.linea) - 1} o menos` : `${Math.floor(regla.linea) + 1} o más`;
-    return `${total} ${total === 1 ? 'gol' : 'goles'} en total · necesitaba ${necesita} ${marca}`;
+    const unidad = p.deporte === 'basquet' ? 'puntos' : total === 1 ? 'gol' : 'goles';
+    return `${total} ${unidad} en total · necesitaba ${necesita} ${marca}`;
   }
   if (regla.tipo === 'ganador' && (regla.equipo === 'local' || regla.equipo === 'visita')) {
     if (m.local === m.visita) return `Empataron ${m.local}-${m.visita} ${marca}`;
@@ -68,4 +75,57 @@ export function comoSeDecidio(p: Pick): string | null {
     return `${gano} ganó ${Math.max(m.local, m.visita)}-${Math.min(m.local, m.visita)} ${marca}`;
   }
   return null;
+}
+
+// ---- De qué equipo habla el pick ----
+const plano = (t: string) => sinTildes(t).toLowerCase();
+
+// Nombres en español que ESPN y el partido escriben en inglés.
+const ALIAS: Record<string, string> = {
+  filadelfia: 'philadelphia', 'nueva york': 'new york', 'nueva jersey': 'new jersey', 'san luis': 'st louis', montreal: 'montreal',
+  'los angeles': 'los angeles', 'las vegas': 'vegas', 'bayern munich': 'bayern', 'inter de milan': 'inter', milan: 'milan',
+};
+const conAlias = (t: string) => {
+  let x = plano(t);
+  for (const [es, en] of Object.entries(ALIAS)) x = x.replace(new RegExp(`\\b${es}\\b`, 'g'), en);
+  return x;
+};
+const palabras = (t: string) => plano(t).replace(/[^a-z0-9 ]/g, ' ').split(' ').filter((w) => w.length >= 3 && !['club', 'the', 'real'].includes(w));
+
+/** ¿De qué equipo habla el pick? "Sevilla: más de 1.5 goles" → local o visita. */
+export function equipoDe(p: Pick, nombre: string): 'local' | 'visita' | null {
+  const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
+  const n = conAlias(nombre).replace(/\(.*?\)/g, '').trim();
+  const empieza = (equipo: string) => plano(equipo).startsWith(n) || n.startsWith(plano(equipo).split(' ')[0]);
+  const comunes = (equipo: string) => palabras(equipo).filter((w) => palabras(n).includes(w)).length;
+  const pl = (empieza(l) ? 2 : 0) + comunes(l);
+  const pv = (empieza(v) ? 2 : 0) + comunes(v);
+  if (pl === pv) return null;
+  return pl > pv ? 'local' : 'visita';
+}
+
+export interface LineaDeEquipo {
+  equipo: 'local' | 'visita';
+  /** Como lo escribe el pick: "Suns". */
+  nombre: string;
+  lado: 'mas' | 'menos';
+  linea: number;
+  unidad: 'goles' | 'puntos';
+}
+
+/** "Suns: más de 111.5 puntos" o "Sevilla: más de 1.5 goles". null si no es de un equipo del partido (por ejemplo, de un jugador). */
+export function lineaDeEquipo(p: Pick): LineaDeEquipo | null {
+  const m = /^(.+?):\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|puntos)$/i.exec(p.pick.trim());
+  if (!m) return null;
+  const equipo = equipoDe(p, m[1]);
+  if (!equipo) return null;
+  const unidad = m[4].toLowerCase() as 'goles' | 'puntos';
+  if (unidad === 'puntos') {
+    // Los jugadores también llevan puntos: todas las palabras tienen que ser del nombre del equipo.
+    const [l, v] = p.local && p.visita ? [p.local, p.visita] : equipos(p.partido);
+    const suyas = palabras(equipo === 'local' ? l : v);
+    const dichas = palabras(conAlias(m[1]));
+    if (!dichas.length || !dichas.every((w) => suyas.includes(w))) return null;
+  }
+  return { equipo, nombre: m[1].trim(), lado: plano(m[2]) === 'mas' ? 'mas' : 'menos', linea: Number(m[3].replace(',', '.')), unidad };
 }

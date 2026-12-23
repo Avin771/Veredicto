@@ -103,3 +103,18 @@ test('quién ve cada pick', () => {
   assert.equal(loVe(extra, { premium: false, extra: '2026-12-20' }), false);
   assert.equal(loVe(prem, { premium: true }), true);
 });
+
+test('NBA: puntos de un equipo, sin avisar cada canasta ni guardar el marcador en juego', () => {
+  const p = pick({ deporte: 'basquet', partido: 'Phoenix Suns vs Indiana Pacers', pick: 'Suns: más de 111.5 puntos', regla: { tipo: 'otro' } });
+  const seg = { fase: 'jugando', inicioAvisado: true };
+  const r0 = paso(p, vivo('jugando', 100, 90), seg, 0);
+  assert.deepEqual(r0, { seg: { ...seg, pendiente: null }, avisos: [], marca: null });
+  const r1 = paso(p, vivo('jugando', 112, 90), r0.seg, 5000);
+  assert.equal(r1.marca, null); // espera por si revisan la canasta
+  const r2 = paso(p, vivo('jugando', 114, 92), r1.seg, 45_000);
+  assert.equal(r2.marca.estado, 'acertado');
+  assert.equal(textoDelAviso(r2.avisos[0], p, vivo('jugando', 114, 92)).titulo, 'Tu pick acertó ✅');
+  const r3 = paso({ ...p, estado: 'acertado' }, vivo('final', 120, 101), r2.seg, 90_000);
+  assert.equal(r3.marca.soloMarcador, true);
+  assert.deepEqual(r3.seg.marcador, { local: 120, visita: 101 });
+});

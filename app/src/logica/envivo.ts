@@ -125,9 +125,9 @@ export function relojEnEspanol(t: string, fase: Fase, hockey: boolean): string {
   const periodo = /^(\d)(?:st|nd|rd|th)\s+(\d{1,2}:\d{2})$/i.exec(s);
   if (periodo) return `${periodo[1]}.º periodo ${periodo[2]}`;
   const cuarto = /^(\d{1,2}:\d{2}) - (\d)(?:st|nd|rd|th)$/i.exec(s);
-  if (cuarto) return `${cuarto[2]}.º cuarto ${cuarto[1]}`;
-  const prorroga = /^OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
-  if (prorroga) return `Prórroga ${prorroga[1] ?? ''}`.trim();
+  if (cuarto) return `${cuarto[2]}.º ${hockey ? 'periodo' : 'cuarto'} ${cuarto[1]}`;
+  const prorroga = /^(?:(\d{1,2}:\d{2}) - )?OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
+  if (prorroga) return `Prórroga ${prorroga[1] ?? prorroga[2] ?? ''}`.trim();
   if (/^SO$/i.test(s)) return 'Penales';
   return s;
 }
@@ -164,14 +164,26 @@ export function comoVa(p: Pick, m: Marcador, fase: Fase): Avance | null {
   return null;
 }
 
+/** Un solo partido del marcador de ESPN. */
+export const urlEvento = (ruta: string, id: string) => `https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard/${id}`;
+
+/** Cada cuánto se mira un partido en juego: la NHL cambia muy rápido. */
+export const cadaCuanto = (p: Pick) => (p.deporte === 'hockey' ? 5_000 : 30_000);
+
 /** Fecha que pide ESPN (AAAAMMDD), la del día del partido en Ecuador. */
 export const fechaEspn = (p: Pick) => p.inicio.slice(0, 10).replace(/-/g, '');
 
 /** Lee el marcador en vivo de un pick. Sin conexión o sin datos, devuelve null (no se muestra nada). */
-export async function buscarEnVivo(p: Pick): Promise<EnVivo | null> {
+export async function buscarEnVivo(p: Pick, id?: string): Promise<EnVivo | null> {
   const ruta = rutaEspn(p);
   if (!ruta) return null;
   try {
+    // Ya se sabe qué partido es: se pide solo ese (pesa 20 veces menos).
+    if (id) {
+      const uno = await fetch(urlEvento(ruta, id));
+      const vivo = uno.ok ? leerEvento(p, [(await uno.json()) as Evento]) : null;
+      if (vivo) return vivo;
+    }
     const r = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard?dates=${fechaEspn(p)}`);
     if (!r.ok) return null;
     const j = (await r.json()) as { events?: Evento[] };

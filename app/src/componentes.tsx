@@ -8,7 +8,7 @@ import { horaDe } from './logica/fechas';
 import { comoSeDecidio, marcadorDe, siglasDe } from './logica/decision';
 import { equipos } from './logica/picks';
 import { textoBoton } from './logica/partido';
-import { buscarEnVivo, comoVa, faltaParaMedianoche, inicioMs, tocaSeguir, type EnVivo } from './logica/envivo';
+import { cadaCuanto, buscarEnVivo, comoVa, faltaParaMedianoche, inicioMs, tocaSeguir, type EnVivo } from './logica/envivo';
 
 /** Un pick ya decidido (acertado o fallado): la tarjeta y el detalle muestran el resumen. */
 export const estaCerrado = (p: Pick) => p.estado === 'acertado' || p.estado === 'fallado';
@@ -257,6 +257,7 @@ export function useEnVivo(pick: Pick): EnVivo | null {
   useEffect(() => {
     let vigente = true;
     let reloj: ReturnType<typeof setTimeout> | undefined;
+    let id: string | undefined;
     const mirar = async () => {
       if (!tocaSeguir(pick, Date.now())) {
         setVivo(null);
@@ -264,10 +265,12 @@ export function useEnVivo(pick: Pick): EnVivo | null {
         if (pick.estado === 'pendiente' && Date.now() < inicioMs(pick)) reloj = setTimeout(mirar, 60_000);
         return;
       }
-      const r = await buscarEnVivo(pick);
+      const r = await buscarEnVivo(pick, id);
       if (!vigente) return;
-      setVivo(r);
-      if (r?.fase !== 'final') reloj = setTimeout(mirar, r?.fase === 'jugando' ? 30_000 : 60_000);
+      // Un fallo de conexión no borra el marcador: se queda el último.
+      if (r || !id) setVivo(r);
+      id = r?.id ?? id;
+      if (r?.fase !== 'final') reloj = setTimeout(mirar, r?.fase === 'jugando' || (!r && id) ? cadaCuanto(pick) : 60_000);
     };
     mirar();
     return () => {

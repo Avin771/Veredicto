@@ -1,9 +1,11 @@
-// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (cada 20 segundos con partidos en juego).
+// Seguimiento de los partidos de los picks: qué avisar y cuándo marcar en cada revisión (en juego: cada 5 segundos en NHL y cada 20 en los demás).
 // Todo aquí es "puro" (sin internet ni base de datos) para poder probarlo.
 import { comoVa, decidir, equipos } from './app-logica.js';
 
 /** Antes del final, un pick se marca si lleva este tiempo decidido (por si el VAR anula el gol). */
 export const CONFIRMA_MS = 35_000;
+/** En hockey basta con verlo dos veces seguidas: si después anulan el gol, se corrige solo. */
+export const CONFIRMA_HOCKEY_MS = 4_000;
 
 /** Día de hoy en Ecuador (UTC-5): "2026-12-21". */
 export const diaEcuador = (ms) => new Date(ms - 5 * 3600_000).toISOString().slice(0, 10);
@@ -27,6 +29,7 @@ export function paso(p, vivo, seg = {}, ahora = Date.now()) {
   const nuevo = { ...seg, fase: vivo.fase, marcador: vivo.marcador };
   const avisos = [];
   let marca = null;
+  const confirma = p.deporte === 'hockey' ? CONFIRMA_HOCKEY_MS : CONFIRMA_MS;
   const deGoles = p.deporte === 'futbol' || p.deporte === 'hockey';
 
   // Empezó el partido (una sola vez; si ya iba más de 20 minutos cuando lo vimos, no se avisa tarde).
@@ -42,6 +45,9 @@ export function paso(p, vivo, seg = {}, ahora = Date.now()) {
     if (total > antes) {
       const quien = vivo.marcador.local > seg.marcador.local && vivo.marcador.visita > seg.marcador.visita ? null : vivo.marcador.local > seg.marcador.local ? 'local' : 'visita';
       avisos.push({ tipo: 'gol', quien });
+    } else if (total < antes && p.estado === 'pendiente') {
+      // Si el pick ya estaba marcado, el aviso sale al corregirlo (más abajo).
+      avisos.push({ tipo: 'gol', anulado: true });
     }
   }
 
@@ -62,7 +68,7 @@ export function paso(p, vivo, seg = {}, ahora = Date.now()) {
       } else if (anulado && cambio) {
         const desde = seg.anuladoDesde ?? ahora;
         nuevo.anuladoDesde = desde;
-        if (ahora - desde >= CONFIRMA_MS) {
+        if (ahora - desde >= confirma) {
           marca = { estado: 'pendiente', antes: p.estado };
           Object.assign(nuevo, { adelantado: false, marcadoCon: null, anuladoDesde: null, pendiente: null });
           avisos.push({ tipo: 'resultado', estado: 'pendiente' });
@@ -78,7 +84,7 @@ export function paso(p, vivo, seg = {}, ahora = Date.now()) {
   const d = decidir(p, vivo);
   if (!d) {
     nuevo.pendiente = null;
-  } else if (!d.adelantado || (seg.pendiente?.estado === d.estado && ahora - (seg.pendiente.desde ?? ahora) >= CONFIRMA_MS)) {
+  } else if (!d.adelantado || (seg.pendiente?.estado === d.estado && ahora - (seg.pendiente.desde ?? ahora) >= confirma)) {
     // Al final se marca enseguida; antes del final, solo si lleva un rato decidido (por el VAR).
     marca = { estado: d.estado, marcador: d.marcador };
     nuevo.pendiente = null;
@@ -101,6 +107,7 @@ export function textoDelAviso(aviso, p, vivo) {
   const marcador = `${l} ${m.local}-${m.visita} ${v}`;
   if (aviso.tipo === 'inicio') return { titulo: `Empezó ${l} vs ${v}`, cuerpo: `Tu pick: ${p.pick}` };
   if (aviso.tipo === 'gol') {
+    if (aviso.anulado) return { titulo: `Gol anulado: ${marcador}`, cuerpo: `Tu pick: ${p.pick}` };
     const icono = p.deporte === 'hockey' ? '🏒' : '⚽';
     const avance = comoVa(p, m, vivo.fase);
     const quien = aviso.quien === 'local' ? ` de ${l}` : aviso.quien === 'visita' ? ` de ${v}` : '';

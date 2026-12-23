@@ -22,6 +22,12 @@ test('gol: avisa quién marcó; no en básquet', () => {
   assert.deepEqual(b.avisos, []);
 });
 
+test('gol anulado con el pick en juego: se avisa', () => {
+  const r = paso(pick(), vivo('jugando', 0, 0), { fase: 'jugando', marcador: { local: 1, visita: 0 }, inicioAvisado: true });
+  assert.deepEqual(r.avisos, [{ tipo: 'gol', anulado: true }]);
+  assert.equal(textoDelAviso(r.avisos[0], pick(), vivo('jugando', 0, 0)).titulo, 'Gol anulado: Chelsea 0-0 Aston Villa');
+});
+
 test('más de 2.5: el 3.er gol se confirma en la revisión siguiente (por el VAR)', () => {
   const seg = { fase: 'jugando', marcador: { local: 2, visita: 0 }, inicioAvisado: true };
   const r1 = paso(pick(), vivo('jugando', 2, 1), seg, 1000);
@@ -57,6 +63,19 @@ test('gol anulado después de marcar: vuelve a quedar en juego', () => {
   assert.deepEqual(fin.marca, { estado: 'fallado', marcador: { local: 2, visita: 0 }, antes: 'acertado' });
   // Marcado a mano por Iván: no se toca.
   assert.equal(paso(ya, vivo('jugando', 2, 0), { marcador: { local: 2, visita: 0 } }, 99_000).marca, null);
+});
+
+test('NHL: se marca a los 5 segundos y se corrige igual de rápido', () => {
+  const p = pick({ deporte: 'hockey', pick: 'Más de 5.5 goles' });
+  const seg = { fase: 'jugando', marcador: { local: 3, visita: 2 }, inicioAvisado: true };
+  const r1 = paso(p, vivo('jugando', 3, 3), seg, 0);
+  assert.equal(r1.marca, null);
+  const r2 = paso(p, vivo('jugando', 3, 3), r1.seg, 5000);
+  assert.equal(r2.marca.estado, 'acertado');
+  const ya = { ...p, estado: 'acertado' };
+  const r3 = paso(ya, vivo('jugando', 3, 2), r2.seg, 10_000);
+  assert.equal(r3.marca, null);
+  assert.deepEqual(paso(ya, vivo('jugando', 3, 2), r3.seg, 15_000).marca, { estado: 'pendiente', antes: 'acertado' });
 });
 
 test('al final se marca enseguida; suspendido no se marca', () => {

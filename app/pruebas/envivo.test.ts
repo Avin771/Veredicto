@@ -61,3 +61,9 @@ test('cuenta regresiva a las 00:00 de Ecuador', () => {
   assert.deepEqual(faltaParaMedianoche(Date.parse('2026-12-21T03:36:50Z')), [1, 23, 10]); // 22:36:50 en Ecuador
   assert.deepEqual(faltaParaMedianoche(Date.parse('2026-12-21T05:00:00Z')), [0, 0, 0]);
 });
+
+test('reloj de la NHL como lo manda ESPN en vivo', () => {
+  assert.equal(relojEnEspanol('19:15 - 1st', 'jugando', true), '1.º periodo 19:15');
+  assert.equal(relojEnEspanol('4:32 - OT', 'jugando', true), 'Prórroga 4:32');
+  assert.equal(relojEnEspanol('5:10 - 3rd', 'jugando', false), '3.º cuarto 5:10');
+});

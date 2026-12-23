@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Iniciales } from '../componentes';
 import { siglasDe } from '../logica/decision';
-import { inicioMs, rutaEspn, type EnVivo } from '../logica/envivo';
-import { buscarPartido, type DatosPartido, type Suceso } from '../logica/partido';
+import { buscarEnVivo, cadaCuanto, inicioMs, rutaEspn, type EnVivo } from '../logica/envivo';
+import { buscarDatos, type DatosPartido, type Suceso } from '../logica/partido';
 import type { Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
 
@@ -17,7 +17,10 @@ export interface EstadoPartido {
   datos: DatosPartido | null;
 }
 
-/** Sigue el partido mientras la pantalla está abierta: cada 30 segundos en juego. */
+/** Goles, tarjetas y estadísticas pesan más que el marcador: en NHL se piden cada 20 s, y al momento si hay gol. */
+const CADA_DATOS = 20_000;
+
+/** Sigue el partido mientras la pantalla está abierta: en juego, cada 5 segundos en NHL y cada 30 en fútbol. */
 export function usePartido(pick: Pick): EstadoPartido {
   const toca = pick.estado !== 'anulado' && rutaEspn(pick) !== null && Date.now() >= inicioMs(pick) - 10 * 60_000;
   const [estado, setEstado] = useState<EstadoPartido>({ cargando: toca, vivo: null, datos: null });
@@ -25,17 +28,39 @@ export function usePartido(pick: Pick): EstadoPartido {
     if (pick.estado === 'anulado' || !rutaEspn(pick)) return;
     let vigente = true;
     let reloj: ReturnType<typeof setTimeout> | undefined;
+    let vivo: EnVivo | null = null;
+    let datos: DatosPartido | null = null;
+    let pedidos = 0;
+    const goles = (x: EnVivo) => `${x.marcador.local}-${x.marcador.visita}`;
+    // La lista de goles de ESPN a veces llega un poco después que el marcador: se insiste hasta que coincidan.
+    const alDia = (v: EnVivo, d: DatosPartido) => {
+      const ultimo = [...d.sucesos].reverse().find((x) => x.marcador)?.marcador;
+      return `${ultimo?.local ?? 0}-${ultimo?.visita ?? 0}` === goles(v);
+    };
     const mirar = async () => {
       const falta = inicioMs(pick) - 10 * 60_000 - Date.now();
       if (falta > 0) {
         reloj = setTimeout(mirar, Math.min(falta, 60_000));
         return;
       }
-      const r = await buscarPartido(pick);
+      const nuevo = await buscarEnVivo(pick, vivo?.id);
       if (!vigente) return;
+      const cambio = Boolean(nuevo && vivo && (nuevo.fase !== vivo.fase || goles(nuevo) !== goles(vivo)));
       // Si una consulta falla, se queda lo último que se vio.
-      setEstado((x) => ({ cargando: false, vivo: r?.vivo ?? x.vivo, datos: r?.datos ?? x.datos }));
-      if (!(r?.vivo.fase === 'final' && r.datos) && Date.now() < inicioMs(pick) + 5 * 3600_000) reloj = setTimeout(mirar, 30_000);
+      vivo = nuevo ?? vivo;
+      const pasaron = Date.now() - pedidos;
+      let finales = false;
+      if (vivo && (!datos || cambio || pasaron >= CADA_DATOS || (pasaron >= 9_000 && !alDia(vivo, datos)))) {
+        // El marcador se muestra ya, sin esperar lo demás.
+        if (datos) setEstado({ cargando: false, vivo, datos });
+        pedidos = Date.now();
+        const d = await buscarDatos(pick, vivo);
+        if (!vigente) return;
+        datos = d ?? datos;
+        finales = d !== null && vivo.fase === 'final';
+      }
+      setEstado({ cargando: false, vivo, datos });
+      if (!finales && Date.now() < inicioMs(pick) + 5 * 3600_000) reloj = setTimeout(mirar, vivo?.fase === 'jugando' ? cadaCuanto(pick) : 30_000);
     };
     mirar();
     return () => {
@@ -123,7 +148,7 @@ export function DatosDelPartido({ pick, vivo, datos }: { pick: Pick; vivo: EnViv
         </View>
       )}
       <Text style={e.nota}>
-        {datos.estadio ? `${datos.estadio} · ` : ''}{enJuego ? 'Se actualiza cada 30 segundos.' : 'Datos finales del partido.'}
+        {datos.estadio ? `${datos.estadio} · ` : ''}{enJuego ? pick.deporte === 'hockey' ? 'Se actualiza cada 5 segundos.' : 'Se actualiza cada 30 segundos.' : 'Datos finales del partido.'}
       </Text>
     </>
   );

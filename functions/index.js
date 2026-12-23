@@ -1,7 +1,7 @@
 // Servidor de compras de Veredicto (Firebase Functions).
 // - verificarCompra: la app manda la compra; se comprueba con Google Play y se activa el Premium.
 // - avisoPlay: Google avisa renovaciones, cancelaciones y reembolsos; se actualiza el Premium.
-// - seguirPartidos: cada 20 segundos (con partidos en juego) sigue los picks en ESPN, los marca solos
+// - seguirPartidos: sigue en ESPN los partidos de los picks (en juego: NHL cada 5 segundos, el resto cada 20), los marca solos
 //   y manda los avisos (picks del día, inicio, goles de fútbol y NHL, resultado).
 // Corre con la cuenta de servicio que Iván autorizó en Play Console.
 import { createHash } from 'node:crypto';
@@ -10,7 +10,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getMessaging } from 'firebase-admin/messaging';
-import { fechaEspn, leerEvento, marcar, rutaEspn } from './app-logica.js';
+import { fechaEspn, leerEvento, marcar, rutaEspn, urlEvento } from './app-logica.js';
 import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia } from './partidos.js';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
@@ -211,19 +211,27 @@ export const seguirPartidos = onSchedule(
   // Procesador pequeño: pasa casi todo el tiempo esperando, y así no sale de lo gratuito.
   { schedule: 'every 1 minutes', timeZone: 'America/Guayaquil', timeoutSeconds: 110, maxInstances: 1, concurrency: 1, cpu: 'gcf_gen1', retryCount: 0, memory: '256MiB' },
   async () => {
-    // Con partidos en juego se mira 3 veces por minuto; si no, una.
+    // Los picks se leen una vez por minuto. Después, mientras haya partidos en juego, solo se le pregunta a ESPN.
     const inicio = Date.now();
-    for (const espera of [0, 20_000, 40_000]) {
-      const falta = inicio + espera - Date.now();
-      if (falta < -10_000) break; // la revisión anterior tardó demasiado: sigue la próxima vez
+    const seguir = await cargarSeguimiento();
+    if (!seguir.length) return;
+    await revisar(seguir);
+    for (let turno = 1; turno <= 10; turno++) {
+      const enJuego = seguir.filter((x) => x.fase === 'jugando' && !x.listo);
+      if (!enJuego.length) return;
+      // Turnos de 5 segundos: la NHL en todos; los demás, uno de cada cuatro.
+      const toca = enJuego.filter((x) => x.p.deporte === 'hockey' || turno % 4 === 0);
+      if (!toca.length) continue;
+      const falta = inicio + turno * 5_000 - Date.now();
+      if (falta < -4_000) continue; // se atrasó: se salta este turno
       if (falta > 0) await new Promise((r) => setTimeout(r, falta));
-      if (!(await revisar())) break;
+      await revisar(toca);
     }
   },
 );
 
-/** Una revisión de todos los partidos. Devuelve si hay alguno en juego. */
-async function revisar() {
+/** Los picks con partido cerca o en juego, con lo guardado de la última revisión. */
+async function cargarSeguimiento() {
   const ahora = Date.now();
   const hoy = diaEcuador(ahora);
   const lista = [];
@@ -241,36 +249,56 @@ async function revisar() {
   await avisarPicksDelDia(hoy, dias[hoy], ahora);
 
   const seguir = lista.filter((x) => !x.p.ocultoEnHistorial && enVentana(x.p, ahora) && rutaEspn(x.p));
-  if (!seguir.length) return false;
-  let enJuego = false;
+  if (!seguir.length) return [];
   const segs = await db.getAll(...seguir.map((x) => db.doc(`seguimiento/${x.p.id}`)));
-  const marcadores = new Map();
+  seguir.forEach((x, k) => {
+    const { actualizado, ...seg } = segs[k].exists ? segs[k].data() : {};
+    Object.assign(x, { seg, ref: segs[k].ref });
+  });
+  return seguir.filter((x) => x.p.estado === 'pendiente' || (x.seg.adelantado && !x.seg.cerrado));
+}
+
+/** Una revisión de esos picks: marca, guarda y avisa lo que cambió. Deja en cada uno su "fase" y si ya está "listo". */
+async function revisar(seguir) {
+  const pedidos = new Map();
+  const pedir = (url) => {
+    if (!pedidos.has(url)) pedidos.set(url, espn(url));
+    return pedidos.get(url);
+  };
   const porAvisar = [];
-  for (const [k, x] of seguir.entries()) {
-    const seg = segs[k].exists ? segs[k].data() : {};
-    if (x.p.estado !== 'pendiente' && !(seg.adelantado && !seg.cerrado)) continue;
+  for (const x of seguir) {
     const ruta = rutaEspn(x.p);
-    const clave = `${ruta}|${fechaEspn(x.p)}`;
-    if (!marcadores.has(clave)) marcadores.set(clave, espn(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard?dates=${fechaEspn(x.p)}`));
-    const j = await marcadores.get(clave);
-    const vivo = j ? leerEvento(x.p, j.events ?? []) : null;
+    // Ya se sabe qué partido es: se pide solo ese.
+    const j = x.idEspn ? await pedir(urlEvento(ruta, x.idEspn)) : await pedir(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard?dates=${fechaEspn(x.p)}`);
+    const vivo = j ? leerEvento(x.p, x.idEspn ? [j] : j.events ?? []) : null;
     if (!vivo) continue;
-    if (vivo.fase === 'jugando') enJuego = true;
+    x.idEspn = vivo.id;
+    x.fase = vivo.fase;
     if (necesitaEstadisticas(x.p) && vivo.fase !== 'antes') Object.assign(vivo, await estadisticas(ruta, vivo));
-    const r = paso(x.p, vivo, seg);
+    const r = paso(x.p, vivo, x.seg);
     let avisos = r.avisos;
     if (r.marca) {
       const hecho = await marcarEnFirestore(x.dia, x.p.id, r.marca).catch((err) => {
         logger.error(`No se pudo marcar ${x.p.id}`, err);
         return false;
       });
-      if (hecho) logger.info(`Marcado solo: ${x.p.id} → ${r.marca.estado} (${vivo.marcador.local}-${vivo.marcador.visita})${r.marca.soloMarcador ? ', marcador final' : ''}.`);
-      else avisos = avisos.filter((a) => a.tipo !== 'resultado');
+      if (hecho) {
+        logger.info(`Marcado solo: ${x.p.id} → ${r.marca.estado} (${vivo.marcador.local}-${vivo.marcador.visita})${r.marca.soloMarcador ? ', marcador final' : ''}.`);
+        x.p = { ...x.p, estado: r.marca.estado };
+      } else {
+        // Lo marcó Iván a mano, o falló: se vuelve a leer en el próximo minuto.
+        avisos = avisos.filter((a) => a.tipo !== 'resultado');
+        x.listo = true;
+      }
+      if (r.seg.cerrado) x.listo = true;
     }
-    await segs[k].ref.set({ ...r.seg, actualizado: Timestamp.now() });
+    // Solo se escribe si algo cambió (el reloj del partido no se guarda).
+    const cambio = JSON.stringify(ordenado(r.seg)) !== JSON.stringify(ordenado(x.seg));
+    x.seg = r.seg;
+    if (cambio) await x.ref.set({ ...r.seg, actualizado: Timestamp.now() });
     for (const a of avisos) porAvisar.push({ a, x, vivo });
   }
-  if (!porAvisar.length) return enJuego;
+  if (!porAvisar.length) return;
   const gente = await personas();
   const mensajes = [];
   for (const { a, x, vivo } of porAvisar) {
@@ -281,5 +309,7 @@ async function revisar() {
     }
   }
   await enviar(mensajes);
-  return enJuego;
 }
+
+/** El mismo objeto con las claves en orden, para comparar. */
+const ordenado = (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().filter((k) => o[k] !== undefined).map((k) => [k, ordenado(o[k])])) : o);

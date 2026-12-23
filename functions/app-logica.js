@@ -218,9 +218,9 @@ function relojEnEspanol(t, fase, hockey) {
   const periodo = /^(\d)(?:st|nd|rd|th)\s+(\d{1,2}:\d{2})$/i.exec(s);
   if (periodo) return `${periodo[1]}.\xBA periodo ${periodo[2]}`;
   const cuarto = /^(\d{1,2}:\d{2}) - (\d)(?:st|nd|rd|th)$/i.exec(s);
-  if (cuarto) return `${cuarto[2]}.\xBA cuarto ${cuarto[1]}`;
-  const prorroga = /^OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
-  if (prorroga) return `Pr\xF3rroga ${prorroga[1] ?? ""}`.trim();
+  if (cuarto) return `${cuarto[2]}.\xBA ${hockey ? "periodo" : "cuarto"} ${cuarto[1]}`;
+  const prorroga = /^(?:(\d{1,2}:\d{2}) - )?OT\s*(\d{1,2}:\d{2})?$/i.exec(s);
+  if (prorroga) return `Pr\xF3rroga ${prorroga[1] ?? prorroga[2] ?? ""}`.trim();
   if (/^SO$/i.test(s)) return "Penales";
   return s;
 }
@@ -248,6 +248,7 @@ function comoVa(p, m, fase) {
   }
   return null;
 }
+var urlEvento = (ruta, id) => `https://site.api.espn.com/apis/site/v2/sports/${ruta}/scoreboard/${id}`;
 var fechaEspn = (p) => p.inicio.slice(0, 10).replace(/-/g, "");
 
 // ../app/src/logica/nube.ts
@@ -285,5 +286,6 @@ export {
   inicioMs,
   leerEvento,
   marcar,
-  rutaEspn
+  rutaEspn,
+  urlEvento
 };

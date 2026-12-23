@@ -1,6 +1,6 @@
 // Los datos del partido (goles, tarjetas, estadísticas, alineaciones), leídos del resumen público de ESPN.
 // El resumen de ESPN también trae cuotas de casas de apuestas: no se leen ni se muestran nunca.
-import { buscarEnVivo, rutaEspn, type EnVivo } from './envivo.ts';
+import { rutaEspn, type EnVivo } from './envivo.ts';
 import type { Marcador, Pick } from './picks.ts';
 
 export type Lado = 'local' | 'visita';
@@ -179,16 +179,14 @@ export function leerPartido(p: Pick, idLocal: string | undefined, r: ResumenEspn
   };
 }
 
-/** Marcador y datos del partido de un pick (fútbol y NHL). null si ESPN no lo tiene o no hay conexión. */
-export async function buscarPartido(p: Pick): Promise<{ vivo: EnVivo; datos: DatosPartido | null } | null> {
-  const vivo = await buscarEnVivo(p);
-  if (!vivo) return null;
-  if (vivo.fase === 'antes' || !vivo.id || p.deporte === 'basquet') return { vivo, datos: null };
+/** Los datos del partido (fútbol y NHL). null si no hay conexión o aún no empieza. */
+export async function buscarDatos(p: Pick, vivo: EnVivo): Promise<DatosPartido | null> {
+  if (vivo.fase === 'antes' || !vivo.id || p.deporte === 'basquet') return null;
   try {
     const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/${rutaEspn(p)}/summary?event=${vivo.id}`);
-    return { vivo, datos: res.ok ? leerPartido(p, vivo.idLocal, (await res.json()) as ResumenEspn) : null };
+    return res.ok ? leerPartido(p, vivo.idLocal, (await res.json()) as ResumenEspn) : null;
   } catch {
-    return { vivo, datos: null };
+    return null;
   }
 }
 

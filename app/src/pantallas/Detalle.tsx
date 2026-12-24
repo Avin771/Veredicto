@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { AvisoCuota, EtiquetaEstado, Iniciales, MarcaDeAgua, MarcadorEnVivo, MarcadorFinal, Sello, estaCerrado } from '../componentes';
-import { comoSeDecidio, cumpleLinea, reglaDe, siglasDe } from '../logica/decision';
+import { comoSeDecidio, cumpleLinea, enPuntos, reglaDe, siglasDe } from '../logica/decision';
 import { inicioMs } from '../logica/envivo';
 import { horaDe } from '../logica/fechas';
 import { equipos, type Pick } from '../logica/picks';
@@ -234,7 +234,7 @@ function Ultimos({ pick }: { pick: Pick }) {
             <View
               key={i}
               accessible
-              accessibilityLabel={`${g} ${pick.deporte === 'basquet' ? 'puntos' : 'goles'}${marcas[i] === null ? '' : si ? ', cumple' : ', no cumple'}`}
+              accessibilityLabel={`${g} ${enPuntos(pick) ? 'puntos' : 'goles'}${marcas[i] === null ? '' : si ? ', cumple' : ', no cumple'}`}
               style={{ flex: 1, aspectRatio: 1, maxWidth: 52, borderRadius: 999, backgroundColor: si ? color.lima : color.borde, alignItems: 'center', justifyContent: 'center' }}
             >
               <Text style={{ fontFamily: fuente.titulo, fontSize: 18, lineHeight: 20, color: si ? color.fondo : color.texto }}>{g}</Text>
@@ -243,7 +243,7 @@ function Ultimos({ pick }: { pick: Pick }) {
           );
         })}
       </View>
-      <Text style={e.nota}>{pick.deporte === 'basquet' ? 'Puntos' : 'Goles'} de cada partido{u.de ? ` de ${u.de}` : ''}, del más antiguo al más reciente.</Text>
+      <Text style={e.nota}>{enPuntos(pick) ? 'Puntos' : 'Goles'} de cada partido{u.de ? ` de ${u.de}` : ''}, del más antiguo al más reciente.</Text>
     </View>
   );
 }

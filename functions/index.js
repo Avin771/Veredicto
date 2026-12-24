@@ -1,7 +1,7 @@
 // Servidor de compras de Veredicto (Firebase Functions).
 // - verificarCompra: la app manda la compra; se comprueba con Google Play y se activa el Premium.
 // - avisoPlay: Google avisa renovaciones, cancelaciones y reembolsos; se actualiza el Premium.
-// - seguirPartidos: sigue en ESPN los partidos de los picks (en juego: NHL y NBA cada 5 segundos, el resto cada 20), los marca solos
+// - seguirPartidos: sigue en ESPN los partidos de los picks (en juego: NHL, NBA y NFL cada 5 segundos, el resto cada 20), los marca solos
 //   y manda los avisos (picks del día, inicio, goles de fútbol y NHL, resultado).
 // Corre con la cuenta de servicio que Iván autorizó en Play Console.
 import { createHash } from 'node:crypto';
@@ -219,7 +219,7 @@ export const seguirPartidos = onSchedule(
     for (let turno = 1; turno <= 10; turno++) {
       const enJuego = seguir.filter((x) => x.fase === 'jugando' && !x.listo);
       if (!enJuego.length) return;
-      // Turnos de 5 segundos: la NHL y la NBA en todos; el fútbol, uno de cada cuatro.
+      // Turnos de 5 segundos: la NHL, la NBA y la NFL en todos; el fútbol, uno de cada cuatro.
       const toca = enJuego.filter((x) => x.p.deporte !== 'futbol' || turno % 4 === 0);
       if (!toca.length) continue;
       const falta = inicio + turno * 5_000 - Date.now();

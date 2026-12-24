@@ -12,7 +12,12 @@ function textoDelMarcador(pick, m) {
 
 // ../app/src/logica/decision.ts
 var sinTildes = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+var enPuntos = (p) => p.deporte === "basquet" || p.deporte === "americano";
 function reglaDe(p) {
+  const puntos = /^(Más|Mas|Menos) de (\d+(?:[.,]\d+)?) puntos$/i.exec(p.pick.trim());
+  if (enPuntos(p) && puntos && (!p.regla || p.regla.tipo === "otro")) {
+    return { ...p.regla, tipo: "total_goles", lado: /^menos/i.test(puntos[1]) ? "menos" : "mas", linea: Number(puntos[2].replace(",", ".")) };
+  }
   if (p.regla) return p.regla;
   const goles = /^(Más|Menos) de (\d+(?:\.\d+)?) goles$/i.exec(p.pick.trim());
   if (goles) return { tipo: "total_goles", lado: goles[1].toLowerCase().startsWith("m\xE1s") || goles[1].toLowerCase() === "mas" ? "mas" : "menos", linea: Number(goles[2]) };
@@ -157,6 +162,7 @@ function decidir(p, m) {
 var LIGAS = {
   NHL: "hockey/nhl",
   NBA: "basketball/nba",
+  NFL: "football/nfl",
   "Premier League": "soccer/eng.1",
   Championship: "soccer/eng.2",
   LaLiga: "soccer/esp.1",
@@ -178,6 +184,7 @@ function rutaEspn(p) {
   if (p.ligaEspn) {
     if (p.ligaEspn === "nhl") return "hockey/nhl";
     if (p.ligaEspn === "nba") return "basketball/nba";
+    if (p.ligaEspn === "nfl") return "football/nfl";
     return `soccer/${p.ligaEspn}`;
   }
   return LIGAS[p.competicion] ?? null;
@@ -259,7 +266,7 @@ function comoVa(p, m, fase) {
   const regla = reglaDe(p);
   if (!regla) return null;
   const total = m.local + m.visita;
-  const unidad = p.deporte === "basquet" ? "puntos" : "goles";
+  const unidad = enPuntos(p) ? "puntos" : "goles";
   if (regla.tipo === "total_goles" && typeof regla.linea === "number") {
     if (regla.lado === "menos") {
       if (total > regla.linea) return { texto: "Ya pas\xF3 la l\xEDnea \u2717", bien: false };
@@ -312,6 +319,7 @@ function marcar(dia, id, m, cuando = Date.now()) {
 export {
   comoVa,
   decidir,
+  enPuntos,
   equipos,
   fechaEspn,
   inicioMs,

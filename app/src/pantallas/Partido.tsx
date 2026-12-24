@@ -20,7 +20,7 @@ export interface EstadoPartido {
 /** Goles, tarjetas y estadísticas pesan más que el marcador: en NHL y NBA se piden cada 20 s (en NHL, al momento si hay gol). */
 const CADA_DATOS = 20_000;
 
-/** Sigue el partido mientras la pantalla está abierta: en juego, cada 5 segundos en NHL y NBA y cada 30 en fútbol. */
+/** Sigue el partido mientras la pantalla está abierta: en juego, cada 5 segundos en NHL, NBA y NFL y cada 30 en fútbol. */
 export function usePartido(pick: Pick): EstadoPartido {
   const toca = pick.estado !== 'anulado' && rutaEspn(pick) !== null && Date.now() >= inicioMs(pick) - 10 * 60_000;
   const [estado, setEstado] = useState<EstadoPartido>({ cargando: toca, vivo: null, datos: null });
@@ -84,15 +84,33 @@ export function DatosDelPartido({ pick, vivo, datos }: { pick: Pick; vivo: EnViv
       {datos.periodos.length > 0 && <Periodos datos={datos} siglas={s} />}
 
       {(!basquet || enJuego) && <View style={[e.tarjeta, { gap: 4 }]}>
-        <Text style={e.seccion}>{basquet ? 'Últimas canastas' : 'Lo que pasó'}</Text>
+        <Text style={e.seccion}>{basquet ? 'Últimas canastas' : pick.deporte === 'americano' ? 'Anotaciones' : 'Lo que pasó'}</Text>
         {sucesos.length ? (
           sucesos.map((x, i) => <FilaSuceso key={`${datos.sucesos.length - i}-${x.momento}`} suceso={x} siglas={s} deporte={pick.deporte} primera={i === 0} />)
         ) : (
-          <Text style={e.parrafo}>{!enJuego ? 'No hay más datos de este partido.' : basquet ? 'Todavía no hay canastas. Se actualiza solo.' : 'Todavía no hay goles ni tarjetas. Se actualiza solo.'}</Text>
+          <Text style={e.parrafo}>{!enJuego ? 'No hay más datos de este partido.' : basquet ? 'Todavía no hay canastas. Se actualiza solo.' : pick.deporte === 'americano' ? 'Todavía nadie anota. Se actualiza solo.' : 'Todavía no hay goles ni tarjetas. Se actualiza solo.'}</Text>
         )}
       </View>}
 
       {datos.jugadores && datos.jugadores.local.length > 0 && datos.jugadores.visita.length > 0 && <Jugadores jugadores={datos.jugadores} siglas={s} />}
+
+      {datos.destacados && datos.destacados.length > 0 && (
+        <View style={[e.tarjeta, { gap: 14 }]}>
+          <Text style={e.seccion}>Jugadores destacados</Text>
+          {datos.destacados.map((f) => (
+            <View key={f.titulo} style={{ gap: 6 }}>
+              <Text style={e.nota}>{f.titulo}</Text>
+              {(['local', 'visita'] as const).map((l) => f[l] && (
+                <View key={l} accessible accessibilityLabel={`${s[l]}, ${f[l]!.nombre}: ${f[l]!.datos}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Iniciales texto={s[l]} lado={l} tamano={26} />
+                  <Text numberOfLines={1} style={{ flex: 1, fontFamily: fuente.texto, fontSize: 14, lineHeight: 20, color: color.texto }}>{f[l]!.nombre}</Text>
+                  <Text style={{ fontFamily: fuente.negrita, fontSize: 13, color: color.lima }}>{f[l]!.datos}</Text>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      )}
 
       {datos.estadisticas.length > 0 && (
         <View style={[e.tarjeta, { gap: 14 }]}>
@@ -211,9 +229,10 @@ function Jugadores({ jugadores, siglas }: { jugadores: { local: Jugador[]; visit
   );
 }
 
-const NOMBRE: Record<Suceso['tipo'], string> = { gol: 'Gol', amarilla: 'Tarjeta amarilla', roja: 'Tarjeta roja', cambio: 'Cambio', penalidad: 'Penalidad', 'penal-fallado': 'Penal', canasta: 'Canasta' };
+const NOMBRE: Record<Suceso['tipo'], string> = { gol: 'Gol', amarilla: 'Tarjeta amarilla', roja: 'Tarjeta roja', cambio: 'Cambio', penalidad: 'Penalidad', 'penal-fallado': 'Penal', canasta: 'Canasta', touchdown: 'Touchdown', 'gol-de-campo': 'Gol de campo', safety: 'Safety' };
 
 function Icono({ tipo, hockey }: { tipo: Suceso['tipo']; hockey: boolean }) {
+  if (tipo === 'touchdown' || tipo === 'gol-de-campo' || tipo === 'safety') return <Text style={{ fontSize: 16 }}>🏈</Text>;
   if (tipo === 'canasta') return <Text style={{ fontSize: 16 }}>🏀</Text>;
   if (tipo === 'amarilla' || tipo === 'roja') return <View style={{ width: 12, height: 17, borderRadius: 2.5, backgroundColor: tipo === 'roja' ? '#E5484D' : AMARILLO }} />;
   if (tipo === 'gol') return <Text style={{ fontSize: 16 }}>{hockey ? '🏒' : '⚽'}</Text>;
@@ -223,7 +242,7 @@ function Icono({ tipo, hockey }: { tipo: Suceso['tipo']; hockey: boolean }) {
 
 function FilaSuceso({ suceso: x, siglas, deporte, primera }: { suceso: Suceso; siglas: { local: string; visita: string }; deporte: Pick['deporte']; primera: boolean }) {
   const hockey = deporte === 'hockey';
-  const gol = x.tipo === 'gol' || x.tipo === 'canasta';
+  const gol = Boolean(x.marcador);
   const m = x.marcador;
   return (
     <View

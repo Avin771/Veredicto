@@ -1,7 +1,7 @@
 // Forma del archivo de picks y cómo se lee de forma segura.
 // Si un pick viene mal escrito, se ignora ese pick y la app sigue funcionando.
 
-export type Deporte = 'futbol' | 'basquet' | 'hockey';
+export type Deporte = 'futbol' | 'basquet' | 'hockey' | 'americano';
 export type Tipo = 'gratis' | 'premium';
 export type Estado = 'pendiente' | 'acertado' | 'fallado' | 'anulado';
 
@@ -149,7 +149,7 @@ export function leerPick(p: unknown): Pick | null {
   if (
     !esTexto(o.id) ||
     !esTexto(o.inicio) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.inicio) ||
-    (o.deporte !== 'futbol' && o.deporte !== 'basquet' && o.deporte !== 'hockey') ||
+    (o.deporte !== 'futbol' && o.deporte !== 'basquet' && o.deporte !== 'hockey' && o.deporte !== 'americano') ||
     !esTexto(o.competicion) || !esTexto(o.partido) || !esTexto(o.pick) ||
     (o.tipo !== 'gratis' && o.tipo !== 'premium') ||
     !esNumero(o.probabilidad) ||
@@ -223,6 +223,7 @@ export function gratisDeHoy(picks: Pick[], hoy: string): Record<Deporte, Pick[]>
     futbol: delDia.filter((p) => p.deporte === 'futbol'),
     basquet: delDia.filter((p) => p.deporte === 'basquet'),
     hockey: delDia.filter((p) => p.deporte === 'hockey'),
+    americano: delDia.filter((p) => p.deporte === 'americano'),
   };
 }
 
@@ -246,7 +247,9 @@ export function textoBannerPremium(premium: Pick[]): string {
       ? ' de básquet hoy'
       : premium.every((p) => p.deporte === 'hockey')
         ? ' de NHL hoy'
-        : '';
+        : premium.every((p) => p.deporte === 'americano')
+          ? ' de NFL hoy'
+          : '';
   return premium.length === 1 ? `${cuantos}${deporte}` : `${cuantos}${deporte}, de mayor a menor probabilidad`;
 }
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-22T23:51:04-05:00",
+  "actualizado": "2026-12-23T23:50:20-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -2349,7 +2349,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Milwaukee Bucks",
       "visita": "Minnesota Timberwolves",
       "siglas": {
@@ -2380,6 +2380,11 @@
       "forma": {
         "local": "PPPPP",
         "visita": "GGPPP"
+      },
+      "resultado": "Terminó 96-104",
+      "marcador": {
+        "local": 96,
+        "visita": 104
       }
     },
     {
@@ -2403,7 +2408,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Phoenix Suns",
       "visita": "Indiana Pacers",
       "siglas": {
@@ -2434,6 +2439,11 @@
       "forma": {
         "local": "GGGGG",
         "visita": "GGPGP"
+      },
+      "resultado": "Terminó 82-111",
+      "marcador": {
+        "local": 82,
+        "visita": 111
       }
     },
     {
@@ -2457,7 +2467,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Karagümrük",
       "visita": "Rizespor",
       "siglas": {
@@ -2497,6 +2507,11 @@
           3
         ],
         "texto": "terminaron con 3 goles o más"
+      },
+      "resultado": "Terminó 2-4 · 6 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 4
       }
     },
     {
@@ -2520,7 +2535,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Al Ahli",
       "visita": "Al Nassr",
       "siglas": {
@@ -2548,7 +2563,12 @@
           "etiqueta": "goles/partido",
           "texto": "en los 16 de liga de Al Ahli"
         }
-      ]
+      ],
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
+      }
     },
     {
       "id": "2026-12-23-miami-chicago-pick",
@@ -2571,7 +2591,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Miami Heat",
       "visita": "Chicago Bulls",
       "siglas": {
@@ -2602,6 +2622,11 @@
       "forma": {
         "local": "GPGGG",
         "visita": "PGGPP"
+      },
+      "resultado": "Terminó 110-143",
+      "marcador": {
+        "local": 110,
+        "visita": 143
       }
     },
     {
@@ -2625,7 +2650,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Galatasaray",
       "visita": "Muşspor",
       "siglas": {
@@ -2652,6 +2677,342 @@
           "numero": "6-1",
           "etiqueta": "misma ronda",
           "texto": "Fenerbahçe ante otro equipo de tercera"
+        }
+      ],
+      "resultado": "Terminó 4-0 · 4 goles",
+      "marcador": {
+        "local": 4,
+        "visita": 0
+      }
+    },
+    {
+      "id": "2026-12-24-sharjah-ain-goles",
+      "inicio": "2026-12-24T10:35",
+      "deporte": "futbol",
+      "competicion": "Liga de Emiratos",
+      "partido": "Sharjah vs Al Ain",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "4 de sus últimos 5 cruces tuvieron 3 goles o más.",
+        "Los 10 partidos de liga de Sharjah suman 32 goles: 3.2 por partido.",
+        "Los 10 de Al Ain suman 29 goles: 2.9 por partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que se queden en 2 goles o menos: el cruce de enero terminó 1-0.",
+        "El último partido de los dos acabó 1-1.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Sharjah",
+      "visita": "Al Ain",
+      "siglas": {
+        "local": "SHA",
+        "visita": "AIN"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/5",
+          "etiqueta": "cruces",
+          "texto": "entre ellos con 3 goles o más"
+        },
+        {
+          "numero": "3.2",
+          "etiqueta": "goles",
+          "texto": "por partido en la liga de Sharjah"
+        },
+        {
+          "numero": "2.9",
+          "etiqueta": "goles",
+          "texto": "por partido en la liga de Al Ain"
+        }
+      ],
+      "forma": {
+        "local": "GEGEE",
+        "visita": "GPPGE"
+      }
+    },
+    {
+      "id": "2026-12-24-keciorengucu-kocaelispor-goles",
+      "inicio": "2026-12-24T07:00",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Keçiörengücü vs Kocaelispor",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Kocaelispor marcó 11 goles en sus últimos 5 partidos.",
+        "En la ronda anterior, Kocaelispor ganó 5-0 y Keçiörengücü 4-1.",
+        "Su último cruce, en mayo de 2025, terminó 4-1."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que se queden en 2 goles o menos: Kocaelispor ganó 1-0 su último partido.",
+        "Kocaelispor puede jugar con varios suplentes.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Keçiörengücü",
+      "visita": "Kocaelispor",
+      "siglas": {
+        "local": "KEÇ",
+        "visita": "KOC"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "11",
+          "etiqueta": "goles",
+          "texto": "de Kocaelispor en sus últimos 5 partidos"
+        },
+        {
+          "numero": "5-0",
+          "etiqueta": "en esta copa",
+          "texto": "ganó Kocaelispor la ronda anterior"
+        },
+        {
+          "numero": "4-1",
+          "etiqueta": "en esta copa",
+          "texto": "ganó Keçiörengücü la ronda anterior"
+        }
+      ],
+      "forma": {
+        "local": "EGGGG",
+        "visita": "GGEGG"
+      }
+    },
+    {
+      "id": "2026-12-24-raja-wydad-goles",
+      "inicio": "2026-12-24T13:00",
+      "deporte": "futbol",
+      "competicion": "Liga de Marruecos",
+      "partido": "Raja Casablanca vs Wydad AC",
+      "pick": "Menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.5,
+      "porQue": [
+        "Sus últimos 7 cruces terminaron con 2 goles o menos.",
+        "11 de los últimos 12 partidos de Raja en casa tuvieron 2 goles o menos.",
+        "Wydad solo recibió 4 goles en 9 partidos de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que haya 3 goles o más: los 3 últimos partidos de Raja, todos derrotas, pasaron de 2.5.",
+        "Raja juega sin su central El Arassi, sancionado.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Raja Casablanca",
+      "visita": "Wydad AC",
+      "siglas": {
+        "local": "RAJ",
+        "visita": "WAC"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "menos"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/7",
+          "etiqueta": "cruces",
+          "texto": "entre ellos con 2 goles o menos"
+        },
+        {
+          "numero": "11/12",
+          "etiqueta": "en casa",
+          "texto": "partidos de Raja con 2 goles o menos"
+        },
+        {
+          "numero": "4",
+          "etiqueta": "recibidos",
+          "texto": "por Wydad en 9 partidos de liga"
+        }
+      ],
+      "forma": {
+        "local": "GEPPP",
+        "visita": "GGPGE"
+      }
+    },
+    {
+      "id": "2026-12-24-philadelphia-houston-pick",
+      "inicio": "2026-12-24T20:15",
+      "deporte": "americano",
+      "competicion": "NFL",
+      "partido": "Philadelphia Eagles vs Houston Texans",
+      "pick": "Menos de 39.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.51,
+      "porQue": [
+        "Houston no llegó a 20 puntos en ninguno de sus 3 últimos partidos: 10, 19 y 10.",
+        "Eagles hizo 0 y 17 puntos en sus 2 últimos partidos.",
+        "Eagles juega sin Jalen Hurts, su mariscal titular, lesionado."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que pase de 39: el último de Eagles sumó 42 y uno reciente de Houston, 41.",
+        "Cuenta la prórroga, si la hay.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Philadelphia Eagles",
+      "visita": "Houston Texans",
+      "siglas": {
+        "local": "PHI",
+        "visita": "HOU"
+      },
+      "ligaEspn": "nfl",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "13",
+          "etiqueta": "puntos",
+          "texto": "de media de Houston en sus últimos 3"
+        },
+        {
+          "numero": "0",
+          "etiqueta": "puntos",
+          "texto": "de Eagles hace dos partidos, ante Colts"
+        },
+        {
+          "numero": "2",
+          "etiqueta": "derrotas",
+          "texto": "seguidas de Eagles sin pasar de 17 puntos"
+        }
+      ],
+      "forma": {
+        "local": "GGPPP",
+        "visita": "GGPPP"
+      }
+    },
+    {
+      "id": "2026-12-24-goztepe-corum-goles",
+      "inicio": "2026-12-24T09:00",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Göztepe vs Çorum FK",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "5 de los últimos 6 partidos de Çorum tuvieron 3 goles o más.",
+        "Çorum perdió sus 6 últimos partidos de liga y recibió 19 goles.",
+        "Göztepe ganó 3-2 y 3-1 sus 2 últimos partidos en casa."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que se queden en 2 goles o menos: en octubre Göztepe le ganó 2-0.",
+        "Göztepe llega con varios lesionados en el medio campo.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Göztepe",
+      "visita": "Çorum FK",
+      "siglas": {
+        "local": "GÖZ",
+        "visita": "ÇOR"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/6",
+          "etiqueta": "partidos",
+          "texto": "de Çorum con 3 goles o más"
+        },
+        {
+          "numero": "19",
+          "etiqueta": "recibidos",
+          "texto": "por Çorum en sus 6 últimos de liga"
+        },
+        {
+          "numero": "3-1",
+          "etiqueta": "en casa",
+          "texto": "ganó Göztepe su último partido allí"
+        }
+      ],
+      "ultimos": {
+        "de": "Çorum FK",
+        "goles": [
+          6,
+          1,
+          3,
+          3,
+          4,
+          3
+        ],
+        "texto": "terminaron con 3 goles o más"
+      }
+    },
+    {
+      "id": "2026-12-24-besiktas-eskisehirspor-goles",
+      "inicio": "2026-12-24T12:30",
+      "deporte": "futbol",
+      "competicion": "Copa de Turquía",
+      "partido": "Beşiktaş vs Eskişehirspor",
+      "pick": "Beşiktaş: más de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Beşiktaş lleva 40 goles en 16 partidos de liga: 2.5 por partido.",
+        "Eskişehirspor juega en la cuarta categoría, tres por debajo.",
+        "En esta ronda, Galatasaray hizo 7 goles y Fenerbahçe 6 a equipos de categorías inferiores."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haga 3 goles o menos: puede salir con varios suplentes.",
+        "Beşiktaş juega sin Trossard, lesionado, y su rival solo recibió 14 goles en 17 partidos de liga.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Beşiktaş",
+      "visita": "Eskişehirspor",
+      "siglas": {
+        "local": "BES",
+        "visita": "ESK"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "40",
+          "etiqueta": "goles",
+          "texto": "de Beşiktaş en 16 partidos de liga"
+        },
+        {
+          "numero": "4.ª",
+          "etiqueta": "categoría",
+          "texto": "en la que juega Eskişehirspor"
+        },
+        {
+          "numero": "7-0",
+          "etiqueta": "esta ronda",
+          "texto": "Galatasaray a un equipo de otra categoría"
         }
       ]
     }

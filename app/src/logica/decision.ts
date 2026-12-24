@@ -23,8 +23,16 @@ export function siglasDe(p: Pick): { local: string; visita: string } {
   return { local: tres(l), visita: tres(v) };
 }
 
+/** Básquet y fútbol americano se cuentan en puntos; fútbol y hockey, en goles. */
+export const enPuntos = (p: Pick) => p.deporte === 'basquet' || p.deporte === 'americano';
+
 /** La regla del pick; si no vino (picks viejos), se deduce de su texto. */
 export function reglaDe(p: Pick): Regla | null {
+  // "Menos de 39.5 puntos" (NBA y NFL): el JSON lo manda como "otro", pero es un total como el de goles.
+  const puntos = /^(Más|Mas|Menos) de (\d+(?:[.,]\d+)?) puntos$/i.exec(p.pick.trim());
+  if (enPuntos(p) && puntos && (!p.regla || p.regla.tipo === 'otro')) {
+    return { ...p.regla, tipo: 'total_goles', lado: /^menos/i.test(puntos[1]) ? 'menos' : 'mas', linea: Number(puntos[2].replace(',', '.')) };
+  }
   if (p.regla) return p.regla;
   const goles = /^(Más|Menos) de (\d+(?:\.\d+)?) goles$/i.exec(p.pick.trim());
   if (goles) return { tipo: 'total_goles', lado: goles[1].toLowerCase().startsWith('m\u00e1s') || goles[1].toLowerCase() === 'mas' ? 'mas' : 'menos', linea: Number(goles[2]) };
@@ -66,7 +74,7 @@ export function comoSeDecidio(p: Pick): string | null {
   const total = m.local + m.visita;
   if (regla.tipo === 'total_goles' && typeof regla.linea === 'number') {
     const necesita = regla.lado === 'menos' ? `${Math.ceil(regla.linea) - 1} o menos` : `${Math.floor(regla.linea) + 1} o más`;
-    const unidad = p.deporte === 'basquet' ? 'puntos' : total === 1 ? 'gol' : 'goles';
+    const unidad = enPuntos(p) ? 'puntos' : total === 1 ? 'gol' : 'goles';
     return `${total} ${unidad} en total · necesitaba ${necesita} ${marca}`;
   }
   if (regla.tipo === 'ganador' && (regla.equipo === 'local' || regla.equipo === 'visita')) {

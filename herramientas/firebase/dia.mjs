@@ -51,7 +51,7 @@ export function picksDelJson(dia, existentes) {
     let id = `${dia.fecha}-${palabra(local)}-${palabra(visita)}-${tipoDePick(p.pick)}`;
     for (let i = 2; usados.has(id); i++) id = id.replace(/(-\d+)?$/, `-${i}`);
     usados.add(id);
-    const deporte = /^NHL\b/.test(liga) ? 'hockey' : /^NBA\b/.test(liga) ? 'basquet' : 'futbol';
+    const deporte = /^NHL\b/.test(liga) ? 'hockey' : /^NBA\b/.test(liga) ? 'basquet' : /^NFL\b/.test(liga) ? 'americano' : 'futbol';
     return {
       id, inicio: `${dia.fecha}T${hora}`, deporte, competicion: liga, partido: p.partido, pick: p.pick, tipo: p.nivel,
       probabilidad: p.probabilidad, cuotaVista: p.cuota, porQue: p.por_que.map(sinCasas), aTenerEnCuenta: p.a_tener_en_cuenta.map(sinCasas),

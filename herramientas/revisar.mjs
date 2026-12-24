@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { nombraCasa } from './casas.mjs';
 
-const DEPORTES = ['futbol', 'basquet', 'hockey'];
+const DEPORTES = ['futbol', 'basquet', 'hockey', 'americano'];
 const TIPOS = ['gratis', 'premium'];
 const ESTADOS = ['pendiente', 'acertado', 'fallado', 'anulado'];
 const CERRADOS = ['acertado', 'fallado', 'anulado'];
@@ -164,12 +164,12 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
 
     if (inicioValido && DEPORTES.includes(p.deporte) && TIPOS.includes(p.tipo)) {
       const dia = p.inicio.slice(0, 10);
-      if (!porDia.has(dia)) porDia.set(dia, { gratis: { futbol: 0, basquet: 0, hockey: 0 }, premium: { futbol: 0, basquet: 0, hockey: 0 } });
+      if (!porDia.has(dia)) porDia.set(dia, { gratis: { futbol: 0, basquet: 0, hockey: 0, americano: 0 }, premium: { futbol: 0, basquet: 0, hockey: 0, americano: 0 } });
       porDia.get(dia)[p.tipo][p.deporte] += 1;
     }
   });
 
-  const NOMBRE = { futbol: 'fútbol', basquet: 'básquet', hockey: 'hockey' };
+  const NOMBRE = { futbol: 'fútbol', basquet: 'básquet', hockey: 'hockey', americano: 'fútbol americano' };
   for (const [dia, c] of porDia) {
     for (const d of DEPORTES) {
       if (dia >= GRATIS_LIBRE_DESDE) continue;

@@ -1,6 +1,6 @@
 // Marcador en vivo de los picks, leído del marcador público de ESPN (permite leerlo desde la web).
 // Solo informa: el resultado oficial del pick lo sigue marcando Iván.
-import { lineaDeEquipo, reglaDe } from './decision.ts';
+import { enPuntos, lineaDeEquipo, reglaDe } from './decision.ts';
 import { equipos, type Marcador, type Pick } from './picks.ts';
 
 export type Fase = 'antes' | 'jugando' | 'final';
@@ -23,6 +23,7 @@ export interface EnVivo {
 const LIGAS: Record<string, string> = {
   NHL: 'hockey/nhl',
   NBA: 'basketball/nba',
+  NFL: 'football/nfl',
   'Premier League': 'soccer/eng.1',
   Championship: 'soccer/eng.2',
   LaLiga: 'soccer/esp.1',
@@ -46,6 +47,7 @@ export function rutaEspn(p: Pick): string | null {
   if (p.ligaEspn) {
     if (p.ligaEspn === 'nhl') return 'hockey/nhl';
     if (p.ligaEspn === 'nba') return 'basketball/nba';
+    if (p.ligaEspn === 'nfl') return 'football/nfl';
     return `soccer/${p.ligaEspn}`;
   }
   return LIGAS[p.competicion] ?? null;
@@ -160,7 +162,7 @@ export function comoVa(p: Pick, m: Marcador, fase: Fase): Avance | null {
   const regla = reglaDe(p);
   if (!regla) return null;
   const total = m.local + m.visita;
-  const unidad = p.deporte === 'basquet' ? 'puntos' : 'goles';
+  const unidad = enPuntos(p) ? 'puntos' : 'goles';
   if (regla.tipo === 'total_goles' && typeof regla.linea === 'number') {
     if (regla.lado === 'menos') {
       if (total > regla.linea) return { texto: 'Ya pasó la línea ✗', bien: false };

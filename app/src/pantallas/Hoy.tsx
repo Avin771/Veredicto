@@ -22,15 +22,15 @@ interface Props {
 }
 
 export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba, sinExtra }: Props) {
-  const { futbol, basquet, hockey } = gratisDeHoy(archivo.picks, hoy);
+  const { futbol, basquet, hockey, americano } = gratisDeHoy(archivo.picks, hoy);
   const premium = premiumDeHoy(archivo.picks, hoy);
   // Sin Premium: los picks no llegan, pero sí cuántos hay hoy.
   const bloqueados = archivo.premiumDesbloqueado ? 0 : premiumDelDiaCantidad(archivo, hoy);
   const extra = !sinExtra && hayPickExtra(archivo.premiumDesbloqueado, bloqueados);
   const enLaManana = basquetEnLaManana(archivo, hoy);
-  const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && premium.length === 0 && bloqueados === 0 && !enLaManana;
+  const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && americano.length === 0 && premium.length === 0 && bloqueados === 0 && !enLaManana;
   // Día de solo hockey: el subtítulo lo dice.
-  const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && !enLaManana && bloqueados === 0 && premium.every((p) => p.deporte === 'hockey');
+  const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && americano.length === 0 && !enLaManana && bloqueados === 0 && premium.every((p) => p.deporte === 'hockey');
 
   return (
     <>
@@ -58,6 +58,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba,
             <SinPick texto="Pick de básquet" detalle="Se publica más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
           )}
           {hockey.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          {americano.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
           {/* Sin básquet no se muestra nada: por ahora se juega con fútbol y NHL. */}
           {futbol.length === 0 && <SinPick texto="Hoy no hay pick de fútbol" />}
         </>

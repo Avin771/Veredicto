@@ -47,7 +47,7 @@ test('hoy: un gratis de fútbol y uno de básquet', () => {
 test('día sin picks de un deporte o sin ninguno', () => {
   const sinBasquet = archivo.picks.filter((p) => p.deporte !== 'basquet');
   assert.equal(gratisDeHoy(sinBasquet, '2026-12-09').basquet.length, 0);
-  assert.deepEqual(gratisDeHoy(archivo.picks, '2026-12-20'), { futbol: [], basquet: [], hockey: [] });
+  assert.deepEqual(gratisDeHoy(archivo.picks, '2026-12-20'), { futbol: [], basquet: [], hockey: [], americano: [] });
   assert.equal(premiumDeHoy(archivo.picks, '2026-12-20').length, 0);
 });
 
@@ -82,7 +82,7 @@ test('los picks reales del 9/12 se leen completos', () => {
   // Premium: del más probable al menos probable.
   assert.deepEqual(premiumDeHoy(real.picks, '2026-12-09').map((p) => p.probabilidad), [70, 68, 60]);
   // El 8/12 a las 23:59 todavía no se ve nada.
-  assert.deepEqual(gratisDeHoy(real.picks, '2026-12-08'), { futbol: [], basquet: [], hockey: [] });
+  assert.deepEqual(gratisDeHoy(real.picks, '2026-12-08'), { futbol: [], basquet: [], hockey: [], americano: [] });
 });
 
 test('el más probable del día sale de la probabilidad, no de un partido fijo', () => {

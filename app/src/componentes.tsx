@@ -167,7 +167,7 @@ export function AvisoCuota({ pick, tinta = color.texto }: { pick: Pick; tinta?: 
   );
 }
 
-const DEPORTE = { futbol: 'FÚTBOL', basquet: 'BÁSQUET', hockey: 'HOCKEY' } as const;
+const DEPORTE = { futbol: 'FÚTBOL', basquet: 'BÁSQUET', hockey: 'HOCKEY', americano: 'FÚTBOL AMERICANO' } as const;
 
 /** Tarjeta de un pick gratis en la pantalla Hoy. */
 export function TarjetaPick({ pick, alVerPorQue, etiqueta = 'GRATIS' }: { pick: Pick; alVerPorQue: () => void; etiqueta?: string }) {

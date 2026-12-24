@@ -18,7 +18,7 @@ const delDia = d.picks.filter((p) => p.inicio.startsWith(dia.fecha));
 const entran = picksDelJson(dia, []).filter((p) => !delDia.some((x) => x.partido === p.partido && x.pick === p.pick));
 if (entran.length !== 1 || entran[0].tipo !== viejo.tipo) throw new Error(`Se esperaba 1 pick nuevo ${viejo.tipo} y hay ${entran.length}.`);
 if (Date.parse(`${entran[0].inicio}:00-05:00`) <= Date.now()) throw new Error('El partido nuevo ya empezó.');
-// En el mismo lugar: así el pick extra del día (el 2.º Premium) no cambia.
+// El pick extra del día (el 2.º Premium por probabilidad) puede cambiar con el reemplazo.
 d.picks[i] = entran[0];
 guardarPicks(d);
 revisar();

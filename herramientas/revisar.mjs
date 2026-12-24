@@ -34,6 +34,8 @@ const FRASES_EXCUSA = [
 ];
 // Días de la etapa de prueba que Iván decidió retirar completos. Es la única excepción a "no se borra nada".
 const DIAS_RETIRADOS = ['2026-12-12'];
+// Picks que Iván cambió por otro antes de que empezara el partido (con herramientas/firebase/reemplazar.mjs).
+const REEMPLAZADOS = ['2026-12-24-besiktas-eskisehirspor-goles'];
 const MAX_GRATIS_POR_DEPORTE = 1;
 // Desde el 22/12, Iván decide cada día cuántos gratis van de cada deporte (sin límite por deporte).
 const GRATIS_LIBRE_DESDE = '2026-12-22';
@@ -190,6 +192,7 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       const nuevo = nuevos.get(viejo.id);
       if (!nuevo) {
         if (DIAS_RETIRADOS.includes(String(viejo.inicio).slice(0, 10))) continue;
+        if (REEMPLAZADOS.includes(viejo.id) && viejo.estado === 'pendiente' && viejo.inicio > ahora) continue;
         err(`El pick "${viejo.id}" (${viejo.pick}) desapareció. Ningún pick publicado se puede borrar.`);
         continue;
       }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-23T23:50:20-05:00",
+  "actualizado": "2026-12-24T00:06:35-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -2968,53 +2968,59 @@
       }
     },
     {
-      "id": "2026-12-24-besiktas-eskisehirspor-goles",
-      "inicio": "2026-12-24T12:30",
+      "id": "2026-12-24-ittihad-zed-goles",
+      "inicio": "2026-12-24T10:00",
       "deporte": "futbol",
-      "competicion": "Copa de Turquía",
-      "partido": "Beşiktaş vs Eskişehirspor",
-      "pick": "Beşiktaş: más de 3.5 goles",
+      "competicion": "Liga de Egipto",
+      "partido": "Al Ittihad vs ZED FC",
+      "pick": "Más de 1.5 goles",
       "tipo": "premium",
-      "probabilidad": 60,
-      "cuotaVista": 1.55,
+      "probabilidad": 62,
+      "cuotaVista": 1.5,
       "porQue": [
-        "Beşiktaş lleva 40 goles en 16 partidos de liga: 2.5 por partido.",
-        "Eskişehirspor juega en la cuarta categoría, tres por debajo.",
-        "En esta ronda, Galatasaray hizo 7 goles y Fenerbahçe 6 a equipos de categorías inferiores."
+        "Los 11 partidos de liga de ZED suman 28 goles: 2.5 por partido.",
+        "ZED ganó sus 2 últimos partidos: 2-0 y 5-2.",
+        "4 de los últimos 5 partidos de Al Ittihad tuvieron 2 goles o más."
       ],
       "aTenerEnCuenta": [
-        "Hay 40% de que haga 3 goles o menos: puede salir con varios suplentes.",
-        "Beşiktaş juega sin Trossard, lesionado, y su rival solo recibió 14 goles en 17 partidos de liga.",
+        "Hay 38% de que haya 1 gol o ninguno: 4 de sus últimos 6 cruces terminaron así.",
+        "Al Ittihad defiende bien: 9 goles recibidos en 11 partidos de liga.",
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
       "estado": "pendiente",
-      "local": "Beşiktaş",
-      "visita": "Eskişehirspor",
+      "local": "Al Ittihad",
+      "visita": "ZED FC",
       "siglas": {
-        "local": "BES",
-        "visita": "ESK"
+        "local": "ITT",
+        "visita": "ZED"
       },
       "regla": {
-        "tipo": "otro"
+        "tipo": "total_goles",
+        "linea": 1.5,
+        "lado": "mas"
       },
       "porQueVisual": [
         {
-          "numero": "40",
+          "numero": "2.5",
           "etiqueta": "goles",
-          "texto": "de Beşiktaş en 16 partidos de liga"
+          "texto": "por partido en la liga de ZED"
         },
         {
-          "numero": "4.ª",
-          "etiqueta": "categoría",
-          "texto": "en la que juega Eskişehirspor"
+          "numero": "5-2",
+          "etiqueta": "último",
+          "texto": "partido de ZED, ante Petrojet"
         },
         {
-          "numero": "7-0",
-          "etiqueta": "esta ronda",
-          "texto": "Galatasaray a un equipo de otra categoría"
+          "numero": "4/5",
+          "etiqueta": "partidos",
+          "texto": "de Al Ittihad con 2 goles o más"
         }
-      ]
+      ],
+      "forma": {
+        "local": "GEEEG",
+        "visita": "GEEGG"
+      }
     }
   ],
   "historialDesde": "2026-12-10",

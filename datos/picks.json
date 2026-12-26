@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-24T00:06:35-05:00",
+  "actualizado": "2026-12-25T23:49:48-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -2706,7 +2706,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Sharjah",
       "visita": "Al Ain",
       "siglas": {
@@ -2738,6 +2738,11 @@
       "forma": {
         "local": "GEGEE",
         "visita": "GPPGE"
+      },
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
       }
     },
     {
@@ -2761,7 +2766,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Keçiörengücü",
       "visita": "Kocaelispor",
       "siglas": {
@@ -2793,6 +2798,11 @@
       "forma": {
         "local": "EGGGG",
         "visita": "GGEGG"
+      },
+      "resultado": "Terminó 2-4 · 6 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 4
       }
     },
     {
@@ -2816,7 +2826,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Raja Casablanca",
       "visita": "Wydad AC",
       "siglas": {
@@ -2848,6 +2858,11 @@
       "forma": {
         "local": "GEPPP",
         "visita": "GGPGE"
+      },
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
       }
     },
     {
@@ -2871,7 +2886,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Philadelphia Eagles",
       "visita": "Houston Texans",
       "siglas": {
@@ -2902,6 +2917,11 @@
       "forma": {
         "local": "GGPPP",
         "visita": "GGPPP"
+      },
+      "resultado": "Terminó 13-17",
+      "marcador": {
+        "local": 13,
+        "visita": 17
       }
     },
     {
@@ -2925,7 +2945,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Göztepe",
       "visita": "Çorum FK",
       "siglas": {
@@ -2965,6 +2985,11 @@
           3
         ],
         "texto": "terminaron con 3 goles o más"
+      },
+      "resultado": "Terminó 0-0 · 0 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 0
       }
     },
     {
@@ -2988,7 +3013,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Al Ittihad",
       "visita": "ZED FC",
       "siglas": {
@@ -3020,6 +3045,343 @@
       "forma": {
         "local": "GEEEG",
         "visita": "GEEGG"
+      },
+      "resultado": "Terminó 2-0 · 2 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 0
+      }
+    },
+    {
+      "id": "2026-12-26-cardiff-millwall-goles",
+      "inicio": "2026-12-26T10:00",
+      "deporte": "futbol",
+      "competicion": "Championship",
+      "partido": "Cardiff City vs Millwall",
+      "pick": "Cardiff: más de 1.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Cardiff lleva 28 goles en 11 partidos en casa: 2.5 por partido.",
+        "Ganó 4-1 sus dos últimos partidos.",
+        "Millwall recibió 2 goles o más en 7 de sus últimas 10 salidas."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que haga 1 gol o ninguno: Millwall lleva 4 partidos sin perder.",
+        "Cardiff juega sin Isaak Davies, lesionado.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Cardiff City",
+      "visita": "Millwall",
+      "siglas": {
+        "local": "CAR",
+        "visita": "MIL"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "28",
+          "etiqueta": "goles",
+          "texto": "de Cardiff en 11 partidos en casa"
+        },
+        {
+          "numero": "4-1",
+          "etiqueta": "dos veces",
+          "texto": "ganó Cardiff sus últimos 2 partidos"
+        },
+        {
+          "numero": "7/10",
+          "etiqueta": "salidas",
+          "texto": "de Millwall recibiendo 2 goles o más"
+        }
+      ],
+      "forma": {
+        "local": "PGEGG",
+        "visita": "PGEEE"
+      }
+    },
+    {
+      "id": "2026-12-26-bolton-burnley-goles",
+      "inicio": "2026-12-26T07:30",
+      "deporte": "futbol",
+      "competicion": "Championship",
+      "partido": "Bolton vs Burnley",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 58,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "8 de los últimos 11 partidos de Bolton tuvieron 3 goles o más.",
+        "7 de las 11 salidas de Burnley también.",
+        "Las salidas de Burnley promedian 3.7 goles."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que se queden en 2 goles o menos: el último de Bolton en casa terminó 1-0.",
+        "Bolton juega sin Larrazabal y Burnley llega con varias bajas.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Bolton",
+      "visita": "Burnley",
+      "siglas": {
+        "local": "BOL",
+        "visita": "BUR"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "8/11",
+          "etiqueta": "partidos",
+          "texto": "de Bolton con 3 goles o más"
+        },
+        {
+          "numero": "7/11",
+          "etiqueta": "salidas",
+          "texto": "de Burnley con 3 goles o más"
+        },
+        {
+          "numero": "3.7",
+          "etiqueta": "goles",
+          "texto": "por partido de Burnley fuera de casa"
+        }
+      ],
+      "forma": {
+        "local": "GGGGP",
+        "visita": "GEEPE"
+      }
+    },
+    {
+      "id": "2026-12-26-stoke-wrexham-goles",
+      "inicio": "2026-12-26T10:00",
+      "deporte": "futbol",
+      "competicion": "Championship",
+      "partido": "Stoke City vs Wrexham",
+      "pick": "Menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 62,
+      "cuotaVista": 1.5,
+      "porQue": [
+        "Solo 2 de los 11 partidos de Wrexham fuera de casa tuvieron 3 goles o más.",
+        "Stoke recibió 1 gol en sus últimos 5 partidos en casa.",
+        "Wrexham hizo 8 goles en 11 salidas: menos de uno por partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 38% de que haya 3 goles o más: el último partido de Stoke terminó 3-3.",
+        "5 de los 11 partidos de Stoke en casa sí tuvieron 3 goles o más.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Stoke City",
+      "visita": "Wrexham",
+      "siglas": {
+        "local": "STK",
+        "visita": "WRE"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "menos"
+      },
+      "porQueVisual": [
+        {
+          "numero": "2/11",
+          "etiqueta": "salidas",
+          "texto": "de Wrexham con 3 goles o más"
+        },
+        {
+          "numero": "1",
+          "etiqueta": "recibido",
+          "texto": "por Stoke en sus últimos 5 en casa"
+        },
+        {
+          "numero": "8",
+          "etiqueta": "goles",
+          "texto": "de Wrexham en 11 partidos fuera"
+        }
+      ],
+      "forma": {
+        "local": "PGPGE",
+        "visita": "GEGPG"
+      }
+    },
+    {
+      "id": "2026-12-26-newcastle-manchester-goles",
+      "inicio": "2026-12-26T15:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Newcastle vs Manchester City",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "5 de los 7 partidos del City fuera de casa tuvieron 3 goles o más.",
+        "Newcastle no dejó su arco en cero en ninguno de sus 8 partidos en casa.",
+        "Haaland lleva 15 goles en 16 partidos de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que se queden en 2 goles o menos: Newcastle perdió 1-0 su último partido en casa.",
+        "Newcastle juega sin Wissa, sancionado.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Newcastle",
+      "visita": "Manchester City",
+      "siglas": {
+        "local": "NEW",
+        "visita": "MCI"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/7",
+          "etiqueta": "salidas",
+          "texto": "del City con 3 goles o más"
+        },
+        {
+          "numero": "0",
+          "etiqueta": "en cero",
+          "texto": "partidos en casa de Newcastle sin recibir gol"
+        },
+        {
+          "numero": "15",
+          "etiqueta": "goles",
+          "texto": "de Haaland en 16 partidos de liga"
+        }
+      ],
+      "ultimos": {
+        "de": "Newcastle",
+        "goles": [
+          4,
+          1,
+          3,
+          1,
+          3,
+          5
+        ],
+        "texto": "terminaron con 3 goles o más"
+      },
+      "forma": {
+        "local": "GGPGG",
+        "visita": "EGEEG"
+      }
+    },
+    {
+      "id": "2026-12-26-sheffield-middlesbrough-pick",
+      "inicio": "2026-12-26T07:30",
+      "deporte": "futbol",
+      "competicion": "Championship",
+      "partido": "Sheffield United vs Middlesbrough",
+      "pick": "Más de 3.5 tarjetas",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.5,
+      "porQue": [
+        "7 de los últimos 8 partidos de Sheffield United tuvieron 5 tarjetas o más.",
+        "Sus partidos promedian 5.1 tarjetas.",
+        "Sheffield United vio 2 tarjetas o más en cada uno de sus últimos 6 partidos en casa."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que se queden en 3 tarjetas o menos: los partidos de Middlesbrough promedian solo 3.1.",
+        "Middlesbrough es de los equipos con menos amarillas: 31 en 22 partidos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Sheffield United",
+      "visita": "Middlesbrough",
+      "siglas": {
+        "local": "SHU",
+        "visita": "MID"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/8",
+          "etiqueta": "partidos",
+          "texto": "de Sheffield United con 5 tarjetas o más"
+        },
+        {
+          "numero": "5.1",
+          "etiqueta": "tarjetas",
+          "texto": "por partido de Sheffield United"
+        },
+        {
+          "numero": "6/6",
+          "etiqueta": "en casa",
+          "texto": "con 2 tarjetas o más de Sheffield United"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-26-ipswich-brentford-goles",
+      "inicio": "2026-12-26T10:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Ipswich Town vs Brentford",
+      "pick": "Brentford: más de 1.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Ipswich recibió 2 goles o más en cada uno de sus últimos 8 partidos.",
+        "Brentford lleva 29 goles en 16 partidos de liga: 1.8 por partido.",
+        "Ipswich no dejó su arco en cero en ningún partido de esta liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haga 1 gol o ninguno: Brentford perdió 4-1 su último partido.",
+        "Ipswich estrena entrenador interino y puede salir más cerrado.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Ipswich Town",
+      "visita": "Brentford",
+      "siglas": {
+        "local": "IPS",
+        "visita": "BRE"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "8/8",
+          "etiqueta": "partidos",
+          "texto": "de Ipswich recibiendo 2 goles o más"
+        },
+        {
+          "numero": "29",
+          "etiqueta": "goles",
+          "texto": "de Brentford en 16 partidos de liga"
+        },
+        {
+          "numero": "0",
+          "etiqueta": "en cero",
+          "texto": "partidos de Ipswich sin recibir gol"
+        }
+      ],
+      "forma": {
+        "local": "EPPPP",
+        "visita": "GEEGP"
       }
     }
   ],

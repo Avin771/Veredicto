@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-25T23:49:48-05:00",
+  "actualizado": "2026-12-26T23:14:00-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -3073,7 +3073,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Cardiff City",
       "visita": "Millwall",
       "siglas": {
@@ -3103,6 +3103,11 @@
       "forma": {
         "local": "PGEGG",
         "visita": "PGEEE"
+      },
+      "resultado": "Terminó 0-1 · 1 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 1
       }
     },
     {
@@ -3126,7 +3131,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Bolton",
       "visita": "Burnley",
       "siglas": {
@@ -3158,6 +3163,11 @@
       "forma": {
         "local": "GGGGP",
         "visita": "GEEPE"
+      },
+      "resultado": "Terminó 2-1 · 3 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 1
       }
     },
     {
@@ -3181,7 +3191,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Stoke City",
       "visita": "Wrexham",
       "siglas": {
@@ -3213,6 +3223,11 @@
       "forma": {
         "local": "PGPGE",
         "visita": "GEGPG"
+      },
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
       }
     },
     {
@@ -3236,7 +3251,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Newcastle",
       "visita": "Manchester City",
       "siglas": {
@@ -3280,6 +3295,11 @@
       "forma": {
         "local": "GGPGG",
         "visita": "EGEEG"
+      },
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
       }
     },
     {
@@ -3303,7 +3323,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Sheffield United",
       "visita": "Middlesbrough",
       "siglas": {
@@ -3352,7 +3372,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Ipswich Town",
       "visita": "Brentford",
       "siglas": {
@@ -3382,6 +3402,344 @@
       "forma": {
         "local": "EPPPP",
         "visita": "GEEGP"
+      },
+      "resultado": "Terminó 0-0 · 0 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 0
+      }
+    },
+    {
+      "id": "2026-12-27-dolphins-chargers-pick",
+      "inicio": "2026-12-27T13:00",
+      "deporte": "americano",
+      "competicion": "NFL",
+      "partido": "Dolphins vs Chargers",
+      "pick": "Dolphins: menos de 20.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 59,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Dolphins hizo 20 puntos o menos en 10 de sus 14 partidos.",
+        "Es el equipo que menos anota de la NFL: 14.9 puntos por partido.",
+        "En su último partido hizo solo 7."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que haga 21 o más: hizo 23 en su último partido en casa.",
+        "La defensa de Chargers recibe 26.4 puntos por partido.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Miami Dolphins",
+      "visita": "Los Angeles Chargers",
+      "siglas": {
+        "local": "MIA",
+        "visita": "LAC"
+      },
+      "ligaEspn": "nfl",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "10/14",
+          "etiqueta": "partidos",
+          "texto": "de Dolphins con 20 puntos o menos"
+        },
+        {
+          "numero": "14.9",
+          "etiqueta": "puntos",
+          "texto": "por partido, el peor ataque de la NFL"
+        },
+        {
+          "numero": "7",
+          "etiqueta": "puntos",
+          "texto": "de Dolphins en su último partido"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-27-spurs-hawks-pick",
+      "inicio": "2026-12-27T19:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Spurs vs Hawks",
+      "pick": "Hawks: menos de 108.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.66,
+      "porQue": [
+        "Los últimos 4 rivales de Spurs hicieron 103 puntos o menos.",
+        "Hawks jugó ayer y hoy repite: hizo 107 puntos.",
+        "Jalen Johnson y CJ McCollum figuran como bajas en Hawks."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 44% de que haga 109 o más: Hawks promedia 114 puntos en la temporada.",
+        "Hawks hizo 129 puntos hace cuatro días contra Detroit.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "San Antonio Spurs",
+      "visita": "Atlanta Hawks",
+      "siglas": {
+        "local": "SAS",
+        "visita": "ATL"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/4",
+          "etiqueta": "partidos",
+          "texto": "de Spurs con el rival en 103 puntos o menos"
+        },
+        {
+          "numero": "105",
+          "etiqueta": "puntos",
+          "texto": "recibe Spurs por partido"
+        },
+        {
+          "numero": "0",
+          "etiqueta": "días",
+          "texto": "de descanso para Hawks: jugó ayer"
+        }
+      ],
+      "forma": {
+        "local": "PGGGG",
+        "visita": "GGPGP"
+      }
+    },
+    {
+      "id": "2026-12-27-hearts-hibernian-goles",
+      "inicio": "2026-12-27T07:00",
+      "deporte": "futbol",
+      "competicion": "Premiership de Escocia",
+      "partido": "Hearts vs Hibernian",
+      "pick": "Hearts: más de 1.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Hearts hizo 2 goles o más en sus 9 partidos de liga en casa.",
+        "Promedia 3 goles por partido de liga en su estadio.",
+        "En casa les hizo 3 a Celtic y 4 a Aberdeen hace menos de un mes."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haga 1 gol o ninguno: Hibernian le ganó 2-1 aquí en la copa, en noviembre.",
+        "Hearts llega con seis bajas y perdió 4-1 su último partido.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "ligaEspn": "sco.1",
+      "local": "Hearts",
+      "visita": "Hibernian",
+      "siglas": {
+        "local": "HEA",
+        "visita": "HIB"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "9/9",
+          "etiqueta": "en casa",
+          "texto": "Hearts hizo 2 goles o más en la liga"
+        },
+        {
+          "numero": "3.0",
+          "etiqueta": "goles",
+          "texto": "de Hearts por partido de liga en casa"
+        },
+        {
+          "numero": "27",
+          "etiqueta": "goles",
+          "texto": "de Hearts en 9 partidos de liga en casa"
+        }
+      ],
+      "forma": {
+        "local": "GGGGP",
+        "visita": "PGPPE"
+      }
+    },
+    {
+      "id": "2026-12-27-crystal-arsenal-goles",
+      "inicio": "2026-12-27T14:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Crystal Palace vs Arsenal",
+      "pick": "Arsenal: menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Arsenal hizo 2 goles o menos en sus 8 partidos de liga fuera de casa.",
+        "Lleva 9 goles en esas 8 salidas: casi uno por partido.",
+        "Juega sin Bukayo Saka, lesionado."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haga 3 o más: Palace recibió 3 goles o más en 4 de sus 7 partidos de liga en casa.",
+        "Arsenal hizo 4 y 3 goles en sus dos últimos partidos, ambos en casa.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Crystal Palace",
+      "visita": "Arsenal",
+      "siglas": {
+        "local": "CRY",
+        "visita": "ARS"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "8/8",
+          "etiqueta": "salidas",
+          "texto": "de Arsenal con 2 goles o menos en la liga"
+        },
+        {
+          "numero": "9",
+          "etiqueta": "goles",
+          "texto": "de Arsenal en 8 partidos de liga fuera"
+        },
+        {
+          "numero": "1-1",
+          "etiqueta": "dos veces",
+          "texto": "sus dos últimas salidas de liga"
+        }
+      ],
+      "forma": {
+        "local": "EEGGE",
+        "visita": "EEPGG"
+      }
+    },
+    {
+      "id": "2026-12-27-coventry-chelsea-goles",
+      "inicio": "2026-12-27T09:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Coventry City vs Chelsea",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "5 de los últimos 6 partidos de liga de Chelsea tuvieron 3 goles o más.",
+        "Coventry recibió 34 goles en 16 partidos: más de 2 por partido.",
+        "Chelsea recibió 2 goles por partido en sus 7 salidas de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que se queden en 2 goles o menos: el último de cada equipo terminó con 2.",
+        "Chelsea perdió 2-0 su último partido y no pudo marcar.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Coventry City",
+      "visita": "Chelsea",
+      "siglas": {
+        "local": "COV",
+        "visita": "CHE"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/6",
+          "etiqueta": "partidos",
+          "texto": "de Chelsea con 3 goles o más"
+        },
+        {
+          "numero": "34",
+          "etiqueta": "recibidos",
+          "texto": "por Coventry en 16 partidos de liga"
+        },
+        {
+          "numero": "5/7",
+          "etiqueta": "salidas",
+          "texto": "de Chelsea con 3 goles o más"
+        }
+      ],
+      "ultimos": {
+        "de": "Chelsea",
+        "goles": [
+          5,
+          5,
+          3,
+          3,
+          6,
+          2
+        ],
+        "texto": "terminaron con 3 goles o más"
+      },
+      "forma": {
+        "local": "PGPPE",
+        "visita": "PGGEP"
+      }
+    },
+    {
+      "id": "2026-12-27-manchester-nottingham-goles",
+      "inicio": "2026-12-27T11:30",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Manchester United vs Nottingham Forest",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Los últimos 4 partidos de liga del United tuvieron 3 goles o más.",
+        "5 de sus 7 partidos de liga en casa también.",
+        "El United recibe 2.3 goles por partido en Old Trafford."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que se queden en 2 goles o menos: solo 4 de las 8 salidas de Forest pasaron de esa línea.",
+        "El United juega sin Sesko y Forest sin Chris Wood.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Manchester United",
+      "visita": "Nottingham Forest",
+      "siglas": {
+        "local": "MUN",
+        "visita": "NFO"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/4",
+          "etiqueta": "partidos",
+          "texto": "de liga del United con 3 goles o más"
+        },
+        {
+          "numero": "5/7",
+          "etiqueta": "en casa",
+          "texto": "del United con 3 goles o más"
+        },
+        {
+          "numero": "2.3",
+          "etiqueta": "recibidos",
+          "texto": "por el United por partido en casa"
+        }
+      ],
+      "forma": {
+        "local": "PGEPP",
+        "visita": "GEEEG"
       }
     }
   ],

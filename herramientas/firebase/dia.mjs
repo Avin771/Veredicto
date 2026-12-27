@@ -32,6 +32,8 @@ function tipoDePick(pick) {
   return 'pick';
 }
 
+// Ligas que ESPN tiene y la app no conoce por su nombre: se manda el código con el pick (sin actualizar la app).
+const LIGA_ESPN = { 'Premiership de Escocia': 'sco.1' };
 const EXTRAS = { local: 'local', visita: 'visita', siglas: 'siglas', liga_espn: 'ligaEspn', regla: 'regla', por_que_visual: 'porQueVisual', ultimos: 'ultimos', forma: 'forma' };
 function extras(p) {
   const o = {};
@@ -57,6 +59,7 @@ export function picksDelJson(dia, existentes) {
       probabilidad: p.probabilidad, cuotaVista: p.cuota, porQue: p.por_que.map(sinCasas), aTenerEnCuenta: p.a_tener_en_cuenta.map(sinCasas),
       cuotaMinima: p.cuota_minima ?? 1.5, estado: 'pendiente',
       // Campos nuevos del JSON diario (desde el 21/12): se guardan tal como vienen; si falta alguno, no pasa nada.
+      ...(LIGA_ESPN[liga] ? { ligaEspn: LIGA_ESPN[liga] } : {}),
       ...extras(p),
     };
   });

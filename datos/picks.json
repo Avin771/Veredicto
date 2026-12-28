@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-26T23:14:00-05:00",
+  "actualizado": "2026-12-27T23:10:59-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -3430,7 +3430,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Miami Dolphins",
       "visita": "Los Angeles Chargers",
       "siglas": {
@@ -3457,7 +3457,12 @@
           "etiqueta": "puntos",
           "texto": "de Dolphins en su último partido"
         }
-      ]
+      ],
+      "resultado": "Terminó 20-22",
+      "marcador": {
+        "local": 20,
+        "visita": 22
+      }
     },
     {
       "id": "2026-12-27-spurs-hawks-pick",
@@ -3480,7 +3485,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "San Antonio Spurs",
       "visita": "Atlanta Hawks",
       "siglas": {
@@ -3511,6 +3516,11 @@
       "forma": {
         "local": "PGGGG",
         "visita": "GGPGP"
+      },
+      "resultado": "Terminó 132-96",
+      "marcador": {
+        "local": 132,
+        "visita": 96
       }
     },
     {
@@ -3534,7 +3544,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "ligaEspn": "sco.1",
       "local": "Hearts",
       "visita": "Hibernian",
@@ -3565,6 +3575,11 @@
       "forma": {
         "local": "GGGGP",
         "visita": "PGPPE"
+      },
+      "resultado": "Terminó 1-0 · 1 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 0
       }
     },
     {
@@ -3588,7 +3603,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Crystal Palace",
       "visita": "Arsenal",
       "siglas": {
@@ -3618,6 +3633,11 @@
       "forma": {
         "local": "EEGGE",
         "visita": "EEPGG"
+      },
+      "resultado": "Terminó 1-1 · 2 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 1
       }
     },
     {
@@ -3641,7 +3661,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Coventry City",
       "visita": "Chelsea",
       "siglas": {
@@ -3685,6 +3705,11 @@
       "forma": {
         "local": "PGPPE",
         "visita": "PGGEP"
+      },
+      "resultado": "Terminó 1-3 · 4 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 3
       }
     },
     {
@@ -3708,7 +3733,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Manchester United",
       "visita": "Nottingham Forest",
       "siglas": {
@@ -3740,6 +3765,346 @@
       "forma": {
         "local": "PGEPP",
         "visita": "GEEEG"
+      },
+      "resultado": "Terminó 2-0 · 2 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 0
+      }
+    },
+    {
+      "id": "2026-12-28-celtics-cavaliers-pick",
+      "inicio": "2026-12-28T20:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Celtics vs Cavaliers",
+      "pick": "Celtics: más de 115.5 puntos",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.66,
+      "porQue": [
+        "Celtics hizo 118 puntos o más en 4 de sus últimos 5 partidos.",
+        "Cavaliers recibe 118 puntos por partido fuera de casa.",
+        "Cavaliers jugó ayer; Celtics descansa desde el 25."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 44% de que haga 115 o menos: se quedó en 107 hace dos partidos, con prórroga.",
+        "Si Celtics saca mucha ventaja, puede bajar el ritmo al final.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Boston Celtics",
+      "visita": "Cleveland Cavaliers",
+      "siglas": {
+        "local": "BOS",
+        "visita": "CLE"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "4/5",
+          "etiqueta": "partidos",
+          "texto": "de Celtics con 118 puntos o más"
+        },
+        {
+          "numero": "118",
+          "etiqueta": "puntos",
+          "texto": "recibe Cavaliers por partido fuera"
+        },
+        {
+          "numero": "0",
+          "etiqueta": "días",
+          "texto": "de descanso para Cavaliers: jugó ayer"
+        }
+      ],
+      "forma": {
+        "local": "GGGGG",
+        "visita": "PGGGG"
+      }
+    },
+    {
+      "id": "2026-12-28-hurricanes-lightning-goles",
+      "inicio": "2026-12-28T19:00",
+      "deporte": "hockey",
+      "competicion": "NHL",
+      "partido": "Hurricanes vs Lightning",
+      "pick": "Menos de 6.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 56,
+      "cuotaVista": 1.71,
+      "porQue": [
+        "11 de los últimos 15 partidos de Tampa Bay tuvieron 6 goles o menos.",
+        "Tampa Bay hizo 1 gol en cada uno de sus últimos 3 partidos.",
+        "El cruce de noviembre terminó 3-1 para Carolina."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 44% de que haya 7 o más: Carolina ganó 8-2 su último partido.",
+        "6 de los últimos 15 partidos de Carolina pasaron de 6.5 goles.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Carolina Hurricanes",
+      "visita": "Tampa Bay Lightning",
+      "siglas": {
+        "local": "CAR",
+        "visita": "TB"
+      },
+      "ligaEspn": "nhl",
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 6.5,
+        "lado": "menos"
+      },
+      "porQueVisual": [
+        {
+          "numero": "11/15",
+          "etiqueta": "partidos",
+          "texto": "de Tampa Bay con 6 goles o menos"
+        },
+        {
+          "numero": "1",
+          "etiqueta": "gol",
+          "texto": "de Tampa Bay en cada uno de sus últimos 3"
+        },
+        {
+          "numero": "4",
+          "etiqueta": "goles",
+          "texto": "en total en el cruce de noviembre"
+        }
+      ],
+      "ultimos": {
+        "de": "Tampa Bay",
+        "goles": [
+          8,
+          7,
+          6,
+          5,
+          3,
+          5
+        ],
+        "texto": "terminaron con 6 goles o menos"
+      },
+      "forma": {
+        "local": "GPGPG",
+        "visita": "GGPPP"
+      }
+    },
+    {
+      "id": "2026-12-28-porto-nacional-goles",
+      "inicio": "2026-12-28T15:45",
+      "deporte": "futbol",
+      "competicion": "Liga de Portugal",
+      "partido": "Porto vs Nacional",
+      "pick": "Porto: menos de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Porto hizo 3 goles o menos en 12 de sus 15 partidos de liga.",
+        "En casa se quedó en 3 o menos en 6 de 7.",
+        "En los últimos 3 cruces con Nacional sumó 5 goles."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haga 4 o más: Porto es líder y muy favorito en casa.",
+        "Porto hizo 4 goles en su último partido de liga.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Porto",
+      "visita": "Nacional",
+      "siglas": {
+        "local": "POR",
+        "visita": "NAC"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "12/15",
+          "etiqueta": "partidos",
+          "texto": "de liga de Porto con 3 goles o menos"
+        },
+        {
+          "numero": "6/7",
+          "etiqueta": "en casa",
+          "texto": "Porto con 3 goles o menos en la liga"
+        },
+        {
+          "numero": "5",
+          "etiqueta": "goles",
+          "texto": "de Porto en los últimos 3 cruces con Nacional"
+        }
+      ],
+      "forma": {
+        "local": "EGGGG",
+        "visita": "GGPGE"
+      }
+    },
+    {
+      "id": "2026-12-28-carlisle-hartlepool-goles",
+      "inicio": "2026-12-28T10:00",
+      "deporte": "futbol",
+      "competicion": "National League",
+      "partido": "Carlisle United vs Hartlepool United",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.53,
+      "porQue": [
+        "Carlisle hizo 3 goles en cada uno de sus últimos 4 partidos de liga.",
+        "8 de sus 11 partidos de liga en casa tuvieron 3 goles o más.",
+        "8 de las 12 salidas de Hartlepool también."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que se queden en 2 goles o menos.",
+        "Hartlepool lleva 4 partidos de liga sin perder y recibió 34 goles en 24.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "ligaEspn": "eng.5",
+      "local": "Carlisle United",
+      "visita": "Hartlepool United",
+      "siglas": {
+        "local": "CAR",
+        "visita": "HAR"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "8/11",
+          "etiqueta": "en casa",
+          "texto": "partidos de Carlisle con 3 goles o más"
+        },
+        {
+          "numero": "8/12",
+          "etiqueta": "salidas",
+          "texto": "de Hartlepool con 3 goles o más"
+        },
+        {
+          "numero": "49",
+          "etiqueta": "goles",
+          "texto": "de Carlisle en 23 partidos de liga"
+        }
+      ],
+      "forma": {
+        "local": "PGGGG",
+        "visita": "PGEEG"
+      }
+    },
+    {
+      "id": "2026-12-28-hornchurch-boreham-goles",
+      "inicio": "2026-12-28T10:00",
+      "deporte": "futbol",
+      "competicion": "National League",
+      "partido": "Hornchurch vs Boreham Wood",
+      "pick": "Boreham Wood: más de 1.5 goles",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Boreham Wood es líder y lleva 60 goles en 23 partidos de liga.",
+        "Hizo 2 goles o más en 9 de sus 11 salidas de liga.",
+        "Hornchurch recibió 39 goles en 24 partidos."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que haga 1 gol o ninguno: perdió 1-0 su última salida.",
+        "Hornchurch defiende bien en casa: 7 goles recibidos en 11 partidos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "ligaEspn": "eng.5",
+      "local": "Hornchurch",
+      "visita": "Boreham Wood",
+      "siglas": {
+        "local": "HOR",
+        "visita": "BOR"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "9/11",
+          "etiqueta": "salidas",
+          "texto": "de Boreham Wood con 2 goles o más"
+        },
+        {
+          "numero": "60",
+          "etiqueta": "goles",
+          "texto": "de Boreham Wood en 23 partidos de liga"
+        },
+        {
+          "numero": "39",
+          "etiqueta": "goles",
+          "texto": "recibió Hornchurch en 24 partidos"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-28-lions-giants-pick",
+      "inicio": "2026-12-28T20:15",
+      "deporte": "americano",
+      "competicion": "NFL",
+      "partido": "Lions vs Giants",
+      "pick": "Giants: más de 19.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Giants hizo 20 puntos o más en 10 de sus 14 partidos.",
+        "9 de los 14 rivales de Lions también llegaron a 20.",
+        "Giants promedia 22.4 puntos por partido."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que haga 19 o menos: hizo 10 en su última salida.",
+        "Giants juega sin Darnell Mooney ni el guardia Jon Runyan.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Detroit Lions",
+      "visita": "New York Giants",
+      "siglas": {
+        "local": "DET",
+        "visita": "NYG"
+      },
+      "ligaEspn": "nfl",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "10/14",
+          "etiqueta": "partidos",
+          "texto": "de Giants con 20 puntos o más"
+        },
+        {
+          "numero": "9/14",
+          "etiqueta": "rivales",
+          "texto": "de Lions que llegaron a 20 puntos"
+        },
+        {
+          "numero": "22.4",
+          "etiqueta": "puntos",
+          "texto": "promedia Giants por partido"
+        }
+      ],
+      "forma": {
+        "local": "GPGGG",
+        "visita": "GGPPG"
       }
     }
   ],

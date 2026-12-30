@@ -59,6 +59,20 @@ function equipoDe(p, nombre) {
   if (pl === pv) return null;
   return pl > pv ? "local" : "visita";
 }
+function lineaDeConteo(p) {
+  const m = /^(?:(.+?)(?::| marca)\s*)?(más|mas|menos) de (\d+(?:[.,]\d+)?) (córners|corners|remates|tarjetas)(?: propios| propias)?(?: totales| en total)?$/i.exec(p.pick.trim());
+  if (!m) return null;
+  const equipo = m[1] ? equipoDe(p, m[1]) : null;
+  if (m[1] && !equipo) return null;
+  const que = plano(m[4]);
+  return {
+    que: que === "corners" ? "c\xF3rners" : que === "remates" ? "remates" : "tarjetas",
+    equipo,
+    nombre: m[1]?.trim() ?? "",
+    lado: plano(m[2]) === "mas" ? "mas" : "menos",
+    linea: Number(m[3].replace(",", "."))
+  };
+}
 function lineaDeEquipo(p) {
   const m = /^(.+?):\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|puntos)$/i.exec(p.pick.trim());
   if (!m) return null;
@@ -127,15 +141,24 @@ function decidir(p, m) {
   }
   const puntos = lineaDeEquipo({ ...p, pick: texto });
   if (puntos?.unidad === "puntos") return r(linea(marcador[puntos.equipo], puntos.lado, puntos.linea, finalEfectivo));
-  const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|córners propios|corners propios|córners|corners|remates)$/i.exec(texto);
+  const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) goles$/i.exec(texto);
   if (deEquipo) {
     const eq = equipoDe(p, deEquipo[1]);
-    if (!eq) return null;
-    const que = sinTildes2(deEquipo[4]);
-    const fuente = que.startsWith("goles") ? marcador : que.startsWith("corner") ? m.corners : m.remates;
-    if (!fuente) return null;
-    const valor = eq === "local" ? fuente.local : fuente.visita;
-    return r(linea(valor, lado(deEquipo[2]), Number(deEquipo[3].replace(",", ".")), que.startsWith("goles") ? finalEfectivo : final));
+    return eq && r(linea(marcador[eq], lado(deEquipo[2]), Number(deEquipo[3].replace(",", ".")), finalEfectivo));
+  }
+  const cuenta = lineaDeConteo({ ...p, pick: texto });
+  if (cuenta) {
+    if (m.prorroga) return null;
+    const suma = (x2) => cuenta.equipo ? x2[cuenta.equipo] : x2.local + x2.visita;
+    const fuente = cuenta.que === "c\xF3rners" ? m.corners : m.remates;
+    if (cuenta.que !== "tarjetas") {
+      const x2 = fuente && linea(suma(fuente), cuenta.lado, cuenta.linea, final);
+      return x2 ? { ...x2, marcador, conteo: suma(fuente) } : null;
+    }
+    if (!m.tarjetas) return null;
+    const x = linea(suma(m.tarjetas.min), cuenta.lado, cuenta.linea, final);
+    const y = linea(suma(m.tarjetas.max), cuenta.lado, cuenta.linea, final);
+    return x && y && x.estado === y.estado ? { ...x, marcador, conteo: suma(m.tarjetas.min) } : null;
   }
   const porGoles = /^(.+?) gana por (\d+) (goles?|puntos?) o más$/i.exec(texto);
   if (porGoles) {
@@ -153,8 +176,6 @@ function decidir(p, m) {
     if (dif === 0) return null;
     return r({ estado: dif > 0 ? "acertado" : "fallado", adelantado: false });
   }
-  const corners = /^(Más|Mas|Menos) de (\d+(?:[.,]\d+)?) (córners|corners)$/i.exec(texto);
-  if (corners && m.corners) return r(linea(m.corners.local + m.corners.visita, lado(corners[1]), Number(corners[2].replace(",", ".")), final));
   return null;
 }
 
@@ -297,6 +318,8 @@ function limpio2(p) {
 }
 function conMarca(p, m, cuando) {
   const o = { ...p, estado: m.estado, marcadoEn: cuando };
+  if (typeof m.conteo === "number") o.conteo = m.conteo;
+  else if (m.estado !== p.estado) delete o.conteo;
   if (m.estado === "pendiente") {
     delete o.resultado;
     delete o.marcador;

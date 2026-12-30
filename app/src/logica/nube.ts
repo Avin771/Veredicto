@@ -101,6 +101,8 @@ export function juntar(publicos: Record<string, Partial<DocPublico>>, premiumDeH
 export interface Marca {
   estado: Estado;
   marcador?: Marcador;
+  /** Córners, remates o tarjetas que hubo (lo pone el servidor). */
+  conteo?: number;
 }
 
 /** Los picks de un día tal como se guardan: gratis y Premium terminados (públicos) y todos los Premium. */
@@ -113,6 +115,8 @@ export interface PicksDelDia {
 /** Con goles, el resultado se escribe solo ("Terminó 2-1 · 3 goles"). Sin goles, queda el texto que ya tenía. */
 function conMarca(p: Pick, m: Marca, cuando: number): Pick {
   const o = { ...p, estado: m.estado, marcadoEn: cuando } as Pick & { marcadoEn: number };
+  if (typeof m.conteo === 'number') o.conteo = m.conteo;
+  else if (m.estado !== p.estado) delete o.conteo; // lo cambió Iván: la cuenta anterior ya no lo explica
   if (m.estado === 'pendiente') {
     delete o.resultado;
     delete o.marcador;

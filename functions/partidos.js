@@ -16,8 +16,36 @@ export function enVentana(p, ahora) {
   return ahora >= i - 10 * 60_000 && ahora <= i + 5 * 3600_000;
 }
 
-/** ¿Este pick necesita las estadísticas del partido (córners o remates)? */
-export const necesitaEstadisticas = (p) => /c[oó]rner|remate/i.test(p.pick);
+/** ¿Este pick necesita las estadísticas del partido (córners, remates o tarjetas)? */
+export const necesitaEstadisticas = (p) => /c[oó]rner|remate|tarjeta/i.test(p.pick);
+
+/**
+ * Córners, remates y tarjetas de cada equipo, del resumen de ESPN. Lo que ESPN no dé, no sale (y el pick lo marca Iván).
+ * Las tarjetas vienen en las estadísticas y en la lista de jugadas, y no siempre coinciden:
+ * "min" es la cuenta más baja (cada tarjeta vale 1) y "max" la más alta, con las rojas valiendo 2.
+ */
+export function leerConteos(resumen, idLocal) {
+  const equipos = resumen?.boxscore?.teams ?? [];
+  const local = equipos.find((t) => t.team?.id === idLocal);
+  const visita = equipos.find((t) => t.team?.id && t.team.id !== idLocal);
+  if (!local || !visita) return {};
+  const n = (t, nombre) => Number(t.statistics?.find((x) => x.name === nombre)?.displayValue ?? NaN);
+  const dato = (f) => {
+    const [a, b] = [f(local), f(visita)];
+    return Number.isFinite(a) && Number.isFinite(b) ? { local: a, visita: b } : undefined;
+  };
+  const jugadas = (t, tipo) => (resumen.keyEvents ?? []).filter((k) => k.team?.id === t.team.id && tipo.test(k.type?.type ?? '')).length;
+  const enTabla = (t) => n(t, 'yellowCards') + n(t, 'redCards');
+  const enJugadas = (t) => jugadas(t, /yellow-card|red-card/);
+  const rojas = (t) => Math.max(n(t, 'redCards'), jugadas(t, /red-card/));
+  const min = dato((t) => Math.min(enTabla(t), enJugadas(t)));
+  const max = dato((t) => Math.max(enTabla(t), enJugadas(t)) + rojas(t));
+  const corners = dato((t) => n(t, 'wonCorners'));
+  const remates = dato((t) => n(t, 'totalShots'));
+  // En ligas pequeñas ESPN pone 0 en todo cuando no lo sabe: sin ningún córner ni remate, es que no hay dato.
+  const vacio = !(corners?.local || corners?.visita || remates?.local || remates?.visita);
+  return { corners: vacio ? undefined : corners, remates: vacio ? undefined : remates, tarjetas: min && max ? { min, max } : undefined };
+}
 
 /**
  * Un paso del seguimiento de un pick.
@@ -62,8 +90,10 @@ export function paso(p, vivo, seg = {}, ahora = Date.now()) {
       const anulado = Boolean(con) && (vivo.marcador.local < con.local || vivo.marcador.visita < con.visita);
       if (vivo.fase === 'final') {
         // Al terminar, se pone el marcador final (y el resultado correcto, si un gol se anuló al final).
-        const corrige = anulado && cambio && d;
-        marca = corrige ? { estado: d.estado, marcador: d.marcador, antes: p.estado } : { estado: p.estado, marcador: vivo.marcador, soloMarcador: true };
+        // En córners y tarjetas manda la cuenta final de ESPN, que a veces corrige la de en vivo.
+        const corrige = (anulado || d?.conteo !== undefined) && cambio && d;
+        const conteo = d?.conteo !== undefined ? { conteo: d.conteo } : {};
+        marca = corrige ? { estado: d.estado, marcador: d.marcador, ...conteo, antes: p.estado } : { estado: p.estado, marcador: vivo.marcador, ...(cambio ? {} : conteo), soloMarcador: true };
         if (corrige) avisos.push({ tipo: 'resultado', estado: d.estado });
         nuevo.cerrado = true;
       } else if (anulado && cambio) {
@@ -87,7 +117,7 @@ export function paso(p, vivo, seg = {}, ahora = Date.now()) {
     nuevo.pendiente = null;
   } else if (!d.adelantado || (seg.pendiente?.estado === d.estado && ahora - (seg.pendiente.desde ?? ahora) >= confirma)) {
     // Al final se marca enseguida; antes del final, solo si lleva un rato decidido (por el VAR).
-    marca = { estado: d.estado, marcador: d.marcador };
+    marca = { estado: d.estado, marcador: d.marcador, ...(d.conteo !== undefined ? { conteo: d.conteo } : {}) };
     nuevo.pendiente = null;
     nuevo.adelantado = d.adelantado;
     nuevo.marcadoCon = vivo.marcador;

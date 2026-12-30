@@ -1,7 +1,7 @@
 // Marca automática: decide si un pick acertó o falló con el marcador (y las estadísticas) del partido.
 // Se usa igual en el servidor (que marca) y en las pruebas. Ante cualquier duda devuelve null:
 // entonces el pick queda pendiente para que lo marque Iván.
-import { equipoDe, lineaDeEquipo, reglaDe } from './decision.ts';
+import { equipoDe, lineaDeConteo, lineaDeEquipo, reglaDe } from './decision.ts';
 import type { Marcador, Pick } from './picks.ts';
 
 export interface Partido {
@@ -14,6 +14,8 @@ export interface Partido {
   /** Estadísticas por equipo, si ESPN las da. */
   corners?: Marcador;
   remates?: Marcador;
+  /** Tarjetas (amarillas y rojas): lo menos y lo más que se pueden contar. ESPN las da por dos lados y no siempre coinciden. */
+  tarjetas?: { min: Marcador; max: Marcador };
 }
 
 export interface Decision {
@@ -22,6 +24,8 @@ export interface Decision {
   adelantado: boolean;
   /** Marcador con el que se marca. */
   marcador: Marcador;
+  /** En picks de córners, remates o tarjetas: cuántos hubo. */
+  conteo?: number;
 }
 
 export { equipoDe } from './decision.ts';
@@ -99,17 +103,28 @@ export function decidir(p: Pick, m: Partido): Decision | null {
   const puntos = lineaDeEquipo({ ...p, pick: texto });
   if (puntos?.unidad === 'puntos') return r(linea(marcador[puntos.equipo], puntos.lado, puntos.linea, finalEfectivo));
 
-  // Estadísticas de un equipo: "Sevilla: más de 1.5 goles", "Atlético: menos de 4.5 córners propios", "Real Madrid: más de 12.5 remates".
-  const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|córners propios|corners propios|córners|corners|remates)$/i.exec(texto);
+  // Goles de un equipo: "Sevilla: más de 1.5 goles".
+  const deEquipo = /^(.+?)(?::| marca)\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) goles$/i.exec(texto);
   if (deEquipo) {
     const eq = equipoDe(p, deEquipo[1]);
-    if (!eq) return null;
-    const que = sinTildes(deEquipo[4]);
-    const fuente = que.startsWith('goles') ? marcador : que.startsWith('corner') ? m.corners : m.remates;
-    if (!fuente) return null;
-    const valor = eq === 'local' ? fuente.local : fuente.visita;
-    // Córners y remates se cuentan con el partido entero (incluida la prórroga, si hubo, es raro): solo goles usa el marcador elegido.
-    return r(linea(valor, lado(deEquipo[2]), Number(deEquipo[3].replace(',', '.')), que.startsWith('goles') ? finalEfectivo : final));
+    return eq && r(linea(marcador[eq], lado(deEquipo[2]), Number(deEquipo[3].replace(',', '.')), finalEfectivo));
+  }
+
+  // Córners, remates y tarjetas, de un equipo o del partido: "Benfica: más de 5.5 córners", "Más de 3.5 tarjetas".
+  const cuenta = lineaDeConteo({ ...p, pick: texto });
+  if (cuenta) {
+    if (m.prorroga) return null; // ESPN los suma con la prórroga, que no cuenta para el pick
+    const suma = (x: Marcador) => (cuenta.equipo ? x[cuenta.equipo] : x.local + x.visita);
+    const fuente = cuenta.que === 'córners' ? m.corners : m.remates;
+    if (cuenta.que !== 'tarjetas') {
+      const x = fuente && linea(suma(fuente), cuenta.lado, cuenta.linea, final);
+      return x ? { ...x, marcador, conteo: suma(fuente) } : null;
+    }
+    // Tarjetas: solo si con todas las formas de contarlas (rojas incluidas) sale lo mismo.
+    if (!m.tarjetas) return null;
+    const x = linea(suma(m.tarjetas.min), cuenta.lado, cuenta.linea, final);
+    const y = linea(suma(m.tarjetas.max), cuenta.lado, cuenta.linea, final);
+    return x && y && x.estado === y.estado ? { ...x, marcador, conteo: suma(m.tarjetas.min) } : null;
   }
 
   // "Fenerbahçe gana por 3 goles o más": al final, diferencia de N o más a favor de ese equipo.
@@ -132,10 +147,6 @@ export function decidir(p: Pick, m: Partido): Decision | null {
     return r({ estado: dif > 0 ? 'acertado' : 'fallado', adelantado: false });
   }
 
-  // Córners del partido: "Más de 9.5 córners".
-  const corners = /^(Más|Mas|Menos) de (\d+(?:[.,]\d+)?) (córners|corners)$/i.exec(texto);
-  if (corners && m.corners) return r(linea(m.corners.local + m.corners.visita, lado(corners[1]), Number(corners[2].replace(',', '.')), final));
-
-  // Tarjetas, jugadores y todo lo demás: lo marca Iván.
+  // Jugadores y todo lo demás: lo marca Iván.
   return null;
 }

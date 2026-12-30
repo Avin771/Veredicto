@@ -62,6 +62,15 @@ const corto = (nombre: string) => nombre.replace(/\s+(FC|CF|SC)$/i, '');
 export function comoSeDecidio(p: Pick): string | null {
   const m = marcadorDe(p);
   const regla = reglaDe(p);
+  const cuenta = lineaDeConteo(p);
+  if (cuenta) {
+    if (typeof p.conteo !== 'number' || (p.estado !== 'acertado' && p.estado !== 'fallado')) return null;
+    const n = p.conteo;
+    const necesita = cuenta.lado === 'menos' ? `${Math.ceil(cuenta.linea) - 1} o menos` : `${Math.floor(cuenta.linea) + 1} o más`;
+    const cosas = `${n} ${n === 1 ? UNO[cuenta.que] : cuenta.que}`;
+    const verbo = cuenta.que === 'córners' ? 'sacó' : cuenta.que === 'remates' ? 'hizo' : 'vio';
+    return `${cuenta.equipo ? `${cuenta.nombre} ${verbo} ${cosas}` : `${cosas} en total`} · necesitaba ${necesita} ${p.estado === 'acertado' ? '✓' : '✗'}`;
+  }
   const suya = lineaDeEquipo(p);
   if (m && suya && (p.estado === 'acertado' || p.estado === 'fallado')) {
     const n = m[suya.equipo];
@@ -110,6 +119,33 @@ export function equipoDe(p: Pick, nombre: string): 'local' | 'visita' | null {
   const pv = (empieza(v) ? 2 : 0) + comunes(v);
   if (pl === pv) return null;
   return pl > pv ? 'local' : 'visita';
+}
+
+const UNO = { córners: 'córner', remates: 'remate', tarjetas: 'tarjeta' } as const;
+
+export interface LineaDeConteo {
+  que: keyof typeof UNO;
+  /** null: de los dos equipos juntos. */
+  equipo: 'local' | 'visita' | null;
+  nombre: string;
+  lado: 'mas' | 'menos';
+  linea: number;
+}
+
+/** "Benfica: más de 5.5 córners", "Más de 3.5 tarjetas". null si no es de córners, remates o tarjetas, o si no se sabe de qué equipo. */
+export function lineaDeConteo(p: Pick): LineaDeConteo | null {
+  const m = /^(?:(.+?)(?::| marca)\s*)?(más|mas|menos) de (\d+(?:[.,]\d+)?) (córners|corners|remates|tarjetas)(?: propios| propias)?(?: totales| en total)?$/i.exec(p.pick.trim());
+  if (!m) return null;
+  const equipo = m[1] ? equipoDe(p, m[1]) : null;
+  if (m[1] && !equipo) return null;
+  const que = plano(m[4]);
+  return {
+    que: que === 'corners' ? 'córners' : que === 'remates' ? 'remates' : 'tarjetas',
+    equipo,
+    nombre: m[1]?.trim() ?? '',
+    lado: plano(m[2]) === 'mas' ? 'mas' : 'menos',
+    linea: Number(m[3].replace(',', '.')),
+  };
 }
 
 export interface LineaDeEquipo {

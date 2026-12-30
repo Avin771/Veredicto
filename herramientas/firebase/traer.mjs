@@ -21,7 +21,7 @@ export async function traer() {
   const cambios = [];
   for (const p of archivo.picks) {
     const m = marcas.get(p.id);
-    const igual = m && m.estado === p.estado && (m.resultado ?? '') === (p.resultado ?? '') && JSON.stringify(m.marcador ?? null) === JSON.stringify(p.marcador ?? null);
+    const igual = m && m.estado === p.estado && (m.resultado ?? '') === (p.resultado ?? '') && JSON.stringify(m.marcador ?? null) === JSON.stringify(p.marcador ?? null) && (m.conteo ?? null) === (p.conteo ?? null);
     if (!m || igual) continue;
     cambios.push(`${p.id}: ${p.estado} → ${m.estado}${m.resultado ? ` (${m.resultado})` : ''}`);
     p.estado = m.estado;
@@ -29,6 +29,8 @@ export async function traer() {
     else delete p.resultado;
     if (m.marcador) p.marcador = { local: m.marcador.local, visita: m.marcador.visita };
     else delete p.marcador;
+    if (typeof m.conteo === 'number') p.conteo = m.conteo;
+    else delete p.conteo;
   }
   if (cambios.length) guardarPicks(archivo);
   return cambios;

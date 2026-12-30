@@ -118,3 +118,19 @@ test('picks del 22/12: ambos marcan sin "Sí" y gana por 3 o más', () => {
   assert.equal(estado(fen, final(3, 0)), 'acertado');
   assert.equal(estado(fen, final(4, 2)), 'fallado');
 });
+
+test('tarjetas: solo se marca si todas las formas de contarlas dan lo mismo', () => {
+  const p = pick({ pick: 'Más de 3.5 tarjetas', regla: { tipo: 'otro' } });
+  const t = (a: number, b: number, c = a, d = b) => ({ tarjetas: { min: { local: a, visita: b }, max: { local: c, visita: d } } });
+  assert.equal(estado(p, final(1, 0, t(2, 2))), 'acertado');
+  assert.equal(estado(p, final(1, 0, t(1, 1))), 'fallado');
+  assert.equal(estado(p, final(1, 0, t(2, 1, 2, 2))), null); // la roja cambia el resultado: lo ve Iván
+  assert.equal(estado(p, final(1, 0)), null);
+  assert.equal(estado(p, jugando(1, 0, t(2, 2))), 'acertado (adelantado)');
+  assert.equal(estado(p, jugando(1, 0, t(1, 1))), null);
+  assert.equal(estado(p, final(1, 0, { ...t(3, 3), prorroga: true, reglamentario: { local: 0, visita: 0 } })), null);
+  const villa = pick({ pick: 'Aston Villa: menos de 2.5 tarjetas' });
+  assert.equal(estado(villa, final(1, 0, t(5, 2))), 'acertado');
+  assert.equal(estado(villa, final(1, 0, t(5, 2, 5, 3))), null);
+  assert.equal(estado(pick({ pick: 'Más de 3.5 tarjetas amarillas' }), final(1, 0, t(5, 5))), null);
+});

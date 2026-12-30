@@ -42,3 +42,11 @@ test('iniciales: las del JSON o tres letras del nombre', () => {
   assert.deepEqual(siglasDe(base({ partido: 'Schalke 04 vs Mönchengladbach' })), { local: 'SCH', visita: 'MON' });
   assert.deepEqual(siglasDe(base({ partido: 'Al Khaleej vs Al Diriyah' })), { local: 'KHA', visita: 'DIR' });
 });
+
+test('cómo se decidió: córners y tarjetas', () => {
+  const b = { partido: 'Benfica vs Sporting', local: 'Benfica', visita: 'Sporting CP', regla: { tipo: 'otro' }, resultado: 'Terminó 3-1', marcador: { local: 3, visita: 1 } };
+  assert.equal(comoSeDecidio(base({ ...b, pick: 'Benfica: más de 5.5 córners', estado: 'fallado', conteo: 5 })), 'Benfica sacó 5 córners · necesitaba 6 o más ✗');
+  assert.equal(comoSeDecidio(base({ ...b, pick: 'Benfica: más de 5.5 córners', estado: 'fallado' })), null);
+  assert.equal(comoSeDecidio(base({ ...b, pick: 'Más de 3.5 tarjetas', estado: 'acertado', conteo: 4 })), '4 tarjetas en total · necesitaba 4 o más ✓');
+  assert.equal(comoSeDecidio(base({ ...b, pick: 'Benfica: menos de 2.5 tarjetas', estado: 'acertado', conteo: 1 })), 'Benfica vio 1 tarjeta · necesitaba 2 o menos ✓');
+});

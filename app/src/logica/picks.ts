@@ -27,6 +27,8 @@ export interface Pick {
   resultado?: string;
   /** Goles (o puntos) de cada equipo al terminar, en el orden del partido: local y visitante. */
   marcador?: Marcador;
+  /** Si el pick es de córners, remates o tarjetas: cuántos hubo (del equipo del pick, o de los dos). */
+  conteo?: number;
   // ---- Datos nuevos del JSON diario (desde el 21/12). Todos opcionales: si falta uno, esa parte no se muestra. ----
   local?: string;
   visita?: string;
@@ -61,6 +63,7 @@ function leerNuevos(o: Record<string, unknown>): Partial<Pick> {
   if (texto(o.local)) r.local = o.local as string;
   if (texto(o.visita)) r.visita = o.visita as string;
   if (esObjeto(o.siglas) && texto(o.siglas.local) && texto(o.siglas.visita)) r.siglas = { local: String(o.siglas.local).slice(0, 4), visita: String(o.siglas.visita).slice(0, 4) };
+  if (typeof o.conteo === 'number' && Number.isInteger(o.conteo) && o.conteo >= 0) r.conteo = o.conteo;
   if (texto(o.ligaEspn)) r.ligaEspn = o.ligaEspn as string;
   if (esObjeto(o.regla) && texto(o.regla.tipo)) {
     const g = o.regla;

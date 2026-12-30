@@ -11,7 +11,7 @@ import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getMessaging } from 'firebase-admin/messaging';
 import { fechaEspn, leerEvento, marcar, rutaEspn, urlEvento } from './app-logica.js';
-import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia } from './partidos.js';
+import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia, leerConteos } from './partidos.js';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { Timestamp, getFirestore } from 'firebase-admin/firestore';
@@ -109,20 +109,11 @@ async function espn(url) {
   }
 }
 
-/** Córners y remates de cada equipo (fútbol), del resumen del partido en ESPN. */
+/** Córners, remates y tarjetas de cada equipo (fútbol), del resumen del partido en ESPN. */
 async function estadisticas(ruta, vivo) {
   if (!vivo.id || !vivo.idLocal || !ruta.startsWith('soccer/')) return {};
   const j = await espn(`https://site.api.espn.com/apis/site/v2/sports/${ruta}/summary?event=${vivo.id}`);
-  const equipos = j?.boxscore?.teams ?? [];
-  const local = equipos.find((t) => t.team?.id === vivo.idLocal);
-  const visita = equipos.find((t) => t.team?.id && t.team.id !== vivo.idLocal);
-  if (!local || !visita) return {};
-  const dato = (nombre) => {
-    const n = (t) => Number(t.statistics?.find((x) => x.name === nombre)?.displayValue);
-    const [a, b] = [n(local), n(visita)];
-    return Number.isFinite(a) && Number.isFinite(b) ? { local: a, visita: b } : undefined;
-  };
-  return { corners: dato('wonCorners'), remates: dato('totalShots') };
+  return leerConteos(j, vivo.idLocal);
 }
 
 /** Quiénes tienen los avisos activos, con su Premium al día. */
@@ -179,7 +170,7 @@ async function marcarEnFirestore(dia, id, marca) {
     if (!actual) return false;
     // Si Iván ya lo marcó (o lo cambió) a mano, manda lo suyo.
     if (actual.estado !== (marca.soloMarcador ? marca.estado : marca.antes ?? 'pendiente')) return false;
-    const despues = marcar(antes, id, { estado: marca.estado, marcador: marca.marcador });
+    const despues = marcar(antes, id, { estado: marca.estado, marcador: marca.marcador, conteo: marca.conteo });
     tx.update(refPub, { gratis: despues.gratis, resultados: despues.resultados });
     if (prem.exists) tx.update(refPrem, { premium: despues.premium });
     if (ext.exists && ext.get('pick')?.id === id) tx.update(refExtra, { pick: despues.premium.find((p) => p.id === id) });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loVe, paso, textoDelAviso, textoPicksDelDia } from '../partidos.js';
+import { loVe, paso, textoDelAviso, textoPicksDelDia, leerConteos } from '../partidos.js';
 
 const pick = (c = {}) => ({ id: 'x', inicio: '2026-12-21T12:00', deporte: 'futbol', partido: 'Chelsea vs Aston Villa', pick: 'Más de 2.5 goles', tipo: 'gratis', probabilidad: 60, estado: 'pendiente', ...c });
 const vivo = (fase, l, v, extra = {}) => ({ fase, marcador: { local: l, visita: v }, reloj: fase === 'final' ? 'Final' : "67'", ...extra });
@@ -117,4 +117,39 @@ test('NBA: puntos de un equipo, sin avisar cada canasta ni guardar el marcador e
   const r3 = paso({ ...p, estado: 'acertado' }, vivo('final', 120, 101), r2.seg, 90_000);
   assert.equal(r3.marca.soloMarcador, true);
   assert.deepEqual(r3.seg.marcador, { local: 120, visita: 101 });
+});
+
+const resumen = (a, b, jugadas) => ({
+  boxscore: { teams: [['1', a], ['2', b]].map(([id, [c, am, ro]]) => ({ team: { id }, statistics: [['wonCorners', c], ['totalShots', 9], ['yellowCards', am], ['redCards', ro]].map(([name, v]) => ({ name, displayValue: String(v) })) })) },
+  keyEvents: jugadas.map(([id, tipo]) => ({ team: { id }, type: { type: tipo } })),
+});
+
+test('conteos de ESPN: la roja vale entre 1 y 2; sin estadísticas no hay conteo', () => {
+  // La 2.ª amarilla viene como una sola roja en las jugadas.
+  const r = leerConteos(resumen([5, 1, 1], [4, 1, 0], [['1', 'yellow-card'], ['1', 'red-card'], ['2', 'yellow-card']]), '1');
+  assert.deepEqual(r.corners, { local: 5, visita: 4 });
+  assert.deepEqual(r.tarjetas, { min: { local: 2, visita: 1 }, max: { local: 3, visita: 1 } });
+  const sin = leerConteos({ boxscore: { teams: [{ team: { id: '1' } }, { team: { id: '2' } }] }, keyEvents: [] }, '1');
+  assert.deepEqual([sin.corners, sin.tarjetas], [undefined, undefined]);
+  assert.deepEqual(leerConteos(null, '1'), {});
+});
+
+test('córners: se marca con la cuenta, se actualiza al final y se corrige si ESPN la cambia', () => {
+  const p = pick({ pick: 'Chelsea: más de 5.5 córners', regla: { tipo: 'otro' } });
+  const c = (n) => ({ corners: { local: n, visita: 2 } });
+  const r1 = paso(p, vivo('jugando', 0, 0, c(6)), { fase: 'jugando', inicioAvisado: true }, 0);
+  const r2 = paso(p, vivo('jugando', 0, 0, c(6)), r1.seg, 60_000);
+  assert.deepEqual(r2.marca, { estado: 'acertado', marcador: { local: 0, visita: 0 }, conteo: 6 });
+  const ya = { ...p, estado: 'acertado', conteo: 6 };
+  assert.deepEqual(paso(ya, vivo('final', 0, 0, c(9)), r2.seg, 90_000).marca, { estado: 'acertado', marcador: { local: 0, visita: 0 }, conteo: 9, soloMarcador: true });
+  const mal = paso(ya, vivo('final', 0, 0, c(5)), r2.seg, 90_000);
+  assert.deepEqual([mal.marca.estado, mal.marca.conteo, mal.marca.antes], ['fallado', 5, 'acertado']);
+});
+
+test('0 córners y 0 remates en los dos equipos es "sin dato", no un cero real', () => {
+  const r = resumen([0, 1, 0], [0, 0, 0], [['1', 'yellow-card']]);
+  for (const t of r.boxscore.teams) t.statistics.find((x) => x.name === 'totalShots').displayValue = '0';
+  const c = leerConteos(r, '1');
+  assert.deepEqual([c.corners, c.remates], [undefined, undefined]);
+  assert.deepEqual(c.tarjetas.min, { local: 1, visita: 0 });
 });

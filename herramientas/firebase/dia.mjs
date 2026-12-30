@@ -33,7 +33,7 @@ function tipoDePick(pick) {
 }
 
 // Ligas que ESPN tiene y la app no conoce por su nombre: se manda el código con el pick (sin actualizar la app).
-const LIGA_ESPN = { 'Premiership de Escocia': 'sco.1', 'National League': 'eng.5' };
+const LIGA_ESPN = { 'Premiership de Escocia': 'sco.1', 'Liga de Escocia': 'sco.1', 'National League': 'eng.5' };
 const EXTRAS = { local: 'local', visita: 'visita', siglas: 'siglas', liga_espn: 'ligaEspn', regla: 'regla', por_que_visual: 'porQueVisual', ultimos: 'ultimos', forma: 'forma' };
 function extras(p) {
   const o = {};

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-30T22:39:19-05:00",
+  "actualizado": "2026-12-30T22:45:21-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -4952,6 +4952,106 @@
           "numero": "2/3",
           "etiqueta": "partidos",
           "texto": "sin marcar lleva Auckland"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-pelicans-lakers-pick",
+      "inicio": "2026-12-31T20:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Pelicans vs Lakers",
+      "pick": "Pelicans: menos de 109.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 60,
+      "cuotaVista": 1.55,
+      "porQue": [
+        "Pelicans anotó 98 puntos o menos en 5 de sus últimos 6 partidos.",
+        "En esos 6 partidos promedia 98 puntos.",
+        "Juega cansado: anoche perdió 115-97 en Detroit y hoy vuelve a jugar."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 40% de que llegue a 110 o más: a estos mismos Lakers les hizo 123 a inicios de diciembre.",
+        "Michael Porter Jr. faltó anoche por enfermedad y podría volver.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Pelicans",
+      "visita": "Lakers",
+      "siglas": {
+        "local": "NOP",
+        "visita": "LAL"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/6",
+          "etiqueta": "partidos",
+          "texto": "de Pelicans con 98 puntos o menos"
+        },
+        {
+          "numero": "98",
+          "etiqueta": "puntos",
+          "texto": "de promedio en sus últimos 6"
+        },
+        {
+          "numero": "97",
+          "etiqueta": "anoche",
+          "texto": "en Detroit, y hoy vuelve a jugar"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-hawks-bucks-pick",
+      "inicio": "2026-12-31T15:00",
+      "deporte": "basquet",
+      "competicion": "NBA",
+      "partido": "Hawks vs Bucks",
+      "pick": "Bucks: menos de 111.5 puntos",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "Bucks anotó 111 puntos o menos en 8 de sus últimos 9 partidos.",
+        "En los últimos 3 hizo 96, 92 y 104.",
+        "Llega con 11 derrotas seguidas y sin Myles Turner ni Jaime Jaquez Jr."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que llegue a 112 o más: a Atlanta también le faltan varios jugadores.",
+        "Ryan Rollins y Kyle Kuzma están en duda y podrían volver.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Hawks",
+      "visita": "Bucks",
+      "siglas": {
+        "local": "ATL",
+        "visita": "MIL"
+      },
+      "ligaEspn": "nba",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "8/9",
+          "etiqueta": "partidos",
+          "texto": "de Bucks con 111 puntos o menos"
+        },
+        {
+          "numero": "97",
+          "etiqueta": "puntos",
+          "texto": "de promedio en sus últimos 3"
+        },
+        {
+          "numero": "11",
+          "etiqueta": "derrotas",
+          "texto": "seguidas, y con dos bajas"
         }
       ]
     }

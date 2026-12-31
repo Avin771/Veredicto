@@ -3,6 +3,7 @@
 // - avisoPlay: Google avisa renovaciones, cancelaciones y reembolsos; se actualiza el Premium.
 // - seguirPartidos: sigue en ESPN los partidos de los picks (en juego: NHL, NBA y NFL cada 5 segundos, el resto cada 20), los marca solos
 //   y manda los avisos (picks del día, inicio, goles de fútbol y NHL, resultado).
+// - saludar: el saludo de Año Nuevo del 31/12/2026 a las 23:30 (una sola vez). Después se puede borrar.
 // Corre con la cuenta de servicio que Iván autorizó en Play Console.
 import { createHash } from 'node:crypto';
 import { setGlobalOptions } from 'firebase-functions/v2';
@@ -11,7 +12,7 @@ import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getMessaging } from 'firebase-admin/messaging';
 import { fechaEspn, leerEvento, marcar, rutaEspn, urlEvento } from './app-logica.js';
-import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia, leerConteos } from './partidos.js';
+import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia, leerConteos, saludoAnoNuevo } from './partidos.js';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { Timestamp, getFirestore } from 'firebase-admin/firestore';
@@ -197,6 +198,20 @@ async function avisarPicksDelDia(hoy, d, ahora) {
   }
   await enviar(mensajes);
 }
+
+/** Saludo a todos los que tienen avisos activos. Se anota antes de enviar: nunca sale dos veces. */
+export const saludar = onSchedule({ schedule: '30 23 31 12 *', timeZone: 'America/Guayaquil', maxInstances: 1, cpu: 'gcf_gen1', retryCount: 0, memory: '256MiB' }, async () => {
+  const t = saludoAnoNuevo(Date.now());
+  if (!t) return;
+  const gente = await personas();
+  const ref = db.doc('avisos_dia/saludo-2027');
+  const toca = await db.runTransaction(async (tx) => {
+    if ((await tx.get(ref)).exists) return false;
+    tx.set(ref, { enviado: Timestamp.now() });
+    return true;
+  });
+  if (toca) await enviar(gente.map((persona) => ({ persona, ...t, etiqueta: 'saludo-2027' })));
+});
 
 export const seguirPartidos = onSchedule(
   // Procesador pequeño: pasa casi todo el tiempo esperando, y así no sale de lo gratuito.

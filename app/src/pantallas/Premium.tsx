@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo, useEnVivo, Planes, JuegoResponsable } from '../componentes';
+import { descansoDe } from '../logica/descanso';
 import { horaDe } from '../logica/fechas';
 import { textoBoton } from '../logica/partido';
 import { basquetEnLaManana, premiumDeHoy, type ArchivoPicks, type Pick } from '../logica/picks';
@@ -53,7 +54,7 @@ export function Premium({ archivo, hoy, alVerPick, candado, marca, compra }: Pro
         enLaManana ? (
           <SinPick texto="Se publican más tarde en la mañana" detalle="Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
         ) : (
-          <SinPick texto="Hoy no hay picks Premium" detalle="Los próximos aparecen desde las 00:00." />
+          <SinPick texto="Hoy no hay picks Premium" detalle={descansoDe(hoy)?.premium ?? 'Los próximos aparecen desde las 00:00.'} />
         )
       ) : (
         // El primero es siempre el de mayor probabilidad del día: se elige con los datos, nunca a mano.

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Boton, CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
 import { ArbolTitulo } from '../Navidad';
+import { descansoDe } from '../logica/descanso';
 import { nombreDia } from '../logica/fechas';
 import { basquetEnLaManana, gratisDeHoy, premiumDeHoy, premiumDelDiaCantidad, textoBannerPremium, type ArchivoPicks, type Pick } from '../logica/picks';
 import { color, e, fuente } from '../tema';
@@ -29,6 +30,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba,
   const extra = !sinExtra && hayPickExtra(archivo.premiumDesbloqueado, bloqueados);
   const enLaManana = basquetEnLaManana(archivo, hoy);
   const ninguno = futbol.length === 0 && basquet.length === 0 && hockey.length === 0 && americano.length === 0 && premium.length === 0 && bloqueados === 0 && !enLaManana;
+  const descanso = ninguno ? descansoDe(hoy) : null;
   // Día de solo hockey: el subtítulo lo dice.
   const soloHockey = hockey.length > 0 && futbol.length === 0 && basquet.length === 0 && americano.length === 0 && !enLaManana && bloqueados === 0 && premium.every((p) => p.deporte === 'hockey');
 
@@ -38,7 +40,7 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba,
       <View style={{ gap: 14 }}>
         <Text style={e.marca}>VEREDICTO</Text>
         <Text style={e.h1} accessibilityRole="header">Picks de hoy</Text>
-        <Text style={e.sub}>{nombreDia(hoy)} · {soloHockey ? 'hockey de hoy' : 'publicados a las 00:00'}</Text>
+        <Text style={e.sub}>{nombreDia(hoy)} · {descanso ? descanso.subtitulo : soloHockey ? 'hockey de hoy' : 'publicados a las 00:00'}</Text>
         <ArbolTitulo />
       </View>
 
@@ -47,8 +49,8 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba,
 
       {ninguno ? (
         <SinPick
-          texto="Hoy no hay picks"
-          detalle="Cuando ningún partido vale la pena, preferimos no publicar. Los próximos picks aparecen desde las 00:00."
+          texto={descanso?.texto ?? 'Hoy no hay picks'}
+          detalle={descanso?.detalle ?? 'Cuando ningún partido vale la pena, preferimos no publicar. Los próximos picks aparecen desde las 00:00.'}
         />
       ) : (
         <>

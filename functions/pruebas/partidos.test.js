@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loVe, paso, textoDelAviso, textoPicksDelDia, leerConteos } from '../partidos.js';
+import { loVe, paso, textoDelAviso, textoPicksDelDia, leerConteos, saludoAnoNuevo } from '../partidos.js';
 
 const pick = (c = {}) => ({ id: 'x', inicio: '2026-12-21T12:00', deporte: 'futbol', partido: 'Chelsea vs Aston Villa', pick: 'Más de 2.5 goles', tipo: 'gratis', probabilidad: 60, estado: 'pendiente', ...c });
 const vivo = (fase, l, v, extra = {}) => ({ fase, marcador: { local: l, visita: v }, reloj: fase === 'final' ? 'Final' : "67'", ...extra });
@@ -152,4 +152,11 @@ test('0 córners y 0 remates en los dos equipos es "sin dato", no un cero real',
   const c = leerConteos(r, '1');
   assert.deepEqual([c.corners, c.remates], [undefined, undefined]);
   assert.deepEqual(c.tarjetas.min, { local: 1, visita: 0 });
+});
+
+test('saludo de Año Nuevo: solo el 31/12/2026 de 23:30 a 23:59, hora de Ecuador', () => {
+  assert.equal(saludoAnoNuevo(Date.parse('2026-12-31T23:29:59-05:00')), null);
+  assert.match(saludoAnoNuevo(Date.parse('2026-12-31T23:30:00-05:00')).titulo, /Feliz Año Nuevo/);
+  assert.equal(saludoAnoNuevo(Date.parse('2027-01-01T00:00:00-05:00')), null);
+  assert.equal(saludoAnoNuevo(Date.parse('2027-12-31T23:30:00-05:00')), null);
 });

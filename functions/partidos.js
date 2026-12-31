@@ -168,6 +168,15 @@ export function textoPicksDelDia(gratis, premium, esPremium) {
   };
 }
 
+/** Saludo de Año Nuevo (31/12/2026 desde las 23:30, hora de Ecuador). Fuera de esa media hora no hay saludo. */
+export function saludoAnoNuevo(ahora) {
+  if (ahora < Date.parse('2026-12-31T23:30:00-05:00') || ahora >= Date.parse('2027-01-01T00:00:00-05:00')) return null;
+  return {
+    titulo: '¡Feliz Año Nuevo! 🎉',
+    cuerpo: 'Gracias por acompañarnos este año. Que el 2027 venga lleno de aciertos. Un abrazo del equipo de Veredicto.',
+  };
+}
+
 /**
  * ¿Esta persona ve este pick? Gratis: todos. Premium: quien tiene Premium,
  * o el pick extra del día para quien vio el video.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-30T01:20:08-05:00",
+  "actualizado": "2026-12-30T22:39:19-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -4524,7 +4524,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "ligaEspn": "sco.1",
       "local": "Hibernian",
       "visita": "St Mirren",
@@ -4557,6 +4557,11 @@
       "forma": {
         "local": "PGPEP",
         "visita": "GPGEP"
+      },
+      "resultado": "Terminó 1-0 · 1 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 0
       }
     },
     {
@@ -4580,7 +4585,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "New York Islanders",
       "visita": "Washington Capitals",
       "siglas": {
@@ -4613,6 +4618,11 @@
       "forma": {
         "local": "GGGPG",
         "visita": "PPGGG"
+      },
+      "resultado": "Terminó 2-4 · 6 goles",
+      "marcador": {
+        "local": 2,
+        "visita": 4
       }
     },
     {
@@ -4636,7 +4646,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "ligaEspn": "sco.1",
       "local": "St Johnstone",
       "visita": "Hearts",
@@ -4669,6 +4679,11 @@
       "forma": {
         "local": "GPPEP",
         "visita": "GGGPG"
+      },
+      "resultado": "Terminó 0-0 · 0 goles",
+      "marcador": {
+        "local": 0,
+        "visita": 0
       }
     },
     {
@@ -4692,7 +4707,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Fulham",
       "visita": "Arsenal",
       "siglas": {
@@ -4718,7 +4733,12 @@
           "etiqueta": "triunfos",
           "texto": "de Arsenal en sus últimos partidos"
         }
-      ]
+      ],
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
+      }
     },
     {
       "id": "2026-12-30-aston-liverpool-pick",
@@ -4741,7 +4761,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Aston Villa",
       "visita": "Liverpool",
       "siglas": {
@@ -4767,7 +4787,13 @@
           "etiqueta": "partidos",
           "texto": "sin perder en Premier lleva Villa"
         }
-      ]
+      ],
+      "resultado": "Terminó 2-5",
+      "marcador": {
+        "local": 2,
+        "visita": 5
+      },
+      "conteo": 9
     },
     {
       "id": "2026-12-30-coventry-brentford-goles",
@@ -4790,7 +4816,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Coventry City",
       "visita": "Brentford",
       "siglas": {
@@ -4817,6 +4843,115 @@
           "numero": "29",
           "etiqueta": "goles",
           "texto": "hizo Brentford en 17 partidos"
+        }
+      ],
+      "resultado": "Terminó 1-3 · 4 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 3
+      }
+    },
+    {
+      "id": "2026-12-31-kholood-hazm-goles",
+      "inicio": "2026-12-31T10:10",
+      "deporte": "futbol",
+      "competicion": "Liga saudí",
+      "partido": "Al-Kholood vs Al-Hazm",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 57,
+      "cuotaVista": 1.63,
+      "porQue": [
+        "Los 7 partidos de Al-Kholood en casa en esta liga tuvieron 3 goles o más.",
+        "Al-Kholood recibió gol en sus 16 partidos de liga.",
+        "Los últimos 5 partidos de liga de Al-Hazm suman 25 goles."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 43% de que se queden en 2 goles o menos: Al-Kholood viene de perder 2-0 en la Supercopa.",
+        "Es un duelo entre vecinos y puede jugarse más cerrado.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "ligaEspn": "ksa.1",
+      "local": "Al-Kholood",
+      "visita": "Al-Hazm",
+      "siglas": {
+        "local": "KHO",
+        "visita": "HAZ"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/7",
+          "etiqueta": "en casa",
+          "texto": "partidos de Al-Kholood con 3 goles o más"
+        },
+        {
+          "numero": "16/16",
+          "etiqueta": "partidos",
+          "texto": "de liga con gol en contra de Al-Kholood"
+        },
+        {
+          "numero": "25",
+          "etiqueta": "goles",
+          "texto": "en los últimos 5 de liga de Al-Hazm"
+        }
+      ]
+    },
+    {
+      "id": "2026-12-31-auckland-adelaide-goles",
+      "inicio": "2026-12-31T23:00",
+      "deporte": "futbol",
+      "competicion": "Liga de Australia",
+      "partido": "Auckland FC vs Adelaide United",
+      "pick": "Menos de 3.5 goles",
+      "tipo": "premium",
+      "probabilidad": 58,
+      "cuotaVista": 1.6,
+      "porQue": [
+        "Los últimos 6 partidos de Adelaide tuvieron 3 goles o menos.",
+        "Los últimos 3 de Auckland en casa suman solo 3 goles: 0-0, 1-1 y 0-1.",
+        "Auckland no marcó en 2 de sus últimos 3 partidos."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 42% de que haya 4 goles o más: a Auckland le faltan varios defensas por lesión.",
+        "Adelaide viene de ganar 3-0 con técnico nuevo.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "ligaEspn": "aus.1",
+      "local": "Auckland FC",
+      "visita": "Adelaide United",
+      "siglas": {
+        "local": "AUC",
+        "visita": "ADE"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 3.5,
+        "lado": "menos"
+      },
+      "porQueVisual": [
+        {
+          "numero": "6/6",
+          "etiqueta": "partidos",
+          "texto": "de Adelaide con 3 goles o menos"
+        },
+        {
+          "numero": "3",
+          "etiqueta": "goles",
+          "texto": "en los últimos 3 de Auckland en casa"
+        },
+        {
+          "numero": "2/3",
+          "etiqueta": "partidos",
+          "texto": "sin marcar lleva Auckland"
         }
       ]
     }

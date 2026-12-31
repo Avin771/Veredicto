@@ -10,7 +10,8 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { aceptarAviso, avisoAceptado, cargarGuardado, cargarGuardadoNube, descargar, descargarDeNube, type Carga } from './src/carga';
 import { AvisoIphone } from './src/AvisoIphone';
 import { Candado, FranjaSinConexion, SinPick, Boton } from './src/componentes';
-import { hoyEcuador, momentoLegible } from './src/logica/fechas';
+import { diaEnPantalla } from './src/logica/descanso';
+import { momentoLegible } from './src/logica/fechas';
 import { correoTapado } from './src/logica/nube';
 import type { Pick } from './src/logica/picks';
 import { ProveedorSesion, useSesion } from './src/nube/contexto';
@@ -73,11 +74,11 @@ export default function App() {
   );
 }
 
-/** Mantiene la fecha de hoy al día: a las 00:00 de Ecuador cambia sola. */
+/** Mantiene la fecha de hoy al día: a las 00:00 de Ecuador cambia sola (si ese día se descansa, a la hora de descanso.ts). */
 function useHoy(): string {
-  const [hoy, setHoy] = useState(hoyEcuador());
+  const [hoy, setHoy] = useState(diaEnPantalla());
   useEffect(() => {
-    const reloj = setInterval(() => setHoy(hoyEcuador()), 30_000);
+    const reloj = setInterval(() => setHoy(diaEnPantalla()), 30_000);
     return () => clearInterval(reloj);
   }, []);
   return hoy;
@@ -98,7 +99,7 @@ function usePicks(hoy: string, premium: boolean, listo: boolean) {
     if (!listo) return;
     if (!callado) setBuscando(true);
     try {
-      setCarga(await (nubeDisponible ? descargarDeNube(hoyEcuador(), premium) : descargar()));
+      setCarga(await (nubeDisponible ? descargarDeNube(diaEnPantalla(), premium) : descargar()));
       setSinConexion(false);
     } catch {
       setSinConexion(true);

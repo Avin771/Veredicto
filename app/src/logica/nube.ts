@@ -5,7 +5,8 @@
 //                           los gratis y los Premium que ya terminaron (para el Historial).
 //   picks_premium/{dia}   → solo para correos Premium vigentes: los Premium del día.
 
-import { leerArchivo, textoDelMarcador, type ArchivoPicks, type Estado, type ExtrasDelDia, type Marcador, type Pick } from './picks.ts';
+import { estadoDeCombinada, resultadoDeCombinada } from './combinada.ts';
+import { leerArchivo, porProbabilidad, textoDelMarcador, type ArchivoPicks, type Estado, type ExtrasDelDia, type Marcador, type Pick } from './picks.ts';
 
 /** Primer día del Historial. Los días anteriores no se suben. */
 export const HISTORIAL_DESDE = '2026-12-10';
@@ -38,10 +39,9 @@ export function inicioDelDia(dia: string): number {
 function limpio(p: Pick): Pick {
   const o: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(p)) if (v !== undefined && k !== 'ocultoEnHistorial') o[k] = v;
+  if (p.combinada) o.probabilidad = null; // no se publica una probabilidad del conjunto
   return o as unknown as Pick;
 }
-
-const porProbabilidad = (a: Pick, b: Pick) => b.probabilidad - a.probabilidad;
 
 /**
  * Reparte el archivo completo de picks en documentos por día.
@@ -142,6 +142,23 @@ export function marcar(dia: PicksDelDia, id: string, m: Marca, cuando = Date.now
   let resultados = dia.resultados.filter((p) => p.id !== id);
   if (enPremium && m.estado !== 'pendiente') resultados = [...resultados, premium.find((p) => p.id === id)!];
   return { gratis, resultados, premium };
+}
+
+/**
+ * Marca uno de los picks de una combinada y, con eso, la combinada entera.
+ * Si Iván ya marcó la combinada a mano, se respeta: solo se anota el pick.
+ */
+export function marcarSeleccion(dia: PicksDelDia, id: string, k: number, m: Marca, cuando = Date.now()): PicksDelDia {
+  const p = [...dia.gratis, ...dia.premium].find((x) => x.id === id);
+  const antes = p?.combinada?.selecciones;
+  if (!p || !antes?.[k]) throw new Error(`No encontré el pick ${k + 1} de ${id}.`);
+  const { marcador, conteo, ...resto } = antes[k];
+  const nueva = { ...resto, estado: m.estado, ...(m.marcador && m.estado !== 'pendiente' ? { marcador: m.marcador } : {}), ...(typeof m.conteo === 'number' ? { conteo: m.conteo } : {}) };
+  const selecciones = antes.map((s, i) => (i === k ? nueva : s));
+  const aMano = p.estado !== estadoDeCombinada(antes);
+  const con = (x: Pick): Pick => (x.id === id ? { ...x, combinada: { ...p.combinada!, selecciones }, ...(aMano ? {} : { resultado: resultadoDeCombinada(selecciones) }) } : x);
+  const d = { gratis: dia.gratis.map(con), resultados: dia.resultados.map(con), premium: dia.premium.map(con) };
+  return marcar(d, id, { estado: aMano ? p.estado : estadoDeCombinada(selecciones) }, cuando);
 }
 
 /** "ivan@gmail.com" → "iv***@gmail.com", para la marca de agua. */

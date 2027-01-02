@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
+import { Selecciones } from '../Combinada';
 import { AvisoCuota, EtiquetaEstado, Iniciales, MarcaDeAgua, MarcadorEnVivo, MarcadorFinal, Sello, estaCerrado } from '../componentes';
 import { comoSeDecidio, cumpleLinea, enPuntos, reglaDe, siglasDe } from '../logica/decision';
 import { inicioMs } from '../logica/envivo';
@@ -15,6 +16,7 @@ const SUAVE = color.suave;
 export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () => void; marca?: string }) {
   const [verAnalisis, setVerAnalisis] = useState(false);
   const [local, visita] = equipos(pick.partido);
+  const c = pick.combinada;
   const encabezado = [pick.local && pick.visita ? `${pick.local} vs ${pick.visita}` : pick.partido, pick.competicion, horaDe(pick.inicio), pick.lugar]
     .filter(Boolean)
     .join(' · ');
@@ -31,13 +33,14 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
       <Pressable accessibilityRole="button" onPress={alVolver} hitSlop={12} style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}>
         <Text style={[e.seccion, { color: color.lima, fontSize: 14 }]}>Volver</Text>
       </Pressable>
-      <Text style={e.h1} accessibilityRole="header">{pick.pick}</Text>
-      <Text style={e.sub}>{encabezado}</Text>
+      <Text style={e.h1} accessibilityRole="header">{c ? c.titulo : pick.pick}</Text>
+      {!c && <Text style={e.sub}>{encabezado}</Text>}
 
       {enPartido ? (
         <>
           {/* Ya acertado o fallado antes de terminar: el sello va arriba y el partido sigue debajo. */}
           {cerrado && <Resumen pick={pick} enJuego={jugando} />}
+          {c && <Selecciones pick={pick} />}
           {(jugando || !cerrado) && (
             <View style={[e.tarjeta, { padding: 6 }]}>
               <MarcadorEnVivo pick={pick} vivo={vivo} grande />
@@ -73,6 +76,7 @@ export function Detalle({ pick, alVolver, marca }: { pick: Pick; alVolver: () =>
               <EtiquetaEstado estado={pick.estado} />
             </View>
           )}
+          {c && <Selecciones pick={pick} />}
           <Analisis pick={pick} marca={marca} local={local} visita={visita} />
         </>
       )}
@@ -106,7 +110,7 @@ function Analisis({ pick, marca, local, visita }: { pick: Pick; marca?: string; 
   return (
     <>
       <View style={[e.tarjeta, { flexDirection: 'row', alignItems: 'center', gap: 20 }]}>
-        <Anillo valor={pick.probabilidad} />
+        {!pick.combinada && <Anillo valor={pick.probabilidad} />}
         <View style={{ gap: 12 }}>
           <View style={{ gap: 2 }}>
             <Text style={{ fontFamily: fuente.titulo, fontSize: 26, color: color.texto }}>{pick.cuotaVista.toFixed(2)}</Text>

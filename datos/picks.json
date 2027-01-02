@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "actualizado": "2026-12-30T22:45:21-05:00",
+  "actualizado": "2027-01-01T22:42:42-05:00",
   "premiumDesbloqueado": true,
   "picks": [
     {
@@ -4872,7 +4872,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "ligaEspn": "ksa.1",
       "local": "Al-Kholood",
       "visita": "Al-Hazm",
@@ -4901,7 +4901,12 @@
           "etiqueta": "goles",
           "texto": "en los últimos 5 de liga de Al-Hazm"
         }
-      ]
+      ],
+      "resultado": "Terminó 1-3 · 4 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 3
+      }
     },
     {
       "id": "2026-12-31-auckland-adelaide-goles",
@@ -4924,7 +4929,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "ligaEspn": "aus.1",
       "local": "Auckland FC",
       "visita": "Adelaide United",
@@ -4953,7 +4958,12 @@
           "etiqueta": "partidos",
           "texto": "sin marcar lleva Auckland"
         }
-      ]
+      ],
+      "resultado": "Terminó 1-2 · 3 goles",
+      "marcador": {
+        "local": 1,
+        "visita": 2
+      }
     },
     {
       "id": "2026-12-31-pelicans-lakers-pick",
@@ -4976,7 +4986,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "fallado",
       "local": "Pelicans",
       "visita": "Lakers",
       "siglas": {
@@ -5003,7 +5013,12 @@
           "etiqueta": "anoche",
           "texto": "en Detroit, y hoy vuelve a jugar"
         }
-      ]
+      ],
+      "resultado": "Terminó 111-116",
+      "marcador": {
+        "local": 111,
+        "visita": 116
+      }
     },
     {
       "id": "2026-12-31-hawks-bucks-pick",
@@ -5026,7 +5041,7 @@
         "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
       ],
       "cuotaMinima": 1.5,
-      "estado": "pendiente",
+      "estado": "acertado",
       "local": "Hawks",
       "visita": "Bucks",
       "siglas": {
@@ -5053,7 +5068,299 @@
           "etiqueta": "derrotas",
           "texto": "seguidas, y con dos bajas"
         }
+      ],
+      "resultado": "Terminó 128-111",
+      "marcador": {
+        "local": 128,
+        "visita": 111
+      }
+    },
+    {
+      "id": "2027-01-02-brentford-crystal-goles",
+      "inicio": "2027-01-02T10:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Brentford vs Crystal Palace",
+      "pick": "Más de 2.5 goles",
+      "tipo": "gratis",
+      "probabilidad": 59,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "Los últimos 5 partidos de Palace fuera de casa tuvieron 3 goles o más.",
+        "Palace es el equipo más goleado de la Premier: 41 goles en contra.",
+        "Brentford marcó en todos sus partidos en casa."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que se queden en 2 goles o menos.",
+        "Palace juega sin Mateta ni Sarr y puede marcar menos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Brentford",
+      "visita": "Crystal Palace",
+      "siglas": {
+        "local": "BRE",
+        "visita": "CRY"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "5/5",
+          "etiqueta": "salidas",
+          "texto": "seguidas de Palace con 3 goles o más"
+        },
+        {
+          "numero": "41",
+          "etiqueta": "goles",
+          "texto": "en contra: Palace es el más goleado"
+        },
+        {
+          "numero": "9/9",
+          "etiqueta": "en casa",
+          "texto": "Brentford marcó en todos"
+        }
       ]
+    },
+    {
+      "id": "2027-01-02-liverpool-coventry-pick",
+      "inicio": "2027-01-02T10:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Liverpool vs Coventry",
+      "pick": "Más de 9.5 córners",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.52,
+      "porQue": [
+        "7 de los últimos 8 partidos de Liverpool en casa tuvieron 11 córners o más.",
+        "Sus partidos de Premier en casa promedian 11.7 córners.",
+        "Coventry concede 5.5 córners por salida."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que se queden en 9 o menos.",
+        "Si Liverpool marca pronto varios goles, puede atacar menos.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Liverpool",
+      "visita": "Coventry",
+      "siglas": {
+        "local": "LIV",
+        "visita": "COV"
+      },
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/8",
+          "etiqueta": "en casa",
+          "texto": "partidos de Liverpool con 11 córners o más"
+        },
+        {
+          "numero": "11.7",
+          "etiqueta": "córners",
+          "texto": "de promedio en Anfield esta Premier"
+        },
+        {
+          "numero": "5.5",
+          "etiqueta": "córners",
+          "texto": "concede Coventry por salida"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-sunderland-hull-goles",
+      "inicio": "2027-01-02T10:00",
+      "deporte": "futbol",
+      "competicion": "Premier League",
+      "partido": "Sunderland vs Hull City",
+      "pick": "Menos de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 61,
+      "cuotaVista": 1.57,
+      "porQue": [
+        "6 de los 8 partidos de Sunderland en casa en esta Premier tuvieron 2 goles o menos.",
+        "Sunderland solo hizo 6 goles en esos 8 partidos.",
+        "5 de los últimos 6 cruces de liga entre los dos tuvieron 2 goles o menos."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 39% de que haya 3 o más: los últimos 2 de Sunderland en casa fueron 2-2.",
+        "Hull viene de perder 5-0.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Sunderland",
+      "visita": "Hull City",
+      "siglas": {
+        "local": "SUN",
+        "visita": "HUL"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "menos"
+      },
+      "porQueVisual": [
+        {
+          "numero": "6/8",
+          "etiqueta": "en casa",
+          "texto": "partidos de Sunderland con 2 goles o menos"
+        },
+        {
+          "numero": "6",
+          "etiqueta": "goles",
+          "texto": "hizo Sunderland en 8 partidos en casa"
+        },
+        {
+          "numero": "5/6",
+          "etiqueta": "cruces",
+          "texto": "de liga entre los dos con 2 goles o menos"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-fiorentina-lazio-goles",
+      "inicio": "2027-01-02T09:00",
+      "deporte": "futbol",
+      "competicion": "Serie A",
+      "partido": "Fiorentina vs Lazio",
+      "pick": "Más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": 59,
+      "cuotaVista": 1.62,
+      "porQue": [
+        "7 de los 8 partidos de Fiorentina en casa en esta liga tuvieron 3 goles o más.",
+        "Fiorentina recibió gol en todos sus partidos de liga.",
+        "Lazio marcó en sus 16 partidos de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Hay 41% de que se queden en 2 goles o menos.",
+        "Lazio suele sufrir ante Fiorentina: sacó 2 de los últimos 15 puntos contra ella.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "local": "Fiorentina",
+      "visita": "Lazio",
+      "siglas": {
+        "local": "FIO",
+        "visita": "LAZ"
+      },
+      "regla": {
+        "tipo": "total_goles",
+        "linea": 2.5,
+        "lado": "mas"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/8",
+          "etiqueta": "en casa",
+          "texto": "partidos de Fiorentina con 3 goles o más"
+        },
+        {
+          "numero": "0",
+          "etiqueta": "vallas",
+          "texto": "invictas de Fiorentina en esta liga"
+        },
+        {
+          "numero": "16/16",
+          "etiqueta": "partidos",
+          "texto": "de liga con gol de Lazio"
+        }
+      ]
+    },
+    {
+      "id": "2027-01-02-combinada-arsenal-espanyol",
+      "inicio": "2027-01-02T10:00",
+      "deporte": "futbol",
+      "competicion": "Premier League + LaLiga",
+      "partido": "Arsenal vs Ipswich + Espanyol vs Barcelona",
+      "pick": "Arsenal: más de 1.5 goles + Espanyol-Barcelona: más de 2.5 goles",
+      "tipo": "premium",
+      "probabilidad": null,
+      "cuotaVista": 1.56,
+      "porQue": [
+        "Arsenal marcó 2 goles o más en 7 de sus últimos 8 partidos de liga en casa.",
+        "Ipswich recibió 23 goles en 9 salidas de liga.",
+        "Los últimos 10 partidos de Barcelona tuvieron 3 goles o más, y lleva 35 goles en 8 salidas de liga."
+      ],
+      "aTenerEnCuenta": [
+        "Si falla uno de los dos, se pierde la combinada.",
+        "Espanyol-Barcelona es un derbi: el último en esa cancha terminó 0-2.",
+        "La cuota puede moverse: confírmala en tu casa de apuestas. Si es menor a 1.50, no lo tomes."
+      ],
+      "cuotaMinima": 1.5,
+      "estado": "pendiente",
+      "regla": {
+        "tipo": "otro"
+      },
+      "porQueVisual": [
+        {
+          "numero": "7/8",
+          "etiqueta": "en casa",
+          "texto": "partidos de liga con 2 goles o más de Arsenal"
+        },
+        {
+          "numero": "10/10",
+          "etiqueta": "partidos",
+          "texto": "de Barcelona con 3 goles o más"
+        },
+        {
+          "numero": "35",
+          "etiqueta": "goles",
+          "texto": "de Barcelona en 8 salidas de liga"
+        }
+      ],
+      "combinada": {
+        "titulo": "Combinada especial de Año Nuevo",
+        "nota": "Tienen que cumplirse los dos picks",
+        "selecciones": [
+          {
+            "inicio": "2027-01-02T10:00",
+            "deporte": "futbol",
+            "competicion": "Premier League",
+            "partido": "Arsenal vs Ipswich",
+            "pick": "Arsenal: más de 1.5 goles",
+            "cuota": 1.25,
+            "local": "Arsenal",
+            "visita": "Ipswich",
+            "siglas": {
+              "local": "ARS",
+              "visita": "IPS"
+            },
+            "regla": {
+              "tipo": "otro"
+            }
+          },
+          {
+            "inicio": "2027-01-02T15:00",
+            "deporte": "futbol",
+            "competicion": "LaLiga",
+            "partido": "Espanyol vs Barcelona",
+            "pick": "Más de 2.5 goles en el partido",
+            "cuota": 1.25,
+            "local": "Espanyol",
+            "visita": "Barcelona",
+            "siglas": {
+              "local": "ESP",
+              "visita": "BAR"
+            },
+            "regla": {
+              "tipo": "total_goles",
+              "linea": 2.5,
+              "lado": "mas"
+            }
+          }
+        ]
+      }
     }
   ],
   "historialDesde": "2026-12-10",

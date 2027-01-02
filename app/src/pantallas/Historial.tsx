@@ -67,7 +67,7 @@ export function Historial({ archivo, hoy, alVerPick, alCompartir }: { archivo: A
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text style={{ fontFamily: fuente.negrita, fontSize: 15, color: color.texto }}>{p.pick}</Text>
                   <Text style={e.nota}>
-                    {p.partido} · {p.probabilidad}%{p.tipo === 'premium' ? ' · Premium' : ''}
+                    {p.partido} · {p.combinada ? 'Combinada' : `${p.probabilidad}%`}{p.tipo === 'premium' ? ' · Premium' : ''}
                   </Text>
                   {p.resultado ? <Text style={[e.nota, { color: color.texto }]}>{p.resultado}</Text> : null}
                 </View>

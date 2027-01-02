@@ -48,6 +48,7 @@ const cuentaProrroga = (p: Pick) =>
 
 /** Decide el pick, o null si todavía no se sabe o no se puede saber solo. */
 export function decidir(p: Pick, m: Partido): Decision | null {
+  if (p.combinada) return null; // se decide cada uno de sus picks por separado
   if (p.estado !== 'pendiente' || m.suspendido || m.fase === 'antes') return null;
   const final = m.fase === 'final';
   // Marcador que vale para el pick: con o sin prórroga.

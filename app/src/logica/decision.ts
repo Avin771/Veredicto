@@ -1,9 +1,11 @@
 // Cómo se decidió un pick: lo que muestran la tarjeta cerrada y el resumen.
 // Usa la "regla" del JSON diario; los picks viejos (sin regla) se entienden por su texto.
+import { comoSeDecidioCombinada } from './combinada.ts';
 import { equipos, type Marcador, type Pick, type Regla } from './picks.ts';
 
 /** Goles de cada equipo: el marcador guardado, o lo que dice "Terminó 3-2". */
 export function marcadorDe(p: Pick): Marcador | null {
+  if (p.combinada) return null; // son varios partidos
   if (p.marcador) return p.marcador;
   const m = /(\d{1,3})\s*-\s*(\d{1,3})/.exec(p.resultado ?? '');
   return m ? { local: Number(m[1]), visita: Number(m[2]) } : null;
@@ -60,6 +62,7 @@ const corto = (nombre: string) => nombre.replace(/\s+(FC|CF|SC)$/i, '');
  * Devuelve null si no hay marcador o la regla no se puede explicar sola (tipo "otro").
  */
 export function comoSeDecidio(p: Pick): string | null {
+  if (p.combinada) return comoSeDecidioCombinada(p);
   const m = marcadorDe(p);
   const regla = reglaDe(p);
   const cuenta = lineaDeConteo(p);
@@ -159,6 +162,7 @@ export interface LineaDeEquipo {
 
 /** "Suns: más de 111.5 puntos" o "Sevilla: más de 1.5 goles". null si no es de un equipo del partido (por ejemplo, de un jugador). */
 export function lineaDeEquipo(p: Pick): LineaDeEquipo | null {
+  if (p.combinada) return null;
   const m = /^(.+?):\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|puntos)$/i.exec(p.pick.trim());
   if (!m) return null;
   const equipo = equipoDe(p, m[1]);

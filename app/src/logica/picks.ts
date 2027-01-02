@@ -1,6 +1,8 @@
 // Forma del archivo de picks y cómo se lee de forma segura.
 // Si un pick viene mal escrito, se ignora ese pick y la app sigue funcionando.
 
+import type { Combinada, Seleccion } from './combinada.ts';
+
 export type Deporte = 'futbol' | 'basquet' | 'hockey' | 'americano';
 export type Tipo = 'gratis' | 'premium';
 export type Estado = 'pendiente' | 'acertado' | 'fallado' | 'anulado';
@@ -14,6 +16,7 @@ export interface Pick {
   lugar?: string;
   pick: string;
   tipo: Tipo;
+  /** En una combinada no se publica: llega como null y aquí queda en 0 (nunca se muestra). */
   probabilidad: number;
   /** Opcional: lo que dice el mercado, en %. */
   probabilidadMercado?: number;
@@ -43,6 +46,8 @@ export interface Pick {
   ultimos?: { de: string; goles: number[]; texto: string };
   /** Últimos 5 de cada equipo, con G, E o P: "GGPPG". */
   forma?: { local?: string; visita?: string };
+  /** Varios picks en uno: se acierta solo si se cumplen todos. */
+  combinada?: Combinada;
   /** Etapa de prueba: sigue en el archivo, pero la app no lo muestra ni lo cuenta en el Historial. */
   ocultoEnHistorial?: boolean;
 }
@@ -88,7 +93,25 @@ function leerNuevos(o: Record<string, unknown>): Partial<Pick> {
     // Sin "undefined" adentro: Firebase no los acepta.
     if (l || v) r.forma = { ...(l ? { local: l } : {}), ...(v ? { visita: v } : {}) };
   }
+  const c = leerCombinada(o.combinada);
+  if (c) r.combinada = c;
   return r;
+}
+
+/** La combinada, o undefined si le falta algo (entonces el pick entero se ignora, porque tampoco trae probabilidad). */
+function leerCombinada(v: unknown): Combinada | undefined {
+  if (!esObjeto(v) || !Array.isArray(v.selecciones) || v.selecciones.length < 2) return undefined;
+  const selecciones: Seleccion[] = [];
+  for (const s of v.selecciones) {
+    // Cada selección se lee con el mismo lector de un pick suelto.
+    const p = esObjeto(s) ? leerPick({ ...s, combinada: undefined, id: 'x', tipo: 'premium', probabilidad: 1, cuotaVista: 1, cuotaMinima: 1, porQue: [], estado: s.estado ?? 'pendiente' }) : null;
+    if (!p) return undefined;
+    const { inicio, deporte, competicion, partido, pick, local, visita, siglas, ligaEspn, regla, estado, marcador, conteo } = p;
+    const todo = { inicio, deporte, competicion, partido, pick, local, visita, siglas, ligaEspn, regla, estado, marcador, conteo, cuota: esNumero((s as Record<string, unknown>).cuota) ? ((s as Record<string, unknown>).cuota as number) : undefined };
+    // Sin "undefined" adentro: Firebase no los acepta.
+    selecciones.push(Object.fromEntries(Object.entries(todo).filter(([, x]) => x !== undefined)) as unknown as Seleccion);
+  }
+  return { titulo: texto(v.titulo) ?? 'Combinada', nota: texto(v.nota) ?? `Tienen que cumplirse los ${selecciones.length} picks`, selecciones };
 }
 
 export interface Marcador {
@@ -149,13 +172,14 @@ function leerEsperado(v: unknown): Pick['esperado'] {
 export function leerPick(p: unknown): Pick | null {
   if (typeof p !== 'object' || p === null) return null;
   const o = p as Record<string, unknown>;
+  const nuevos = leerNuevos(o);
   if (
     !esTexto(o.id) ||
     !esTexto(o.inicio) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(o.inicio) ||
     (o.deporte !== 'futbol' && o.deporte !== 'basquet' && o.deporte !== 'hockey' && o.deporte !== 'americano') ||
     !esTexto(o.competicion) || !esTexto(o.partido) || !esTexto(o.pick) ||
     (o.tipo !== 'gratis' && o.tipo !== 'premium') ||
-    !esNumero(o.probabilidad) ||
+    (!esNumero(o.probabilidad) && !nuevos.combinada) ||
     !esNumero(o.cuotaVista) || !esNumero(o.cuotaMinima) ||
     !esListaTextos(o.porQue) ||
     (o.estado !== 'pendiente' && o.estado !== 'acertado' && o.estado !== 'fallado' && o.estado !== 'anulado')
@@ -171,7 +195,7 @@ export function leerPick(p: unknown): Pick | null {
     lugar: esTexto(o.lugar) ? o.lugar : undefined,
     pick: o.pick,
     tipo: o.tipo,
-    probabilidad: o.probabilidad,
+    probabilidad: esNumero(o.probabilidad) ? o.probabilidad : 0,
     probabilidadMercado: esNumero(o.probabilidadMercado) ? o.probabilidadMercado : undefined,
     esperado: leerEsperado(o.esperado),
     cuotaVista: o.cuotaVista,
@@ -182,7 +206,7 @@ export function leerPick(p: unknown): Pick | null {
     resultado: esTexto(o.resultado) ? o.resultado : undefined,
     marcador: leerMarcador(o.marcador),
     ocultoEnHistorial: o.ocultoEnHistorial === true ? true : undefined,
-    ...leerNuevos(o),
+    ...nuevos,
   };
 }
 
@@ -214,8 +238,8 @@ export function picksDelDia(picks: Pick[], dia: string): Pick[] {
   return picks.filter((p) => p.inicio.slice(0, 10) === dia).sort(porHora);
 }
 
-/** Del más probable al menos probable. Si empatan, queda el orden del archivo. */
-const porProbabilidad = (a: Pick, b: Pick) => b.probabilidad - a.probabilidad;
+/** Primero la combinada (no lleva probabilidad) y luego del más probable al menos probable. Si empatan, queda el orden del archivo. */
+export const porProbabilidad = (a: Pick, b: Pick) => Number(Boolean(b.combinada)) - Number(Boolean(a.combinada)) || b.probabilidad - a.probabilidad;
 
 /** Todos los picks gratis de hoy, separados por deporte. Lo normal es uno de cada uno. */
 export function gratisDeHoy(picks: Pick[], hoy: string): Record<Deporte, Pick[]> {

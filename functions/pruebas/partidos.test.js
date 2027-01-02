@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { loVe, paso, textoDelAviso, textoPicksDelDia, leerConteos, saludoAnoNuevo } from '../partidos.js';
+import { loVe, paso, textoDelAviso, textoPicksDelDia, leerConteos, saludoAnoNuevo, textoDeCombinada } from '../partidos.js';
 
 const pick = (c = {}) => ({ id: 'x', inicio: '2026-12-21T12:00', deporte: 'futbol', partido: 'Chelsea vs Aston Villa', pick: 'Más de 2.5 goles', tipo: 'gratis', probabilidad: 60, estado: 'pendiente', ...c });
 const vivo = (fase, l, v, extra = {}) => ({ fase, marcador: { local: l, visita: v }, reloj: fase === 'final' ? 'Final' : "67'", ...extra });
@@ -159,4 +159,14 @@ test('saludo de Año Nuevo: solo el 31/12/2026 de 23:30 a 23:59, hora de Ecuador
   assert.match(saludoAnoNuevo(Date.parse('2026-12-31T23:30:00-05:00')).titulo, /Feliz Año Nuevo/);
   assert.equal(saludoAnoNuevo(Date.parse('2027-01-01T00:00:00-05:00')), null);
   assert.equal(saludoAnoNuevo(Date.parse('2027-12-31T23:30:00-05:00')), null);
+});
+
+test('avisos de una combinada: va 1 de 2, acertó, falló, y silencio si ya había fallado', () => {
+  const s = pick({ partido: 'Arsenal vs Ipswich', pick: 'Arsenal: más de 1.5 goles' });
+  const c = (estado, ...e) => ({ estado, combinada: { selecciones: e.map((x) => ({ estado: x })) } });
+  const v = vivo('final', 2, 0);
+  assert.equal(textoDeCombinada(s, v, c('pendiente'), c('pendiente', 'acertado', undefined)).titulo, 'Combinada: 1 de 2 ✅');
+  assert.equal(textoDeCombinada(s, v, c('pendiente'), c('acertado', 'acertado', 'acertado')).titulo, 'Tu combinada acertó ✅');
+  assert.equal(textoDeCombinada(s, v, c('pendiente'), c('fallado', 'fallado', undefined)).titulo, 'Tu combinada falló');
+  assert.equal(textoDeCombinada(s, v, c('fallado'), c('fallado', 'fallado', 'acertado')), null);
 });

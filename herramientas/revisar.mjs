@@ -106,6 +106,7 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
     for (const campo of ['probabilidad', 'probabilidadMercado']) {
       const v = p[campo];
       if (campo === 'probabilidadMercado' && v === undefined) continue; // opcional
+      if (campo === 'probabilidad' && v === null && p.combinada) continue; // una combinada no publica probabilidad
       if (typeof v !== 'number' || v <= 0 || v >= 100) err(`${q}: "${campo}" debe ser un número entre 1 y 99 (sin el signo %).`);
     }
     if (p.esperado !== undefined) {
@@ -113,6 +114,12 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
       if (typeof x !== 'object' || x === null || typeof x.valor !== 'string' || !x.valor.trim() || typeof x.texto !== 'string' || !x.texto.trim()) {
         err(`${q}: "esperado" debe ser { "valor": "10.5", "texto": "Córners esperados" }.`);
       }
+    }
+    if (p.combinada !== undefined) {
+      const ss = p.combinada?.selecciones;
+      const bien = (s) => s && ['inicio', 'competicion', 'partido', 'pick'].every((c) => typeof s[c] === 'string' && s[c].trim()) && DEPORTES.includes(s.deporte);
+      if (!Array.isArray(ss) || ss.length < 2 || !ss.every(bien)) err(`${q}: la combinada necesita al menos 2 picks, cada uno con inicio, deporte, competición, partido y pick.`);
+      else if (ss.some((s) => s.inicio < p.inicio)) err(`${q}: la combinada debe empezar con su primer partido.`);
     }
     for (const campo of ['cuotaVista', 'cuotaMinima']) {
       const v = p[campo];
@@ -127,7 +134,7 @@ export function revisar(datos, anterior = null, ahora = ahoraEcuador()) {
     if (Array.isArray(p.porQue) && p.porQue.length === 0) err(`${q}: "porQue" no puede estar vacío: cada pick lleva su porqué.`);
 
     // Lenguaje honesto: nada que suene a seguro.
-    const todo = [p.pick, p.partido, ...(Array.isArray(p.porQue) ? p.porQue : []), ...(Array.isArray(p.aTenerEnCuenta) ? p.aTenerEnCuenta : [])]
+    const todo = [p.pick, p.partido, p.combinada?.titulo, p.combinada?.nota, ...(Array.isArray(p.porQue) ? p.porQue : []), ...(Array.isArray(p.aTenerEnCuenta) ? p.aTenerEnCuenta : [])]
       .filter((x) => typeof x === 'string').join(' ').toLowerCase();
     for (const palabra of PALABRAS_PROHIBIDAS) {
       const re = new RegExp(`(^|[^a-záéíóúñ])${palabra.replace(/[%]/g, '\\%')}($|[^a-záéíóúñ])`, 'i');

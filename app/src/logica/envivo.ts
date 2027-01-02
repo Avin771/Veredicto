@@ -44,6 +44,7 @@ const LIGAS: Record<string, string> = {
 
 /** Ruta de ESPN para la liga del pick ("hockey/nhl", "soccer/eng.1"), o null si no se conoce. */
 export function rutaEspn(p: Pick): string | null {
+  if (p.combinada) return null; // cada pick de la combinada se sigue aparte
   if (p.ligaEspn) {
     if (p.ligaEspn === 'nhl') return 'hockey/nhl';
     if (p.ligaEspn === 'nba') return 'basketball/nba';

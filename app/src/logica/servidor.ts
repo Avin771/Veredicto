@@ -3,5 +3,6 @@
 export { decidir, type Decision, type Partido } from './automatico.ts';
 export { comoVa, fechaEspn, inicioMs, leerEvento, rutaEspn, urlEvento, type EnVivo, type Evento } from './envivo.ts';
 export { enPuntos } from './decision.ts';
-export { marcar } from './nube.ts';
+export { pickDeSeleccion } from './combinada.ts';
+export { marcar, marcarSeleccion } from './nube.ts';
 export { equipos } from './picks.ts';

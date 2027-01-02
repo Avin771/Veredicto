@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
+import { TarjetaCombinada } from '../Combinada';
 import { AvisoCuota, Boton, Cifra, EtiquetaEstado, MarcaDeAgua, SinPick, ResumenCerrado, estaCerrado, MarcadorEnVivo, useEnVivo, Planes, JuegoResponsable } from '../componentes';
 import { descansoDe } from '../logica/descanso';
 import { horaDe } from '../logica/fechas';
@@ -43,13 +44,15 @@ export function Premium({ archivo, hoy, alVerPick, candado, marca, compra }: Pro
 
   // Vienen ordenados del más probable al menos probable (hasta 4).
   const picks = premiumDeHoy(archivo.picks, hoy);
+  const masProbable = picks.find((p) => !p.combinada);
+  const orden = picks.some((p) => p.combinada) ? 'Primero la combinada; después, de mayor a menor probabilidad.' : 'De mayor a menor probabilidad.';
   // El aviso desaparece en cuanto se publican los Premium de básquet.
   const enLaManana = basquetEnLaManana(archivo, hoy) && !picks.some((p) => p.deporte === 'basquet');
   const mismoPartido = picks.length === 2 && picks[0].partido === picks[1].partido && picks[0].inicio === picks[1].inicio;
   return (
     <>
       <Text style={e.h1} accessibilityRole="header">Premium</Text>
-      <Text style={e.sub}>{archivo.extras ? 'De mayor a menor probabilidad.' : 'Versión de prueba: desbloqueado. De mayor a menor probabilidad.'}</Text>
+      <Text style={e.sub}>{archivo.extras ? orden : `Versión de prueba: desbloqueado. ${orden}`}</Text>
       {picks.length === 0 ? (
         enLaManana ? (
           <SinPick texto="Se publican más tarde en la mañana" detalle="Los picks de básquet (Premium) se publican más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
@@ -57,9 +60,11 @@ export function Premium({ archivo, hoy, alVerPick, candado, marca, compra }: Pro
           <SinPick texto="Hoy no hay picks Premium" detalle={descansoDe(hoy)?.premium ?? 'Los próximos aparecen desde las 00:00.'} />
         )
       ) : (
-        // El primero es siempre el de mayor probabilidad del día: se elige con los datos, nunca a mano.
-        picks.map((p, i) =>
-          i === 0 ? (
+        // El destacado es siempre el de mayor probabilidad del día: se elige con los datos, nunca a mano.
+        picks.map((p) =>
+          p.combinada ? (
+            <TarjetaCombinada key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} marca={marca} />
+          ) : p === masProbable ? (
             <TarjetaDestacada key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} marca={marca} />
           ) : (
             <TarjetaPremium key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} marca={marca} />

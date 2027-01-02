@@ -1,5 +1,28 @@
 // Generado desde app/src/logica/servidor.ts con npm run preparar. No editar a mano.
 
+// ../app/src/logica/combinada.ts
+function pickDeSeleccion(p, k) {
+  const { cuota, ...s } = p.combinada.selecciones[k];
+  return {
+    ...s,
+    id: `${p.id}-s${k + 1}`,
+    tipo: p.tipo,
+    probabilidad: 0,
+    cuotaVista: cuota ?? 0,
+    cuotaMinima: 0,
+    porQue: [],
+    aTenerEnCuenta: [],
+    estado: s.estado ?? "pendiente"
+  };
+}
+function estadoDeCombinada(selecciones) {
+  if (selecciones.some((s) => s.estado === "fallado")) return "fallado";
+  return selecciones.every((s) => s.estado === "acertado") ? "acertado" : "pendiente";
+}
+function resultadoDeCombinada(selecciones) {
+  return selecciones.filter((s) => s.marcador).map((s) => `${s.partido} ${s.marcador.local}-${s.marcador.visita}`).join(" \xB7 ");
+}
+
 // ../app/src/logica/picks.ts
 function equipos(partido) {
   const [a, ...resto] = partido.split(/\s+vs\.?\s+/i);
@@ -74,6 +97,7 @@ function lineaDeConteo(p) {
   };
 }
 function lineaDeEquipo(p) {
+  if (p.combinada) return null;
   const m = /^(.+?):\s*(más|mas|menos) de (\d+(?:[.,]\d+)?) (goles|puntos)$/i.exec(p.pick.trim());
   if (!m) return null;
   const equipo = equipoDe(p, m[1]);
@@ -98,6 +122,7 @@ function linea(valor, l, x, final) {
 }
 var cuentaProrroga = (p) => typeof p.regla?.incluye_prorroga === "boolean" ? p.regla.incluye_prorroga : /(con|incluye|incluida|incl\.?) pr[oó]rroga/i.test(p.pick) || !/sin pr[oó]rroga/i.test(p.pick) && p.deporte !== "futbol";
 function decidir(p, m) {
+  if (p.combinada) return null;
   if (p.estado !== "pendiente" || m.suspendido || m.fase === "antes") return null;
   const final = m.fase === "final";
   let marcador = m.marcador;
@@ -202,6 +227,7 @@ var LIGAS = {
   "Conference League": "soccer/uefa.europa.conf"
 };
 function rutaEspn(p) {
+  if (p.combinada) return null;
   if (p.ligaEspn) {
     if (p.ligaEspn === "nhl") return "hockey/nhl";
     if (p.ligaEspn === "nba") return "basketball/nba";
@@ -314,6 +340,7 @@ var fechaEspn = (p) => p.inicio.slice(0, 10).replace(/-/g, "");
 function limpio2(p) {
   const o = {};
   for (const [k, v] of Object.entries(p)) if (v !== void 0 && k !== "ocultoEnHistorial") o[k] = v;
+  if (p.combinada) o.probabilidad = null;
   return o;
 }
 function conMarca(p, m, cuando) {
@@ -339,6 +366,18 @@ function marcar(dia, id, m, cuando = Date.now()) {
   if (enPremium && m.estado !== "pendiente") resultados = [...resultados, premium.find((p) => p.id === id)];
   return { gratis, resultados, premium };
 }
+function marcarSeleccion(dia, id, k, m, cuando = Date.now()) {
+  const p = [...dia.gratis, ...dia.premium].find((x) => x.id === id);
+  const antes = p?.combinada?.selecciones;
+  if (!p || !antes?.[k]) throw new Error(`No encontr\xE9 el pick ${k + 1} de ${id}.`);
+  const { marcador, conteo, ...resto } = antes[k];
+  const nueva = { ...resto, estado: m.estado, ...m.marcador && m.estado !== "pendiente" ? { marcador: m.marcador } : {}, ...typeof m.conteo === "number" ? { conteo: m.conteo } : {} };
+  const selecciones = antes.map((s, i) => i === k ? nueva : s);
+  const aMano = p.estado !== estadoDeCombinada(antes);
+  const con = (x) => x.id === id ? { ...x, combinada: { ...p.combinada, selecciones }, ...aMano ? {} : { resultado: resultadoDeCombinada(selecciones) } } : x;
+  const d = { gratis: dia.gratis.map(con), resultados: dia.resultados.map(con), premium: dia.premium.map(con) };
+  return marcar(d, id, { estado: aMano ? p.estado : estadoDeCombinada(selecciones) }, cuando);
+}
 export {
   comoVa,
   decidir,
@@ -348,6 +387,8 @@ export {
   inicioMs,
   leerEvento,
   marcar,
+  marcarSeleccion,
+  pickDeSeleccion,
   rutaEspn,
   urlEvento
 };

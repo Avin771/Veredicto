@@ -42,25 +42,47 @@ function extras(p) {
   return o;
 }
 
+const deporteDe = (liga) => (/^NHL\b/.test(liga) ? 'hockey' : /^NBA\b/.test(liga) ? 'basquet' : /^NFL\b/.test(liga) ? 'americano' : 'futbol');
+
+/** "Premier League · 9:00" → liga, hora y deporte. */
+function ligaYHora(texto) {
+  const [liga, horaVista] = texto.split(' · ');
+  const hora = horaVista?.trim().padStart(5, '0'); // "9:00" → "09:00"
+  if (!/^\d{2}:\d{2}$/.test(hora ?? '')) throw new Error(`Hora no válida en "${texto}"`);
+  return { liga, hora, deporte: deporteDe(liga), espn: LIGA_ESPN[liga] ? { ligaEspn: LIGA_ESPN[liga] } : {} };
+}
+
+/** Una combinada del JSON: cada selección con su liga, hora y partido. */
+function combinadaDelJson(p, fecha) {
+  const selecciones = p.selecciones.map((s) => {
+    const { liga, hora, deporte, espn } = ligaYHora(s.liga);
+    return { inicio: `${fecha}T${hora}`, deporte, competicion: liga, partido: s.partido, pick: s.pick, cuota: s.cuota, ...espn, ...extras(s) };
+  });
+  return { titulo: p.titulo ?? 'Combinada', nota: p.nota ?? `Tienen que cumplirse los ${selecciones.length} picks`, selecciones };
+}
+
 /** Convierte el JSON diario (formato de Claude) en picks del archivo. */
 export function picksDelJson(dia, existentes) {
   const usados = new Set(existentes.map((p) => p.id));
   return [...dia.gratis, ...dia.premium].map((p) => {
-    const [liga, horaVista] = p.liga.split(' · ');
-    const hora = horaVista?.trim().padStart(5, '0'); // "9:00" → "09:00"
-    if (!/^\d{2}:\d{2}$/.test(hora ?? '')) throw new Error(`Hora no válida en "${p.liga}"`);
+    const combinada = p.tipo === 'combinada' ? combinadaDelJson(p, dia.fecha) : null;
+    const ss = combinada?.selecciones;
+    const { liga, hora, deporte, espn } = ss
+      ? { liga: [...new Set(ss.map((s) => s.competicion))].join(' + '), hora: ss.map((s) => s.inicio.slice(11)).sort()[0], deporte: ss[0].deporte, espn: {} }
+      : ligaYHora(p.liga);
     const [local, visita = ''] = p.partido.split(' vs ');
-    let id = `${dia.fecha}-${palabra(local)}-${palabra(visita)}-${tipoDePick(p.pick)}`;
+    let id = ss ? `${dia.fecha}-combinada-${ss.map((s) => palabra(s.partido.split(' vs ')[0])).join('-')}` : `${dia.fecha}-${palabra(local)}-${palabra(visita)}-${tipoDePick(p.pick)}`;
     for (let i = 2; usados.has(id); i++) id = id.replace(/(-\d+)?$/, `-${i}`);
     usados.add(id);
-    const deporte = /^NHL\b/.test(liga) ? 'hockey' : /^NBA\b/.test(liga) ? 'basquet' : /^NFL\b/.test(liga) ? 'americano' : 'futbol';
     return {
       id, inicio: `${dia.fecha}T${hora}`, deporte, competicion: liga, partido: p.partido, pick: p.pick, tipo: p.nivel,
       probabilidad: p.probabilidad, cuotaVista: p.cuota, porQue: p.por_que.map(sinCasas), aTenerEnCuenta: p.a_tener_en_cuenta.map(sinCasas),
       cuotaMinima: p.cuota_minima ?? 1.5, estado: 'pendiente',
       // Campos nuevos del JSON diario (desde el 21/12): se guardan tal como vienen; si falta alguno, no pasa nada.
-      ...(LIGA_ESPN[liga] ? { ligaEspn: LIGA_ESPN[liga] } : {}),
-      ...extras(p),
+      ...espn,
+      // En una combinada, los equipos y siglas van en cada selección.
+      ...extras(ss ? { ...p, local: null, visita: null, siglas: null } : p),
+      ...(combinada ? { combinada } : {}),
     };
   });
 }

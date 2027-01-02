@@ -156,6 +156,20 @@ export function textoDelAviso(aviso, p, vivo) {
   return null;
 }
 
+/**
+ * Aviso cuando termina uno de los picks de una combinada. "antes" y "despues": la combinada entera.
+ * Si ya había fallado, no se avisa más.
+ */
+export function textoDeCombinada(s, vivo, antes, despues) {
+  if (antes.estado === 'fallado') return null;
+  const [l, v] = equipos(s.partido).map(corto);
+  const detalle = `${l} ${vivo.marcador.local}-${vivo.marcador.visita} ${v} · ${s.pick}`;
+  if (despues.estado === 'acertado') return { titulo: 'Tu combinada acertó ✅', cuerpo: `Se cumplieron los ${despues.combinada.selecciones.length} picks · ${detalle}` };
+  if (despues.estado === 'fallado') return { titulo: 'Tu combinada falló', cuerpo: detalle };
+  const van = despues.combinada.selecciones.filter((x) => x.estado === 'acertado').length;
+  return { titulo: `Combinada: ${van} de ${despues.combinada.selecciones.length} ✅`, cuerpo: detalle };
+}
+
 /** Texto de "Ya salieron los picks de hoy" para quien es Premium o no. */
 export function textoPicksDelDia(gratis, premium, esPremium) {
   const lista = esPremium ? [...gratis, ...premium] : gratis;

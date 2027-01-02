@@ -5,6 +5,9 @@
 import { baseDeDatos } from './comun.mjs';
 import { leerPicks, guardarPicks } from './dia.mjs';
 
+/** Cómo va cada pick de una combinada. */
+const estados = (p) => JSON.stringify((p.combinada?.selecciones ?? []).map((s) => [s.estado ?? 'pendiente', s.marcador?.local, s.marcador?.visita]));
+
 export async function traer() {
   const db = baseDeDatos();
   const [publicos, premium] = await Promise.all([db.collection('picks_publicos').get(), db.collection('picks_premium').get()]);
@@ -21,10 +24,11 @@ export async function traer() {
   const cambios = [];
   for (const p of archivo.picks) {
     const m = marcas.get(p.id);
-    const igual = m && m.estado === p.estado && (m.resultado ?? '') === (p.resultado ?? '') && JSON.stringify(m.marcador ?? null) === JSON.stringify(p.marcador ?? null) && (m.conteo ?? null) === (p.conteo ?? null);
+    const igual = m && m.estado === p.estado && (m.resultado ?? '') === (p.resultado ?? '') && JSON.stringify(m.marcador ?? null) === JSON.stringify(p.marcador ?? null) && (m.conteo ?? null) === (p.conteo ?? null) && estados(m) === estados(p);
     if (!m || igual) continue;
     cambios.push(`${p.id}: ${p.estado} → ${m.estado}${m.resultado ? ` (${m.resultado})` : ''}`);
     p.estado = m.estado;
+    if (p.combinada && m.combinada) p.combinada = m.combinada;
     if (m.resultado) p.resultado = m.resultado;
     else delete p.resultado;
     if (m.marcador) p.marcador = { local: m.marcador.local, visita: m.marcador.visita };

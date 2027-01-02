@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Boton, CuentaRegresiva, SinPick, TarjetaPick } from '../componentes';
+import { TarjetaCombinada } from '../Combinada';
 import { ArbolTitulo } from '../Navidad';
 import { descansoDe } from '../logica/descanso';
 import { nombreDia } from '../logica/fechas';
@@ -24,6 +25,7 @@ interface Props {
 
 export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba, sinExtra }: Props) {
   const { futbol, basquet, hockey, americano } = gratisDeHoy(archivo.picks, hoy);
+  const tarjeta = (p: Pick) => (p.combinada ? <TarjetaCombinada key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} /> : <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />);
   const premium = premiumDeHoy(archivo.picks, hoy);
   // Sin Premium: los picks no llegan, pero sí cuántos hay hoy.
   const bloqueados = archivo.premiumDesbloqueado ? 0 : premiumDelDiaCantidad(archivo, hoy);
@@ -54,13 +56,13 @@ export function Hoy({ archivo, hoy, alVerPick, alIrPremium, alCompartir, arriba,
         />
       ) : (
         <>
-          {futbol.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
-          {basquet.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          {futbol.map((p) => tarjeta(p))}
+          {basquet.map((p) => tarjeta(p))}
           {basquet.length === 0 && enLaManana && (
             <SinPick texto="Pick de básquet" detalle="Se publica más tarde en la mañana, cuando las casas abren las líneas de jugadores." />
           )}
-          {hockey.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
-          {americano.map((p) => <TarjetaPick key={p.id} pick={p} alVerPorQue={() => alVerPick(p)} />)}
+          {hockey.map((p) => tarjeta(p))}
+          {americano.map((p) => tarjeta(p))}
           {/* Sin básquet no se muestra nada: por ahora se juega con fútbol y NHL. */}
           {futbol.length === 0 && <SinPick texto="Hoy no hay pick de fútbol" />}
         </>

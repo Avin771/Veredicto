@@ -11,8 +11,8 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getMessaging } from 'firebase-admin/messaging';
-import { fechaEspn, leerEvento, marcar, rutaEspn, urlEvento } from './app-logica.js';
-import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDelAviso, textoPicksDelDia, leerConteos, saludoAnoNuevo } from './partidos.js';
+import { fechaEspn, leerEvento, marcar, marcarSeleccion, pickDeSeleccion, rutaEspn, urlEvento } from './app-logica.js';
+import { diaEcuador, enVentana, loVe, necesitaEstadisticas, paso, textoDeCombinada, textoDelAviso, textoPicksDelDia, leerConteos, saludoAnoNuevo } from './partidos.js';
 import { logger } from 'firebase-functions';
 import { initializeApp } from 'firebase-admin/app';
 import { Timestamp, getFirestore } from 'firebase-admin/firestore';
@@ -158,8 +158,11 @@ async function enviar(mensajes) {
   }
 }
 
-/** Marca el pick igual que Iván en Opciones de desarrollador (y su copia del pick extra). */
-async function marcarEnFirestore(dia, id, marca) {
+/**
+ * Marca el pick igual que Iván en Opciones de desarrollador (y su copia del pick extra).
+ * Con "k", marca solo ese pick de una combinada. Devuelve el pick antes y después, o false si no se marcó.
+ */
+async function marcarEnFirestore(dia, id, marca, k = null) {
   const refPub = db.doc(`picks_publicos/${dia}`);
   const refPrem = db.doc(`picks_premium/${dia}`);
   const refExtra = db.doc(`picks_extra/${dia}`);
@@ -170,12 +173,14 @@ async function marcarEnFirestore(dia, id, marca) {
     const actual = [...antes.gratis, ...antes.premium].find((p) => p.id === id);
     if (!actual) return false;
     // Si Iván ya lo marcó (o lo cambió) a mano, manda lo suyo.
-    if (actual.estado !== (marca.soloMarcador ? marca.estado : marca.antes ?? 'pendiente')) return false;
-    const despues = marcar(antes, id, { estado: marca.estado, marcador: marca.marcador, conteo: marca.conteo });
+    const estado = k === null ? actual.estado : actual.combinada?.selecciones?.[k]?.estado ?? 'pendiente';
+    if (estado !== (marca.soloMarcador ? marca.estado : marca.antes ?? 'pendiente')) return false;
+    const puesta = { estado: marca.estado, marcador: marca.marcador, conteo: marca.conteo };
+    const despues = k === null ? marcar(antes, id, puesta) : marcarSeleccion(antes, id, k, puesta);
     tx.update(refPub, { gratis: despues.gratis, resultados: despues.resultados });
     if (prem.exists) tx.update(refPrem, { premium: despues.premium });
     if (ext.exists && ext.get('pick')?.id === id) tx.update(refExtra, { pick: despues.premium.find((p) => p.id === id) });
-    return true;
+    return { antes: actual, despues: [...despues.gratis, ...despues.premium].find((p) => p.id === id) };
   });
 }
 
@@ -248,8 +253,13 @@ async function cargarSeguimiento() {
     const gratis = pub.get('gratis') ?? [];
     const premium = prem.exists ? prem.get('premium') ?? [] : [];
     dias[dia] = { gratis, premium };
-    for (const p of gratis) lista.push({ p, dia, tipo: 'gratis', esExtra: false });
-    premium.forEach((p, i) => lista.push({ p, dia, tipo: 'premium', esExtra: i === 1 }));
+    // Una combinada se sigue por partes: cada uno de sus picks, como si fuera suelto.
+    const poner = (p, resto) => {
+      if (!p.combinada) lista.push({ p, dia, ...resto });
+      else p.combinada.selecciones.forEach((_, k) => lista.push({ p: pickDeSeleccion(p, k), dia, ...resto, de: { id: p.id, k, fallada: p.estado === 'fallado' } }));
+    };
+    for (const p of gratis) poner(p, { tipo: 'gratis', esExtra: false });
+    premium.forEach((p, i) => poner(p, { tipo: 'premium', esExtra: i === 1 }));
   }
 
   await avisarPicksDelDia(hoy, dias[hoy], ahora);
@@ -284,13 +294,14 @@ async function revisar(seguir) {
     const r = paso(x.p, vivo, x.seg);
     let avisos = r.avisos;
     if (r.marca) {
-      const hecho = await marcarEnFirestore(x.dia, x.p.id, r.marca).catch((err) => {
+      const hecho = await marcarEnFirestore(x.dia, x.de?.id ?? x.p.id, r.marca, x.de?.k ?? null).catch((err) => {
         logger.error(`No se pudo marcar ${x.p.id}`, err);
         return false;
       });
       if (hecho) {
         logger.info(`Marcado solo: ${x.p.id} → ${r.marca.estado} (${vivo.marcador.local}-${vivo.marcador.visita})${r.marca.soloMarcador ? ', marcador final' : ''}.`);
         x.p = { ...x.p, estado: r.marca.estado };
+        if (x.de) x.combinada = hecho;
       } else {
         // Lo marcó Iván a mano, o falló: se vuelve a leer en el próximo minuto.
         avisos = avisos.filter((a) => a.tipo !== 'resultado');
@@ -302,13 +313,14 @@ async function revisar(seguir) {
     const cambio = JSON.stringify(ordenado(r.seg)) !== JSON.stringify(ordenado(x.seg));
     x.seg = r.seg;
     if (cambio) await x.ref.set({ ...r.seg, actualizado: Timestamp.now() });
-    for (const a of avisos) porAvisar.push({ a, x, vivo });
+    // Con la combinada ya fallada, sus otros partidos se siguen marcando, pero sin avisos.
+    if (!x.de?.fallada) for (const a of avisos) porAvisar.push({ a, x, vivo });
   }
   if (!porAvisar.length) return;
   const gente = await personas();
   const mensajes = [];
   for (const { a, x, vivo } of porAvisar) {
-    const t = textoDelAviso(a, x.p, vivo);
+    const t = x.de && a.tipo === 'resultado' && a.estado !== 'pendiente' ? textoDeCombinada(x.p, vivo, x.combinada.antes, x.combinada.despues) : textoDelAviso(a, x.p, vivo);
     if (!t) continue;
     for (const persona of gente) {
       if (persona.tipos[a.tipo] && loVe({ tipo: x.tipo, dia: x.dia, esExtra: x.esExtra }, persona)) mensajes.push({ persona, ...t, etiqueta: `${x.p.id}-${a.tipo}` });

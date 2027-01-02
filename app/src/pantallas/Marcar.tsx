@@ -85,7 +85,8 @@ export function Marcar({ alCambiar }: { alCambiar?: () => void }) {
                 </View>
                 <Text style={e.seccion}>{p.pick}</Text>
                 {p.resultado ? <Text style={e.nota}>{p.resultado}</Text> : null}
-                <View style={{ flexDirection: 'row', gap: 10 }}>
+                {/* Una combinada son varios partidos: solo se marca si acertó o falló. */}
+                {!p.combinada && <View style={{ flexDirection: 'row', gap: 10 }}>
                   {(['local', 'visita'] as const).map((lado, i) => (
                     <View key={lado} style={{ flex: 1, gap: 4 }}>
                       <Text style={e.nota} numberOfLines={1}>{equipos(p.partido)[i] || (i === 0 ? 'Local' : 'Visitante')}</Text>
@@ -102,7 +103,7 @@ export function Marcar({ alCambiar }: { alCambiar?: () => void }) {
                       />
                     </View>
                   ))}
-                </View>
+                </View>}
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   <Boton texto={ocupado ? '…' : '✓ Acertó'} alPresionar={() => poner(dia, p, 'acertado')} estilo={{ flex: 1 }} />
                   <Boton texto={ocupado ? '…' : '✗ Falló'} alPresionar={() => poner(dia, p, 'fallado')} estilo={{ flex: 1, backgroundColor: color.fallo }} />
